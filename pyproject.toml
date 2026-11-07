@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smartevac"
+version = "0.1.0"
+description = "Reproducible crowd evacuation simulation core"
+requires-python = ">=3.12"
+dependencies = ["numpy==2.4.6"]
+
+[project.scripts]
+safeflow = "safeflow.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

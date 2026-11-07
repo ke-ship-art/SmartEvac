@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "matrix_id": "formal-v1",
+  "dt_s": 0.25,
+  "max_steps": 2400,
+  "formal_seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+  "development_seeds": [10000, 10001, 10002],
+  "conditions": [
+    {"condition_id": "E1-one-exit", "layout": "classroom", "population": 200, "exit_count": 1},
+    {"condition_id": "E1-two-exits", "layout": "classroom", "population": 200, "exit_count": 2},
+    {"condition_id": "E2-width-1", "layout": "bottleneck", "population": 200, "bottleneck_width": 1},
+    {"condition_id": "E2-width-2", "layout": "bottleneck", "population": 200, "bottleneck_width": 2},
+    {"condition_id": "E2-width-3", "layout": "bottleneck", "population": 200, "bottleneck_width": 3},
+    {"condition_id": "E3-uniform", "layout": "auditorium", "population": 200, "distribution": "uniform"},
+    {"condition_id": "E3-left", "layout": "auditorium", "population": 200, "distribution": "left"},
+    {"condition_id": "E3-right", "layout": "auditorium", "population": 200, "distribution": "right"},
+    {"condition_id": "E4-open", "layout": "auditorium", "population": 200, "event_comparison": true},
+    {"condition_id": "E4-close", "layout": "auditorium", "population": 200, "event_comparison": true, "close_exit": true},
+    {"condition_id": "E5-100", "layout": "auditorium", "population": 100},
+    {"condition_id": "E5-200", "layout": "auditorium", "population": 200},
+    {"condition_id": "E5-300", "layout": "auditorium", "population": 300},
+    {"condition_id": "E6-low-crowding", "layout": "auditorium", "population": 20}
+  ]
+}

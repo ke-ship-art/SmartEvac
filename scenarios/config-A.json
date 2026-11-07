@@ -1,0 +1,24 @@
+{
+  "dt_s": 0.25,
+  "max_steps": 2400,
+  "strategy": "A",
+  "motion_seed": 0,
+  "strategy_params": {
+    "beta": 1.0,
+    "evaluation_interval_steps": 4,
+    "min_improvement_s": 1.0,
+    "min_improvement_fraction": 0.1,
+    "cooldown_s": 2.0,
+    "service_rates": []
+  },
+  "metrics_config": {
+    "density_interval_steps": 4,
+    "flow_window_s": 1.0
+  },
+  "stall_config": {
+    "window_s": 20.0,
+    "grace_s": 5.0
+  },
+  "movement_rule_version": "conservative-v1",
+  "allow_zero_speed": false
+}

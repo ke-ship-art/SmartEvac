@@ -1,0 +1,15 @@
+{
+  "run_count": 560,
+  "pair_count": 280,
+  "status_counts": {
+    "completed": 560
+  },
+  "all_pair_inputs_identical": true,
+  "all_raw_hashes_verified": true,
+  "summary_recomputed_and_verified": true,
+  "implementation_hash": "bc21c256ff87d4ff5ab864656d9173e1f37427df1350de6abaaa31d158d5020c",
+  "same_actual_event_steps": true,
+  "archive": "formal-v1.zip",
+  "archive_size_bytes": 11183231,
+  "archive_sha256": "4b4496d8f01283d2e4d987a669b4c5002827c33afded919377f6885ba1c35cc5"
+}

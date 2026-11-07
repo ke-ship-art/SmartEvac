@@ -1,0 +1,15 @@
+{
+  "single-person": {
+    "status": "completed",
+    "step_index": 4,
+    "t95_s": 1.0,
+    "t100_s": 1.0
+  },
+  "invalid-duplicate-agent": {
+    "valid": false,
+    "codes": [
+      "id",
+      "occupied"
+    ]
+  }
+}
