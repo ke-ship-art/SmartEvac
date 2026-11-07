@@ -1,0 +1,284 @@
+{
+  "run_id": "697d94811b9e4154aed2e58acf055d18",
+  "schema_version": "1.0",
+  "program_version": "0.1.0",
+  "dependency_versions": [
+    [
+      "python",
+      "3.14.5"
+    ],
+    [
+      "numpy",
+      "2.4.6"
+    ]
+  ],
+  "scenario": {
+    "scenario_id": "single-person",
+    "name": "单人直线验证",
+    "width": 3,
+    "height": 5,
+    "grid": [
+      [
+        1,
+        2,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "exits": [
+      {
+        "exit_id": "e1",
+        "cells": [
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "agents": [
+      {
+        "agent_id": "p0000",
+        "x": 1,
+        "y": 3,
+        "speed_m_s": 2.0,
+        "reaction_steps": 0
+      }
+    ],
+    "cell_size_m": 0.5,
+    "events": [],
+    "schema_version": "1.0",
+    "generation_seed": null
+  },
+  "config": {
+    "dt_s": 0.25,
+    "max_steps": 2400,
+    "strategy": "A",
+    "motion_seed": 0,
+    "strategy_params": {
+      "beta": 1.0,
+      "evaluation_interval_steps": 4,
+      "min_improvement_s": 1.0,
+      "min_improvement_fraction": 0.1,
+      "cooldown_s": 2.0,
+      "service_rates": []
+    },
+    "metrics_config": {
+      "density_interval_steps": 4,
+      "flow_window_s": 1.0
+    },
+    "stall_config": {
+      "window_s": 20.0,
+      "grace_s": 5.0
+    },
+    "movement_rule_version": "conservative-v1",
+    "allow_zero_speed": false
+  },
+  "input_hash": "3f917e04232bd50e46885428f4d17ce355ca549024b0bc74af086800ef9e65ff",
+  "logical_digest": "d77220649efd359854e4722c48dd083cc2d0cc9c46f301647f4bbb782ffa4476",
+  "status": "completed",
+  "termination_reason": null,
+  "step_index": 4,
+  "metrics": {
+    "initial_count": 1,
+    "evacuated_count": 1,
+    "remaining_count": 0,
+    "completion_rate": 1.0,
+    "t95_s": 1.0,
+    "t100_s": 1.0,
+    "mean_blocked_wait_s": 0.0,
+    "max_local_density_per_m2": 2.0,
+    "mean_target_changes": 0.0,
+    "blocked_steps": [
+      [
+        "p0000",
+        0
+      ]
+    ],
+    "target_change_counts": [
+      [
+        "p0000",
+        0
+      ]
+    ],
+    "exit_counts": [
+      [
+        "e1",
+        1
+      ]
+    ]
+  },
+  "series": [
+    {
+      "step_index": 0,
+      "time_s": 0.0,
+      "evacuated_count": 0,
+      "remaining_count": 1,
+      "exit_counts": [
+        [
+          "e1",
+          0
+        ]
+      ]
+    },
+    {
+      "step_index": 1,
+      "time_s": 0.25,
+      "evacuated_count": 0,
+      "remaining_count": 1,
+      "exit_counts": [
+        [
+          "e1",
+          0
+        ]
+      ]
+    },
+    {
+      "step_index": 2,
+      "time_s": 0.5,
+      "evacuated_count": 0,
+      "remaining_count": 1,
+      "exit_counts": [
+        [
+          "e1",
+          0
+        ]
+      ]
+    },
+    {
+      "step_index": 3,
+      "time_s": 0.75,
+      "evacuated_count": 0,
+      "remaining_count": 1,
+      "exit_counts": [
+        [
+          "e1",
+          0
+        ]
+      ]
+    },
+    {
+      "step_index": 4,
+      "time_s": 1.0,
+      "evacuated_count": 1,
+      "remaining_count": 0,
+      "exit_counts": [
+        [
+          "e1",
+          1
+        ]
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "start_s": 0.0,
+      "end_s": 1.0,
+      "exit_flows_per_s": [
+        [
+          "e1",
+          1.0
+        ]
+      ]
+    }
+  ],
+  "exit_events": [
+    {
+      "agent_id": "p0000",
+      "exit_id": "e1",
+      "step_index": 4,
+      "time_s": 1.0
+    }
+  ],
+  "event_log": [],
+  "target_changes": [],
+  "final_snapshot": {
+    "run_id": "697d94811b9e4154aed2e58acf055d18",
+    "step_index": 4,
+    "time_s": 1.0,
+    "active_positions": [],
+    "target_exit_ids": [],
+    "evacuated_count": 1,
+    "exit_counts": [
+      [
+        "e1",
+        1
+      ]
+    ],
+    "status": "completed",
+    "density": [
+      [
+        null,
+        0.0,
+        null
+      ],
+      [
+        null,
+        0.0,
+        null
+      ],
+      [
+        null,
+        0.0,
+        null
+      ],
+      [
+        null,
+        0.0,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ]
+    ]
+  },
+  "heatmap": [
+    [
+      null,
+      0.0,
+      null
+    ],
+    [
+      null,
+      0.0,
+      null
+    ],
+    [
+      null,
+      1.3333333333333333,
+      null
+    ],
+    [
+      null,
+      2.0,
+      null
+    ],
+    [
+      null,
+      null,
+      null
+    ]
+  ],
+  "output_files": []
+}

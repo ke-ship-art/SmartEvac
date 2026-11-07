@@ -1,0 +1,57 @@
+{
+  "scenario_id": "single-person",
+  "name": "单人直线验证",
+  "width": 3,
+  "height": 5,
+  "grid": [
+    [
+      1,
+      2,
+      1
+    ],
+    [
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      1
+    ]
+  ],
+  "exits": [
+    {
+      "exit_id": "e1",
+      "cells": [
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "agent_id": "p0000",
+      "x": 1,
+      "y": 3,
+      "speed_m_s": 2.0,
+      "reaction_steps": 0
+    }
+  ],
+  "cell_size_m": 0.5,
+  "events": [],
+  "schema_version": "1.0",
+  "generation_seed": null
+}

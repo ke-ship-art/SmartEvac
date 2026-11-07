@@ -1,0 +1,40 @@
+{
+  "python": "3.14.5",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "numpy": "2.4.6",
+  "mode": "headless",
+  "repeats": 3,
+  "results": [
+    {
+      "population": 200,
+      "width": 80,
+      "height": 60,
+      "exit_count": 4,
+      "wall_seconds": [
+        0.24424510000972077,
+        0.16718759998911992,
+        0.16462049999972805
+      ],
+      "logical_time_s": 42.5,
+      "status": "completed",
+      "remaining_count": 0,
+      "logical_digest": "b93cac04ca8446e22e8cd21f7035d053cd02ece5936bbd825028a60f03f0292b"
+    },
+    {
+      "population": 300,
+      "width": 80,
+      "height": 60,
+      "exit_count": 4,
+      "wall_seconds": [
+        0.23494019999634475,
+        0.22281459998339415,
+        0.23054199997568503
+      ],
+      "logical_time_s": 57.5,
+      "status": "completed",
+      "remaining_count": 0,
+      "logical_digest": "40c92ad903c5c43bae31c08e68ec53087255c9a9cbf94723398f5bd063b39b92"
+    }
+  ]
+}

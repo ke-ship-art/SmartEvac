@@ -1,0 +1,2 @@
+# Member A core runtime, validated on Python 3.14.5 Windows x64.
+numpy==2.4.6
