@@ -1,0 +1,73 @@
+{
+  "scenario_id": "corner-right-regression",
+  "name": "corner-right regression",
+  "width_m": 21.0,
+  "height_m": 15.0,
+  "walls": [
+    {
+      "left_m": 0.0,
+      "top_m": 0.0,
+      "right_m": 1.5,
+      "bottom_m": 0.5
+    },
+    {
+      "left_m": 2.5,
+      "top_m": 0.0,
+      "right_m": 18.5,
+      "bottom_m": 0.5
+    },
+    {
+      "left_m": 19.5,
+      "top_m": 0.0,
+      "right_m": 21.0,
+      "bottom_m": 0.5
+    },
+    {
+      "left_m": 0.0,
+      "top_m": 0.5,
+      "right_m": 0.5,
+      "bottom_m": 14.5
+    },
+    {
+      "left_m": 20.5,
+      "top_m": 0.5,
+      "right_m": 21.0,
+      "bottom_m": 14.5
+    },
+    {
+      "left_m": 0.0,
+      "top_m": 14.5,
+      "right_m": 21.0,
+      "bottom_m": 15.0
+    }
+  ],
+  "exits": [
+    {
+      "exit_id": "e1",
+      "side": "top",
+      "start_m": 1.5,
+      "end_m": 2.5,
+      "depth_m": 0.5
+    },
+    {
+      "exit_id": "e2",
+      "side": "top",
+      "start_m": 18.5,
+      "end_m": 19.5,
+      "depth_m": 0.5
+    }
+  ],
+  "agents": [
+    {
+      "agent_id": "p0152",
+      "x_m": 20.29999901,
+      "y_m": 0.7000009900000002,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 0.0
+    }
+  ],
+  "events": [],
+  "schema_version": "2.0",
+  "source_grid_cell_size_m": 0.5
+}

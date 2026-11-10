@@ -1,0 +1,153 @@
+{
+  "engine_hash_unchanged": true,
+  "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+  "live_before": [
+    {
+      "requested_speed": 0.5,
+      "simulation_seconds": 1.02,
+      "wall_seconds": 4.397997300024144,
+      "actual_speed": 0.23192374401739638,
+      "max_frame_gap_s": 0.4515863999258727
+    },
+    {
+      "requested_speed": 1.0,
+      "simulation_seconds": 1.08,
+      "wall_seconds": 4.036883499938995,
+      "actual_speed": 0.2675331106325761,
+      "max_frame_gap_s": 0.38745559996459633
+    },
+    {
+      "requested_speed": 10.0,
+      "simulation_seconds": 1.48,
+      "wall_seconds": 4.078889700002037,
+      "actual_speed": 0.3628438395868515,
+      "max_frame_gap_s": 0.3008410999318585
+    }
+  ],
+  "playback_after": [
+    {
+      "requested_speed": 0.5,
+      "simulation_seconds": 2.00502374995267,
+      "wall_seconds": 4.010972499963827,
+      "actual_speed": 0.49988469129886887,
+      "max_frame_gap_s": 0.03278609993867576
+    },
+    {
+      "requested_speed": 1.0,
+      "simulation_seconds": 3.9997827999759465,
+      "wall_seconds": 4.000624199979939,
+      "actual_speed": 0.999789682818997,
+      "max_frame_gap_s": 0.03288379998411983
+    },
+    {
+      "requested_speed": 10.0,
+      "simulation_seconds": 40.05412900005467,
+      "wall_seconds": 4.006175100104883,
+      "actual_speed": 9.998097436880888,
+      "max_frame_gap_s": 0.0340062000323087
+    }
+  ],
+  "gui_200_person": {
+    "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+    "package_root": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-smooth-preflight\\SmartEvacEngine",
+    "mode": "流畅回放",
+    "wall_seconds": 7.610301700071432,
+    "simulation_seconds": 75.08,
+    "actual_speed": 9.865574711616924,
+    "drawn_frames": 313,
+    "max_draw_gap_s": 0.04884730000048876,
+    "logical_digest": "f43c8f310d950807bbf961836e94a5d2bb7b467cc3d9e588e046276a9c1909d1",
+    "evacuated": 200,
+    "passed": true,
+    "errors": [],
+    "worker_stopped": true
+  },
+  "verified_presets": [
+    {
+      "scenario": "classroom-200.json",
+      "policy": "B-v2",
+      "status": "completed",
+      "time_s": 75.08,
+      "frames": 3755,
+      "digest": "f43c8f310d950807bbf961836e94a5d2bb7b467cc3d9e588e046276a9c1909d1"
+    },
+    {
+      "scenario": "classroom-200.json",
+      "policy": "nearest",
+      "status": "completed",
+      "time_s": 76.0,
+      "frames": 3801,
+      "digest": "92ba81e3f00ca6bd4c8c9df5e0838b01d844dce3acc110c96fe0c9596885f809"
+    },
+    {
+      "scenario": "interface-check/scenario.json",
+      "policy": "B-v2",
+      "status": "completed",
+      "time_s": 7.22,
+      "frames": 362,
+      "digest": "60285752290e7ad15b84acba5e2251a2c923696a9513f833fd565d0c51d50af6"
+    },
+    {
+      "scenario": "interface-check/scenario.json",
+      "policy": "nearest",
+      "status": "completed",
+      "time_s": 8.16,
+      "frames": 409,
+      "digest": "6e502ee9435dab8d8645475797a23b64a7bd6eb7bb27acd37b02d7214bfddf3d"
+    },
+    {
+      "scenario": "narrow-three-regression.json",
+      "policy": "B-v2",
+      "status": "completed",
+      "time_s": 22.1,
+      "frames": 1106,
+      "digest": "56cb6deef111a1640718eb9b424ce3415da7ba066d8e8b06095dad566a808f15"
+    },
+    {
+      "scenario": "narrow-three-regression.json",
+      "policy": "nearest",
+      "status": "completed",
+      "time_s": 22.1,
+      "frames": 1106,
+      "digest": "d1b7e6f96a17c376e1499d1105deb2089ea56d216830bc654840423f57c6b983"
+    },
+    {
+      "scenario": "bottleneck-100.json",
+      "policy": "B-v2",
+      "status": "completed",
+      "time_s": 228.9,
+      "frames": 11446,
+      "digest": "8930275b1912034f90a7461f6e9aafef97c395eee66ff091a65edf9fb6975a59"
+    },
+    {
+      "scenario": "bottleneck-100.json",
+      "policy": "nearest",
+      "status": "completed",
+      "time_s": 228.9,
+      "frames": 11446,
+      "digest": "770e0f7dfd616e791680bceb80a89c66b14354bba62a86d8d3593f67e4f2c189"
+    },
+    {
+      "scenario": "auditorium-300.json",
+      "policy": "B-v2",
+      "status": "completed",
+      "time_s": 110.5,
+      "frames": 5526,
+      "digest": "bf11954a0495dcad4e3fabd58857296991b69cd8d91581761e2f30d03da0cd1e"
+    },
+    {
+      "scenario": "auditorium-300.json",
+      "policy": "nearest",
+      "status": "completed",
+      "time_s": 106.84,
+      "frames": 5343,
+      "digest": "f3d617c24590369b0d44bcf7d666fba9ba0df3311991004e2deb478f68221f93"
+    }
+  ],
+  "ui_source_hashes": {
+    "demo_viewer.py": "e67e367b12cff4ce6132a28639a6c68eacc52e09785a2eb47a81153bc0e8e4a1",
+    "demo_support.py": "224b47f5087f3f774c361aa5761228337d17c04d925b7cbab1969baad42839ae",
+    "demo_playback.py": "9fb85d136d184edc74ae39bd702a25e4231a8af7d423e8de90b1f5178d66753d",
+    "demo_trajectory.py": "168f66d024b78e6a177fbf32e0cb24657e7983ab904388c4c1060b52aa2562be"
+  }
+}

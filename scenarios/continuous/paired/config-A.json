@@ -1,0 +1,19 @@
+{
+  "exit_policy": "nearest",
+  "dt_s": 0.02,
+  "max_steps": 12000,
+  "backend": "jupedsim-cfsm-v2",
+  "time_gap_s": 1.0,
+  "tactical_interval_s": 0.2,
+  "neighbor_repulsion_strength": 8.0,
+  "neighbor_repulsion_range_m": 0.1,
+  "wall_repulsion_strength": 1.0,
+  "wall_repulsion_range_m": 0.02,
+  "density_cell_size_m": 0.5,
+  "density_window_m": 1.5,
+  "density_interval_s": 1.0,
+  "stall_window_s": 25.0,
+  "event_max_delay_s": 5.0,
+  "movement_rule_version": "continuous-v3",
+  "strategy_params": null
+}

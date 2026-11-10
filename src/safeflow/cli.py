@@ -89,6 +89,15 @@ def main(argv=None):
     run.add_argument("scenario")
     run.add_argument("--config")
     run.add_argument("--output", required=True)
+    continuous = sub.add_parser("continuous", help="运行米制坐标、有限身体的连续空间模型")
+    continuous.add_argument("scenario")
+    continuous.add_argument("--config")
+    continuous.add_argument("--source-dt", type=float, default=0.25)
+    continuous.add_argument("--output", required=True)
+    continuous.add_argument("--diagnostics", help="保存独立的诊断 CSV 目录")
+    continuous_calibration = sub.add_parser("continuous-calibrate", help="标定连续运动出口服务率")
+    continuous_calibration.add_argument("--width", type=float, default=1.0)
+    continuous_calibration.add_argument("--output", required=True)
     calibration = sub.add_parser("calibrate", help="标定独立饱和队列的出口服务率")
     calibration.add_argument("--width", type=int, default=1)
     calibration.add_argument("--output", required=True)
@@ -116,6 +125,44 @@ def main(argv=None):
                 return 1
             if result.status == "cancelled":
                 return 130
+        elif args.command == "continuous":
+            try:
+                from .continuous import ContinuousConfig, from_grid_scenario, run_continuous_headless
+            except ModuleNotFoundError as error:
+                raise RuntimeError(
+                    "请先用项目 Python 执行 -m pip install --no-deps -r requirements-continuous.lock"
+                ) from error
+            from .continuous.codec import config_from_dict as continuous_config
+            from .continuous.codec import scenario_from_dict as continuous_scenario
+            raw = loads(Path(args.scenario).read_text(encoding="utf-8"))
+            if isinstance(raw, dict) and raw.get("schema_version") == "1.0":
+                scenario = from_grid_scenario(scenario_from_dict(raw), source_dt_s=args.source_dt)
+            else:
+                scenario = continuous_scenario(raw)
+            config = continuous_config(loads(Path(args.config).read_text(encoding="utf-8"))) if args.config else ContinuousConfig()
+            from .continuous.diagnostics import Diagnostics
+            diagnostics = Diagnostics() if args.diagnostics else None
+            result = run_continuous_headless(scenario, config, cancel, diagnostics=diagnostics)
+            atomic_write(args.output, dumps(result))
+            if diagnostics is not None:
+                diagnostics.write(args.diagnostics, result)
+            print(dumps({
+                "model": result.config.movement_rule_version, "status": result.status,
+                "step_index": result.step_index, "evacuated_count": result.metrics.evacuated_count,
+                "remaining_count": result.metrics.remaining_count,
+                "t95_s": result.metrics.t95_s, "t100_s": result.metrics.t100_s,
+                "mean_congestion_switches": result.metrics.mean_congestion_switches,
+                "logical_digest": result.logical_digest,
+            }))
+            if result.status == "error":
+                return 1
+            if result.status == "cancelled":
+                return 130
+        elif args.command == "continuous-calibrate":
+            from .continuous.calibration import calibrate
+            measured = calibrate(args.width)
+            atomic_write(args.output, dumps(measured))
+            print(dumps(measured.rate))
         elif args.command == "calibrate":
             result = calibrate_service_rate(args.width)
             atomic_write(args.output, dumps(result))

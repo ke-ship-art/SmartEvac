@@ -1,0 +1,5 @@
+{
+  "recommended": "nearest",
+  "candidate_passed": false,
+  "reason": "no candidate passed development gates; holdout unopened"
+}

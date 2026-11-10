@@ -1,0 +1,25 @@
+{
+  "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+  "parallel_workers": 4,
+  "serial_workers": 1,
+  "run_count": 108,
+  "archive_sha256_equal": true,
+  "archive_sha256": "0df791d93016f44402d239c024c531d175f64c27097fd9c98a8f98b1e60930ca",
+  "stages": [
+    {
+      "stage": "mechanisms",
+      "run_count": 108,
+      "computed_runs": 108,
+      "reused_runs": 0,
+      "statuses": {
+        "completed": 102,
+        "timeout": 6
+      },
+      "auxiliary": false
+    }
+  ],
+  "retained_attempt_count": 21,
+  "moved_source_directory_verified": true,
+  "collector_sha256": "d73cea07c2360ad3dd234aa76d94169f8584ce8e7ab3db503f6bd46dc36844b0",
+  "partial_stage_validation_only": true
+}

@@ -7,3 +7,5 @@ __pycache__/
 build/
 dist/
 experiments/output/
+# Full research archive is distributed as a GitHub Release asset.
+/experiments/engine-optimization/raw-results.zip

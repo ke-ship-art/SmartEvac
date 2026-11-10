@@ -1,0 +1,8 @@
+{
+  "source_hash": "59a4e4b35c64278eb5e1b051760634c07ad6eac2a4b2c8a811c68283f0eedc35",
+  "status": "preliminary D1 complete, parameter scan cancelled",
+  "reason": "fixed event-batch terminal diagnostic ordering before further development",
+  "holdout_opened": false,
+  "archive": "source-and-results.zip",
+  "sha256": "0ed358d613398d923ad42f4676a6596b888714518ba4643189499daf56d1c824"
+}

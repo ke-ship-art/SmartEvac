@@ -1,0 +1,169 @@
+{
+  "source_hash": "939f17cda64c91a3158d16a618de19730da7bd4055a711b586bd5268cf6a6afa",
+  "cases": [
+    {
+      "condition_id": "E3-uniform",
+      "layout": "auditorium",
+      "population": 200,
+      "distribution": "uniform",
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E3-left",
+      "layout": "auditorium",
+      "population": 200,
+      "distribution": "left",
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E3-right",
+      "layout": "auditorium",
+      "population": 200,
+      "distribution": "right",
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E6-low-crowding",
+      "layout": "auditorium",
+      "population": 20,
+      "horizon_s": 240.0
+    }
+  ],
+  "seeds": [
+    10020,
+    10021,
+    10022,
+    10023,
+    10024
+  ],
+  "variants": [
+    [
+      "A",
+      "nearest",
+      {}
+    ],
+    [
+      "p00",
+      "B-v2",
+      {
+        "beta": 0.25,
+        "evaluation_interval_s": 1.0,
+        "cooldown_s": 2.0,
+        "min_improvement_fraction": 0.1
+      }
+    ],
+    [
+      "p01",
+      "B-v2",
+      {
+        "beta": 0.25,
+        "evaluation_interval_s": 1.0,
+        "cooldown_s": 5.0,
+        "min_improvement_fraction": 0.1
+      }
+    ],
+    [
+      "p02",
+      "B-v2",
+      {
+        "beta": 0.25,
+        "evaluation_interval_s": 2.0,
+        "cooldown_s": 2.0,
+        "min_improvement_fraction": 0.1
+      }
+    ],
+    [
+      "p03",
+      "B-v2",
+      {
+        "beta": 0.25,
+        "evaluation_interval_s": 2.0,
+        "cooldown_s": 5.0,
+        "min_improvement_fraction": 0.1
+      }
+    ],
+    [
+      "p04",
+      "B-v2",
+      {
+        "beta": 0.5,
+        "evaluation_interval_s": 1.0,
+        "cooldown_s": 2.0,
+        "min_improvement_fraction": 0.1
+      }
+    ],
+    [
+      "p05",
+      "B-v2",
+      {
+        "beta": 0.5,
+        "evaluation_interval_s": 1.0,
+        "cooldown_s": 5.0,
+        "min_improvement_fraction": 0.1
+      }
+    ],
+    [
+      "p06",
+      "B-v2",
+      {
+        "beta": 0.5,
+        "evaluation_interval_s": 2.0,
+        "cooldown_s": 2.0,
+        "min_improvement_fraction": 0.1
+      }
+    ],
+    [
+      "p07",
+      "B-v2",
+      {
+        "beta": 0.5,
+        "evaluation_interval_s": 2.0,
+        "cooldown_s": 5.0,
+        "min_improvement_fraction": 0.1
+      }
+    ],
+    [
+      "p08",
+      "B-v2",
+      {
+        "beta": 1.0,
+        "evaluation_interval_s": 1.0,
+        "cooldown_s": 2.0,
+        "min_improvement_fraction": 0.1
+      }
+    ],
+    [
+      "p09",
+      "B-v2",
+      {
+        "beta": 1.0,
+        "evaluation_interval_s": 1.0,
+        "cooldown_s": 5.0,
+        "min_improvement_fraction": 0.1
+      }
+    ],
+    [
+      "p10",
+      "B-v2",
+      {
+        "beta": 1.0,
+        "evaluation_interval_s": 2.0,
+        "cooldown_s": 2.0,
+        "min_improvement_fraction": 0.1
+      }
+    ],
+    [
+      "p11",
+      "B-v2",
+      {
+        "beta": 1.0,
+        "evaluation_interval_s": 2.0,
+        "cooldown_s": 5.0,
+        "min_improvement_fraction": 0.1
+      }
+    ]
+  ],
+  "run_count": 260,
+  "complete": true,
+  "single_exit_equivalent_reuse": 0
+}

@@ -1,0 +1,7 @@
+agent_id,initial_exit_id,departed_exit_id,distance_lower_bound_m,walked_distance_m,congestion_switches,forced_reselections,blocked_wait_s
+a0,right,right,6.428841264178171,6.873084410664821,0,0,0.0
+a1,left,left,6.296824596572465,6.736046145256367,0,0,0.0
+a2,right,right,6.220128616033594,6.260000000000002,0,0,0.0
+a3,left,left,6.199999999999999,6.239999999999972,0,0,0.0
+a4,left,left,6.200806399170998,6.4436315806821876,0,0,0.0
+a5,right,right,6.239390995922598,6.565946763843566,0,0,0.0

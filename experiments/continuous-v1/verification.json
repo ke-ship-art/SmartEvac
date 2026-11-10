@@ -1,0 +1,135 @@
+{
+  "implementation_hash": "0ae9fe52f72975cc8375b31564da9ed10631c8ac53dde79418a689c5b0133fe2",
+  "model": "continuous-v1",
+  "backend": "JuPedSim 1.4.2 CFSM-v2",
+  "speed_checks": [
+    {
+      "desired_m_s": 0.6,
+      "measured_m_s": 0.6000000000000005,
+      "duration_s": 5.0
+    },
+    {
+      "desired_m_s": 1.0,
+      "measured_m_s": 0.999999999999992,
+      "duration_s": 5.0
+    },
+    {
+      "desired_m_s": 1.3,
+      "measured_m_s": 1.2999999999999918,
+      "duration_s": 5.0
+    },
+    {
+      "desired_m_s": 1.5,
+      "measured_m_s": 1.5000000000000022,
+      "duration_s": 5.0
+    },
+    {
+      "desired_m_s": 2.0,
+      "measured_m_s": 1.9999999999999882,
+      "duration_s": 5.0
+    }
+  ],
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "repeat_and_permutation_match": true,
+  "repeat_logical_digest": "893ecaa8160f31bd4d251edcbf4540f21d41715fe7b9b9b1197856c6388ffc73",
+  "cases": [
+    {
+      "case": "room-100",
+      "population": 100,
+      "seed": 0,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 38.24,
+      "t100_s": 42.18,
+      "wall_seconds": 11.63825389998965,
+      "contact_corrections": 11624,
+      "logical_digest": "893ecaa8160f31bd4d251edcbf4540f21d41715fe7b9b9b1197856c6388ffc73"
+    },
+    {
+      "case": "room-200",
+      "population": 200,
+      "seed": 0,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 71.8,
+      "t100_s": 78.34,
+      "wall_seconds": 45.61902179999743,
+      "contact_corrections": 55974,
+      "logical_digest": "58f38c6af900bce40c67ce3bef35209ec91380c8e3f324edd15fed33b9a006a5"
+    },
+    {
+      "case": "room-300",
+      "population": 300,
+      "seed": 0,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 104.52,
+      "t100_s": 111.68,
+      "wall_seconds": 118.76612209994346,
+      "contact_corrections": 121150,
+      "logical_digest": "641ed7105004858b51d8d6825c8bc7fd9890b0edc6274057b7d992b10d4c2399"
+    },
+    {
+      "case": "classroom-200",
+      "population": 200,
+      "seed": 0,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 69.2,
+      "t100_s": 77.08,
+      "wall_seconds": 90.04495210002642,
+      "contact_corrections": 62497,
+      "logical_digest": "dfa2f365f861a03cac429d12e6402b82d2489900000f8a9ff00b2c1c0b1a655d"
+    },
+    {
+      "case": "bottleneck-100",
+      "population": 100,
+      "seed": 0,
+      "status": "timeout",
+      "remaining_count": 3,
+      "t95_s": 205.48000000000002,
+      "t100_s": null,
+      "wall_seconds": 78.83643949998077,
+      "contact_corrections": 89436,
+      "logical_digest": "497a8af110d0c585283e3d1a1920ec54bde17b7e52f3420a809aa2df3ac6753d"
+    },
+    {
+      "case": "event-100",
+      "population": 100,
+      "seed": 0,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 73.7,
+      "t100_s": 77.18,
+      "wall_seconds": 21.299052800051868,
+      "contact_corrections": 26589,
+      "logical_digest": "da8cbab70d0c64192b7e767caa44fec45888cc8926731ca3a57d0178248c3793"
+    },
+    {
+      "case": "room-100-seed-1",
+      "population": 100,
+      "seed": 1,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 36.46,
+      "t100_s": 40.1,
+      "wall_seconds": 10.613503100001253,
+      "contact_corrections": 10440,
+      "logical_digest": "b088394bed8cddcd4542f808282068e8562b6aff3eb265a999149a723eaf919e"
+    },
+    {
+      "case": "room-100-seed-2",
+      "population": 100,
+      "seed": 2,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 40.78,
+      "t100_s": 44.1,
+      "wall_seconds": 10.78517509996891,
+      "contact_corrections": 10435,
+      "logical_digest": "bae284fe0a407612176a31a90f145e7ec9a62f1fa0ca9226a65dd574a64060bf"
+    }
+  ],
+  "complete": false
+}

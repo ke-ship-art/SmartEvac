@@ -1,0 +1,7 @@
+{
+  "motion_model": "continuous-v2",
+  "source_hash": "4548fae28e01186b48bc7d4b1635bc60e1af3c1af81bdb1f48a65113384dfe11",
+  "archive": "continuous-v2-source-and-results.zip",
+  "archive_sha256": "25c0a86a1dec610e4222e7252e9dbafd4ba2d9286209e4ff989636ddd835c294",
+  "purpose": "pre-optimization baseline, 11 completed physical regression cases"
+}

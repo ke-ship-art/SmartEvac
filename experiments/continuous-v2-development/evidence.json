@@ -1,0 +1,255 @@
+{
+  "source_hash": "939f17cda64c91a3158d16a618de19730da7bd4055a711b586bd5268cf6a6afa",
+  "recipe_hash": "37d38d4f261048f4e60969555582ceeb1f40bbd6f3961b872a06da8626f596d3",
+  "all_result_hashes_verified": true,
+  "metrics_recomputed_from_departures": true,
+  "paired_populations_verified": true,
+  "stages": [
+    {
+      "stage": "mechanisms",
+      "run_count": 108,
+      "computed_runs": 0,
+      "reused_runs": 108,
+      "statuses": {
+        "completed": 102,
+        "timeout": 6
+      }
+    },
+    {
+      "stage": "scan",
+      "run_count": 260,
+      "computed_runs": 133,
+      "reused_runs": 127,
+      "statuses": {
+        "completed": 258,
+        "stalled": 2
+      }
+    }
+  ],
+  "decision": {
+    "recommended": "nearest",
+    "candidate_passed": false,
+    "reason": "no candidate passed development gates; holdout unopened"
+  },
+  "retained_attempts": [
+    {
+      "path": "scan/runs/attempts/E3-left-10024-p09-e3747c64c9ad46ac9789d7f415a10cf6.json",
+      "status": "cancelled",
+      "logical_digest": "2eec21bf458c8c78b9be57d4869410552fb099292c59cf9dfd41f1c2abdc98f5"
+    },
+    {
+      "path": "scan/runs/attempts/E3-left-10024-p10-5669203181b14184b548fdb4a3e89758.json",
+      "status": "cancelled",
+      "logical_digest": "3490cef2973919d9f761b94adf2ec7653021408579f1c2a69e1dfb68598b0710"
+    },
+    {
+      "path": "scan/runs/attempts/E3-left-10024-p11-9057b40a095e49408a19c644e2555d9e.json",
+      "status": "cancelled",
+      "logical_digest": "769d529972a41a7f5133fb5226a86dc8ae9b6b5f4ec0d11b6b957c7242b0cd78"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10020-A-3d85de2756eb41cd98432937281c3d89.json",
+      "status": "cancelled",
+      "logical_digest": "a9f850e156fdf017142971c86c1d40cd56c8d84afd721685c319b202478c8668"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10020-p00-416bf81dc92c486ba517a4b21cb7ab2c.json",
+      "status": "cancelled",
+      "logical_digest": "37e2c05a0ebb5c110d4ec436c013541e11ad75867b63aacb5182609be4ff6edd"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10020-p01-83fb11502b7e456c981531a3f7ebc1f3.json",
+      "status": "cancelled",
+      "logical_digest": "1aa26aea551c0e105992d700ff29b3058d245893154f3bebcab2ccaad5336edb"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10020-p02-f133a1f7a96b4cb3a54babf648b700ef.json",
+      "status": "cancelled",
+      "logical_digest": "b45b106dd8102683853f070ae22f0aafe2a650f42075d5595d6b3bd0a9f5efe2"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10020-p03-659edd5b3058477ca7dd90cc7ee034f1.json",
+      "status": "cancelled",
+      "logical_digest": "9c6eca300c19b7abe3c4d5ae0fa804e41f1bb67c45c164863663eba0f41a8be7"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10020-p04-222061b00a234e51bc044e09d94918c3.json",
+      "status": "cancelled",
+      "logical_digest": "216a42e5d4a4accac3e578c64bc407283c9f6547769db4a68c7ae72463387f0f"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10020-p05-cbbf11da062b4eb4bcfdb388b0c26830.json",
+      "status": "cancelled",
+      "logical_digest": "42ff6223cb222b1ae6127a1de5cb40360f64dfc2302f31184606c5e998dc1c90"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10020-p06-d616363ae20149d49bfaa594a027ad9e.json",
+      "status": "cancelled",
+      "logical_digest": "bf85ecb6fd08dfaa38e24a58f42ef418a812dea8b001902e4d6b2ad180a8f2cd"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10020-p07-503eba3956b641519a73be6b82517691.json",
+      "status": "cancelled",
+      "logical_digest": "19de531adc681da25161d4058a99217db287906a51f1b298fbf4bf951ff191b5"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10020-p08-50a5375395d04845ae8de15868bcfd24.json",
+      "status": "cancelled",
+      "logical_digest": "3009b6a9d0656bb3b6a29f8633425e3bf770b6667e99c9ddbd920a18fefeb4c2"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10020-p09-297a232e4be94582b9b3fdbc9160578b.json",
+      "status": "cancelled",
+      "logical_digest": "7ea074aebc31247357c6dc706aa82d7096c4e7e2ab54b1ea7acfa6e4bc4518b2"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10020-p10-128e9235a1f1460ebaae151e1d851478.json",
+      "status": "cancelled",
+      "logical_digest": "33e263011428dc65c49d315539a6a7f7c70365e332a2dd874c1e52e2ba1c133a"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10020-p11-184da2df65814d1b8c1f50f2ea19efef.json",
+      "status": "cancelled",
+      "logical_digest": "478027ea0f18b53d88563071e91b7b55f4998e272832c01a51f4290485bb884b"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10021-A-f4e88997a86142eeaadbf1822410067f.json",
+      "status": "cancelled",
+      "logical_digest": "61f03dad50914f2a6c01d805a05494ffb2ce2b8a95f87a289cc224dad7b22324"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10021-p00-f84c62ee3a5049e38178ffd83398aa1c.json",
+      "status": "cancelled",
+      "logical_digest": "49c9d4a4f2187afe3aaac324dc5bf0cf7a5644c53dba55a462a04e9fad05a3d2"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10021-p01-1f277a5100104290a0a4f7a1ec9dcb96.json",
+      "status": "cancelled",
+      "logical_digest": "de282beccf17f3a6e693a2dfcd91e0c66d7198b36516c1b50bb6490cac469058"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10021-p02-8122e8df18024da79610408c0c43cc54.json",
+      "status": "cancelled",
+      "logical_digest": "66dbe194213877bde2b05fd527745affbfd9819d4f003e7a51b6264911c2588f"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10021-p03-dd70b5fb445641b2bd18433d1ad5a1de.json",
+      "status": "cancelled",
+      "logical_digest": "f812f841ec6e6b4d1109fb6ae03e5810cbdb925593f1320a852c2bee43126aaa"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10021-p04-f0c4884c64ef48ff8cc919ff2d1ca1e1.json",
+      "status": "cancelled",
+      "logical_digest": "fb4c888091ab6dc1774aefe93223de01c5d9f3e05bd935937004f19010e73585"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10021-p05-38ba43a1ce9946ad9ef5cf915db22b69.json",
+      "status": "cancelled",
+      "logical_digest": "198b36b3d65cc8711041c126be8e4f72ab572ba4304bf39aceb35a74184997be"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10021-p06-8a0605c2312f40799a048144494af364.json",
+      "status": "cancelled",
+      "logical_digest": "756cd702af2c1030483e8c0b3e1a642adfde2d964d9f82254a162ed521418704"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10021-p07-253938df6cfc4b929258a84226946bc7.json",
+      "status": "cancelled",
+      "logical_digest": "b13378fed966d5ec74db5327d85db05a1dddda155a9e9d8511c0dfe199b7f228"
+    },
+    {
+      "path": "scan/runs/attempts/E3-right-10021-p08-539a269cd16145f38a32a726beef3898.json",
+      "status": "cancelled",
+      "logical_digest": "87658f557089d06758df7485d2465f96769249c4309f3ff09439f68b185614f4"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10020-p00-776124f1cd5d43b0bf6cfaf775ed2d2c.json",
+      "status": "cancelled",
+      "logical_digest": "f9dfb11639ebc145a8851e7a4f8dfd2902dfc4989b8b39334972588571d27725"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10020-p01-d33789277b584d7d869904186dd5f2da.json",
+      "status": "cancelled",
+      "logical_digest": "a2b771bc2d0ef4d7f87f8b2233dda428389b7073313efa4519f48271f1444a8e"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10020-p02-a03379ea8fe2484bae6db0cad1c815f7.json",
+      "status": "cancelled",
+      "logical_digest": "8096a986cf8711729310e6e436ccce9b262017dccad6753e524d3068df01698c"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10020-p03-1e4febb3399e4b23a8480d728f7bc0e5.json",
+      "status": "cancelled",
+      "logical_digest": "b09e6aaea2b83f33a708ac98736d4b81fc37be07412afd8e015f7ecc82eacea3"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10020-p04-6dcf95af4a9340508ee22ff877ffcbf3.json",
+      "status": "cancelled",
+      "logical_digest": "18ead139b85fcba80f98bd64b90731c2c6e8b990f0a37715c566ddacb9930de2"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10020-p05-2396c88301f642dbb8a64a649cc67cc5.json",
+      "status": "cancelled",
+      "logical_digest": "a22527036a9cb358f9aab8079c7b03c7fa1aacdb2382092a1c5772cbb0e96262"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10020-p06-19dc4d0387994878af81b5b8ef21163d.json",
+      "status": "cancelled",
+      "logical_digest": "52d227b653ce9fd56b6c0e6f90c02bc0a16336da03da483fe42e2b4e83df4f45"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10020-p07-e986d75bdb114a51a90415f25b7b2091.json",
+      "status": "cancelled",
+      "logical_digest": "5d0238bd30db23815e18cd10fbd54e01852a80c673c35cc20dbbc03f7884b5c2"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10020-p08-490983cee0f24be4947282ae2e4146ad.json",
+      "status": "cancelled",
+      "logical_digest": "9eb3fc2a9c17aefe01fb7a9a748589253949c2b3edd5db0da40bbfa0bfa46354"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10020-p09-10d7b6396c5046b9b7bac3656c30b6ec.json",
+      "status": "cancelled",
+      "logical_digest": "17173dadc2e73b6c23bd872d49e94a332ab81b32b0483e2f6f75c34aecfd588a"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10020-p10-b4cc7c4bed9e456d961feb87a82e99f6.json",
+      "status": "cancelled",
+      "logical_digest": "eb6f704718761d6c973afc001fe14f4acc49aed0ac8ea097f5212309e087f754"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10020-p11-b23706cfc44141aa81733f9d722d6a21.json",
+      "status": "cancelled",
+      "logical_digest": "fa7f1560840b7b5a31356b3dc77cad96223d7002ec4a4df122d8ad4ed4a20c72"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10021-A-439e0838c8dd4c55b0e24bb6a79665e1.json",
+      "status": "cancelled",
+      "logical_digest": "7c503afe0fc2ee95aa35744e528bcf0532d4071d20f7767d571d966810b0660a"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10021-p00-11b1f114a67f46c890797fbebc997d1f.json",
+      "status": "cancelled",
+      "logical_digest": "ec1aa4e242e14d79a314f578f7120e2eeee40837ce17b07b239f4c9265163b40"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10021-p01-87ceb6f5ed1145ad85e667a8b0227a3a.json",
+      "status": "cancelled",
+      "logical_digest": "1c533f7834e1f46a3b257da548b94bd689a5cb1097801e591179c5fe454f1f61"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10021-p02-70d0288bd18c4290b55ff458d26273b6.json",
+      "status": "cancelled",
+      "logical_digest": "6d2a521f19f23e559c83077ef01e5598a00a347eec133f8b2a54d59163d059e0"
+    },
+    {
+      "path": "scan/runs/attempts/E3-uniform-10021-p03-21c9b8e2db164456b5e424b339e541de.json",
+      "status": "cancelled",
+      "logical_digest": "372111f435a30ff5713a20078ff1ffced9446e6cd4c002142301a7a23181ed0f"
+    }
+  ],
+  "h1_rejected_decision_reasons": {},
+  "archive": "raw-results.zip",
+  "archive_bytes": 21377709,
+  "archive_sha256": "21a2b94504755f7d6f786a88bf4e73028c33fa44b281496cd6a654e6b6ba6b5f"
+}

@@ -1,0 +1,20 @@
+{
+  "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+  "package_root": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-dynamic\\SmartEvacEngine",
+  "tcl": "8.6.15",
+  "tk": "8.6.15",
+  "expected_digest": "60285752290e7ad15b84acba5e2251a2c923696a9513f833fd565d0c51d50af6",
+  "single_step_passed": true,
+  "pause_passed": true,
+  "actual_digest": "60285752290e7ad15b84acba5e2251a2c923696a9513f833fd565d0c51d50af6",
+  "play_and_speed_passed": true,
+  "completed_count": 6,
+  "reset_passed": true,
+  "worker_stopped": true,
+  "passed": true,
+  "errors": [],
+  "visual_200_person_start_pause_verified": true,
+  "engine_hash_unchanged": true,
+  "formal_research_reused": true,
+  "viewer_sha256": "967474f2d25f5434977d9b28fbf03ffad229dfe8db05ab5c2765a6e766862212"
+}

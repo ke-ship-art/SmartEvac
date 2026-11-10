@@ -1,0 +1,22 @@
+{
+  "package_root": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-v3-local-crt\\SmartEvacEngine",
+  "executable": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-v3-local-crt\\SmartEvacEngine\\runtime\\python.exe",
+  "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+  "dependencies": {
+    "jupedsim": "1.4.2",
+    "numpy": "2.4.6",
+    "shapely": "2.2.0",
+    "Deprecated": "1.2.18",
+    "wrapt": "1.17.3"
+  },
+  "local_runtime": [
+    {
+      "filename": "MSVCP140.dll",
+      "loaded_from": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-v3-local-crt\\SmartEvacEngine\\runtime\\MSVCP140.dll",
+      "sha256": "0fa7eb792d3fbcf2233e4ea47e9144b9b1309ba8ed5d4731a72fffa8f4f556d6"
+    }
+  ],
+  "passed": true,
+  "full_reference_results_matched": 16,
+  "engine_source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3"
+}

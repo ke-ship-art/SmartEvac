@@ -1,0 +1,14 @@
+{
+  "implementation_hash": "0ae9fe52f72975cc8375b31564da9ed10631c8ac53dde79418a689c5b0133fe2",
+  "result_count": 9,
+  "all_raw_hashes_verified": true,
+  "time_and_completion_metrics_verified": true,
+  "repeat_and_permutation_match": true,
+  "all_scenarios_completed": false,
+  "incomplete_cases": [
+    "bottleneck-100"
+  ],
+  "archive": "raw-results.zip",
+  "archive_size_bytes": 413958,
+  "archive_sha256": "1054524d8d65ced57f559a34a0e6bbe37dfaac0e26819ce9dcc15f725a160b5b"
+}

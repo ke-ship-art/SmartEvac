@@ -1,5 +1,7 @@
 # 成员 A 验证与交接记录
 
+本文保留格网基线验收。连续引擎当前验收见[引擎交付说明](engine-delivery.md)，源码摘要及压力记录保存在 `experiments/continuous-release`。
+
 验证环境为 Windows 11 x64、Python 3.14.5、NumPy 2.4.6、pytest 9.2.0。项目 .venv 使用独立安装的依赖，精确版本记录在 requirements-core.lock 和 requirements-dev.lock。
 
 ## 自动验证

@@ -1,0 +1,53 @@
+{
+  "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+  "cases": [
+    {
+      "condition_id": "E5-300",
+      "layout": "auditorium",
+      "population": 300,
+      "horizon_s": 240.0
+    }
+  ],
+  "seeds": [
+    10020,
+    10021,
+    10022,
+    10023,
+    10024,
+    10025,
+    10026,
+    10027,
+    10028,
+    10029
+  ],
+  "variants": [
+    [
+      "A",
+      "nearest",
+      {}
+    ],
+    [
+      "p09",
+      "B-v2",
+      {
+        "beta": 1.0,
+        "evaluation_interval_s": 1.0,
+        "cooldown_s": 5.0,
+        "min_improvement_fraction": 0.1
+      }
+    ],
+    [
+      "p11",
+      "B-v2",
+      {
+        "beta": 1.0,
+        "evaluation_interval_s": 2.0,
+        "cooldown_s": 5.0,
+        "min_improvement_fraction": 0.1
+      }
+    ]
+  ],
+  "run_count": 30,
+  "complete": true,
+  "single_exit_equivalent_reuse": 0
+}

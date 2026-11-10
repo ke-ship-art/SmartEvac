@@ -1,0 +1,87 @@
+{
+  "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+  "cases": [
+    {
+      "condition_id": "E3-uniform",
+      "layout": "auditorium",
+      "population": 200,
+      "distribution": "uniform",
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E3-left",
+      "layout": "auditorium",
+      "population": 200,
+      "distribution": "left",
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E3-right",
+      "layout": "auditorium",
+      "population": 200,
+      "distribution": "right",
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E6-low-crowding",
+      "layout": "auditorium",
+      "population": 20,
+      "horizon_s": 240.0
+    }
+  ],
+  "seeds": [
+    10010,
+    10011,
+    10012
+  ],
+  "variants": [
+    [
+      "A",
+      "nearest",
+      {}
+    ],
+    [
+      "B1",
+      "B-v1",
+      {}
+    ],
+    [
+      "C1",
+      "C1",
+      {}
+    ],
+    [
+      "C1-natural",
+      "C1-natural",
+      {}
+    ],
+    [
+      "C2",
+      "C2",
+      {}
+    ],
+    [
+      "C3",
+      "C3",
+      {}
+    ],
+    [
+      "capacity",
+      "capacity",
+      {}
+    ],
+    [
+      "capacity-safe",
+      "capacity-safe",
+      {}
+    ],
+    [
+      "B-v2",
+      "B-v2",
+      {}
+    ]
+  ],
+  "run_count": 108,
+  "complete": true,
+  "single_exit_equivalent_reuse": 0
+}

@@ -1,0 +1,8 @@
+{
+  "source_hash": "939f17cda64c91a3158d16a618de19730da7bd4055a711b586bd5268cf6a6afa",
+  "recipe_hash": "46b2cd168103d81b0c9dd820e37f5d6d3f475933e9ef5b45e354b74691a797b0",
+  "reason": "Add retained cancelled-attempt records before H1; simulation and candidate parameters unchanged",
+  "holdout_opened": false,
+  "archive": "r2-before-attempt-retention.zip",
+  "sha256": "c7cd1bcc2b57264103a5e3a7ecb905a0726dde8e9f791a507b706ec28812ac3e"
+}

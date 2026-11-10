@@ -1,0 +1,1 @@
+agent_id,step,time_s,old_target,candidate,current_cost_s,candidate_cost_s,accepted,reason

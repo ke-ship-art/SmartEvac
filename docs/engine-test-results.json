@@ -1,0 +1,9 @@
+{
+  "command": ".venv/Scripts/python.exe -m pytest -q --basetemp .cache/pytest-release-v3",
+  "passed": 151,
+  "parameter_subtests_passed": 31,
+  "failures": 0,
+  "engine_source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+  "environment": "Windows, Python 3.14.5, locked continuous dependencies",
+  "errors": 0
+}

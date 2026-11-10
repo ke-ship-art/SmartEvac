@@ -1,0 +1,121 @@
+{
+  "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+  "cases": [
+    {
+      "condition_id": "E1-one-exit",
+      "layout": "classroom",
+      "population": 200,
+      "exit_count": 1,
+      "horizon_s": 600.0
+    },
+    {
+      "condition_id": "E1-two-exits",
+      "layout": "classroom",
+      "population": 200,
+      "exit_count": 2,
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E2-width-1",
+      "layout": "bottleneck",
+      "population": 200,
+      "bottleneck_width": 1,
+      "horizon_s": 600.0
+    },
+    {
+      "condition_id": "E2-width-2",
+      "layout": "bottleneck",
+      "population": 200,
+      "bottleneck_width": 2,
+      "horizon_s": 600.0
+    },
+    {
+      "condition_id": "E2-width-3",
+      "layout": "bottleneck",
+      "population": 200,
+      "bottleneck_width": 3,
+      "horizon_s": 600.0
+    },
+    {
+      "condition_id": "E3-uniform",
+      "layout": "auditorium",
+      "population": 200,
+      "distribution": "uniform",
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E3-left",
+      "layout": "auditorium",
+      "population": 200,
+      "distribution": "left",
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E3-right",
+      "layout": "auditorium",
+      "population": 200,
+      "distribution": "right",
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E4-open",
+      "layout": "auditorium",
+      "population": 200,
+      "event_comparison": true,
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E4-close",
+      "layout": "auditorium",
+      "population": 200,
+      "event_comparison": true,
+      "close_exit": true,
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E5-100",
+      "layout": "auditorium",
+      "population": 100,
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E5-300",
+      "layout": "auditorium",
+      "population": 300,
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E6-low-crowding",
+      "layout": "auditorium",
+      "population": 20,
+      "horizon_s": 240.0
+    }
+  ],
+  "seeds": [
+    10020,
+    10021,
+    10022,
+    10023,
+    10024,
+    10025,
+    10026,
+    10027,
+    10028,
+    10029
+  ],
+  "variants": [
+    [
+      "A",
+      "nearest",
+      {}
+    ],
+    [
+      "B1",
+      "B-v1",
+      {}
+    ]
+  ],
+  "run_count": 260,
+  "complete": true,
+  "single_exit_equivalent_reuse": 40
+}

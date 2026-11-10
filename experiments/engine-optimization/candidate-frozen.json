@@ -1,0 +1,12 @@
+{
+  "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+  "recipe_hash": "37d38d4f261048f4e60969555582ceeb1f40bbd6f3961b872a06da8626f596d3",
+  "variant": "p09",
+  "params": {
+    "beta": 1.0,
+    "evaluation_interval_s": 1.0,
+    "cooldown_s": 5.0,
+    "min_improvement_fraction": 0.1
+  },
+  "policy": "B-v2"
+}

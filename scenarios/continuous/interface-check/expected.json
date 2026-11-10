@@ -1,0 +1,16 @@
+{
+  "A": {
+    "logical_digest": "6e502ee9435dab8d8645475797a23b64a7bd6eb7bb27acd37b02d7214bfddf3d",
+    "status": "completed",
+    "t95_s": 8.16,
+    "t100_s": 8.16,
+    "remaining": 0
+  },
+  "B2": {
+    "logical_digest": "52768e13c3ae655de0c29f54b90b2eb18f7f32d371c8267419a7a93ca4a722c1",
+    "status": "completed",
+    "t95_s": 7.22,
+    "t100_s": 7.22,
+    "remaining": 0
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "source_hash": "939f17cda64c91a3158d16a618de19730da7bd4055a711b586bd5268cf6a6afa",
+  "recipe_hash": "390c0eaf6fa826ad38b50ed6d77b759ec3d696c7931b112e6ff35b1b3a56970a",
+  "reason": "Enable all H1 B-v2 rejected-decision logs before candidate freezing; core and candidates unchanged",
+  "holdout_opened": false,
+  "archive": "pre-h1-decision-logging.zip",
+  "sha256": "3f2d9d5c8a44c86edf3b7e2bd13d223e7c7e7d4efa1555971ed8918a933a1580"
+}

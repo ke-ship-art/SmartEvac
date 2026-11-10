@@ -1,0 +1,4 @@
+# Preserve the exact bytes used by frozen source and recipe hashes.
+*.py -text
+experiments/matrix.json -text
+*.cmd text eol=crlf

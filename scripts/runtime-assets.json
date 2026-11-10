@@ -1,0 +1,43 @@
+{
+  "python": {
+    "filename": "python-3.14.5-embed-amd64.zip",
+    "url": "https://www.python.org/ftp/python/3.14.5/python-3.14.5-embed-amd64.zip",
+    "sha256": "ba6bd811c4eedb19195cf275770ef127e893d63701e24152606e2cb76f6d876a"
+  },
+  "app_local": [
+    {
+      "member": "shapely.libs/msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll",
+      "filename": "MSVCP140.dll",
+      "sha256": "0fa7eb792d3fbcf2233e4ea47e9144b9b1309ba8ed5d4731a72fffa8f4f556d6",
+      "source_wheel": "shapely-2.2.0-cp314-cp314-win_amd64.whl",
+      "license_member": "shapely-2.2.0.dist-info/licenses/LICENSE_win32"
+    }
+  ],
+  "wheels": [
+    {
+      "filename": "numpy-2.4.6-cp314-cp314-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/df/ac/46de6dda46478f7942f839e094970be2d4a861e005c4b3bf07c92e291a09/numpy-2.4.6-cp314-cp314-win_amd64.whl",
+      "sha256": "b507f5c4c1d508876d1819b6bf9a49d365b96320b5d4993426b33a23ca4b8261"
+    },
+    {
+      "filename": "shapely-2.2.0-cp314-cp314-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/0a/c1/b3acc1c764dff7e47485dd47fc7ff5fdc230257f02006fec049bf2b9449c/shapely-2.2.0-cp314-cp314-win_amd64.whl",
+      "sha256": "48dd1d961391f314ab7fa8812c86ca2a727bee2bdca1478730eacaea007da18e"
+    },
+    {
+      "filename": "jupedsim-1.4.2-cp314-cp314-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/c0/9e/5b7a040f277f081bc33d0b186f3148ab23130d43e1d912b5a1bff4b4c4ca/jupedsim-1.4.2-cp314-cp314-win_amd64.whl",
+      "sha256": "c2798a404e17bd8ab4aaf0cdf7f7ee1866af7c75e829e9deb25060e08cb8e6c5"
+    },
+    {
+      "filename": "Deprecated-1.2.18-py2.py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/6e/c6/ac0b6c1e2d138f1002bcf799d330bd6d85084fece321e662a14223794041/Deprecated-1.2.18-py2.py3-none-any.whl",
+      "sha256": "bd5011788200372a32418f888e326a09ff80d0214bd961147cfed01b5c018eec"
+    },
+    {
+      "filename": "wrapt-1.17.3-cp314-cp314-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/db/c8/b71eeb192c440d67a5a0449aaee2310a1a1e8eca41676046f99ed2487e9f/wrapt-1.17.3-cp314-cp314-win_amd64.whl",
+      "sha256": "e1a4120ae5705f673727d3253de3ed0e016f7cd78dc463db1b31e2463e1f3cf6"
+    }
+  ]
+}

@@ -1,0 +1,420 @@
+{
+  "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+  "recipe_hash": "37d38d4f261048f4e60969555582ceeb1f40bbd6f3961b872a06da8626f596d3",
+  "all_result_hashes_verified": true,
+  "metrics_recomputed_from_departures": true,
+  "paired_populations_verified": true,
+  "stages": [
+    {
+      "stage": "mechanisms",
+      "run_count": 108,
+      "computed_runs": 108,
+      "reused_runs": 0,
+      "statuses": {
+        "completed": 102,
+        "timeout": 6
+      },
+      "auxiliary": false
+    },
+    {
+      "stage": "scan",
+      "run_count": 260,
+      "computed_runs": 260,
+      "reused_runs": 0,
+      "statuses": {
+        "completed": 260
+      },
+      "auxiliary": false
+    },
+    {
+      "stage": "review",
+      "run_count": 520,
+      "computed_runs": 320,
+      "reused_runs": 200,
+      "statuses": {
+        "completed": 500,
+        "timeout": 20
+      },
+      "auxiliary": false
+    },
+    {
+      "stage": "holdout-h1",
+      "run_count": 1170,
+      "computed_runs": 930,
+      "reused_runs": 240,
+      "statuses": {
+        "completed": 1109,
+        "timeout": 61
+      },
+      "auxiliary": false
+    },
+    {
+      "stage": "development-precompute/baselines-d2",
+      "run_count": 260,
+      "computed_runs": 32,
+      "reused_runs": 228,
+      "statuses": {
+        "completed": 240,
+        "timeout": 20
+      },
+      "auxiliary": true
+    },
+    {
+      "stage": "review-precompute/candidates-d2",
+      "run_count": 30,
+      "computed_runs": 20,
+      "reused_runs": 10,
+      "statuses": {
+        "completed": 30
+      },
+      "auxiliary": true
+    }
+  ],
+  "decision": {
+    "recommended": "B-v2",
+    "candidate_passed": true,
+    "frozen_candidate": {
+      "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+      "recipe_hash": "37d38d4f261048f4e60969555582ceeb1f40bbd6f3961b872a06da8626f596d3",
+      "variant": "p09",
+      "params": {
+        "beta": 1.0,
+        "evaluation_interval_s": 1.0,
+        "cooldown_s": 5.0,
+        "min_improvement_fraction": 0.1
+      },
+      "policy": "B-v2"
+    }
+  },
+  "development_selection_and_final_decision_verified": true,
+  "retained_attempts": [
+    {
+      "path": "review-precompute/candidates-d2/runs/attempts/E5-300-10027-p09-5b5a8452fc5a4bc8aedf025dfa8ff03a.json",
+      "status": "cancelled",
+      "logical_digest": "e436d3297b56ef35db2bcda167ae6a0a02824965b5ec8291d9810f68ae3af7e7"
+    },
+    {
+      "path": "review-precompute/candidates-d2/runs/attempts/E5-300-10028-p09-d5c075dc36524f47babd9b2868f59355.json",
+      "status": "cancelled",
+      "logical_digest": "33fe293405c9353f336da14d455498fef90aad5557f823c4ed7d0aa483a06cd0"
+    },
+    {
+      "path": "review-precompute/candidates-d2/runs/attempts/E5-300-10028-p11-b9f5549bd3274ab49dce0ea38154f06e.json",
+      "status": "cancelled",
+      "logical_digest": "0346d5fbd73219d9b144f5bac58306403334959196690bf78256b133d4aff4f0"
+    },
+    {
+      "path": "review-precompute/candidates-d2/runs/attempts/E5-300-10029-p09-21e844c33eab43e0bd77b22813722d58.json",
+      "status": "cancelled",
+      "logical_digest": "2f3a8426743e9533dafc0db6ef4313fc84119c2842e4e4e05caa97758ee50803"
+    },
+    {
+      "path": "review-precompute/candidates-d2/runs/attempts/E5-300-10029-p11-478af3c4ac3244099bdbcf959d1d8cc9.json",
+      "status": "cancelled",
+      "logical_digest": "b9a2d01464ce17a7b874529a8e0d17875a980647d88f848eb0f926aafa5ac446"
+    },
+    {
+      "path": "review/runs/attempts/E5-300-10028-p09-31851b18b9694706845e5b2e7e6a955b.json",
+      "status": "cancelled",
+      "logical_digest": "c0a11a590cd4b68cb3054b6288524551c07aa6209391a26757e9f0a3b6e017db"
+    },
+    {
+      "path": "review/runs/attempts/E5-300-10028-p11-726328b3008d4fbdac8e1e32fe0cd413.json",
+      "status": "cancelled",
+      "logical_digest": "3fbb2432b232667333842c4194d9704d2638937c283d8f09c11aeb7298aab768"
+    },
+    {
+      "path": "review/runs/attempts/E5-300-10029-B1-443f4ea54f54465281261a7f977d0e33.json",
+      "status": "cancelled",
+      "logical_digest": "fe9738c6bd38e03423d90d6e495a679b1ee3c0b484322a919589e02ea15295f0"
+    },
+    {
+      "path": "review/runs/attempts/E5-300-10029-p09-5f58638b83314b838261d9cddd41373d.json",
+      "status": "cancelled",
+      "logical_digest": "bd295239a58fe9c99e1d7876bd51e5a91b98503ee5ead90c21e6284abec4cd4e"
+    },
+    {
+      "path": "review/runs/attempts/E5-300-10029-p11-9a50f14a703b47c5bd0ea4d2180fd924.json",
+      "status": "cancelled",
+      "logical_digest": "14f29112cdc6c2994f54b838408afef78440e86947f187cacc96da5cf0b426a3"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-left-10012-B-v2-6867ad43e51345b8a7377008387f98c4.json",
+      "status": "cancelled",
+      "logical_digest": "b215923f74ed88443a2b54b8937118ac8d5d4e458e565763a681331f74d5b34f"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-left-10012-B1-24f1d1e3643a466aa11de60f85ebb9af.json",
+      "status": "cancelled",
+      "logical_digest": "c781b923ac9688f25e378ed2f6ac0e91ccd74a65fd06e993e666de99045f3ef1"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10010-A-cb046aa717314bc7adf7ac25c902463d.json",
+      "status": "cancelled",
+      "logical_digest": "a5d704bd3d1d7c18c2a8e9128a3be85a92acf026f3fbddc5279fe02e1e7253d8"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10010-B-v2-4d6898b327544b35976d50f47a3a3635.json",
+      "status": "cancelled",
+      "logical_digest": "e0387c9d09d63f2e666bc4e798eebdbb4ace04eda4550425a16590286cfc0d52"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10010-B1-e0973b91263847709ad9702d765ab827.json",
+      "status": "cancelled",
+      "logical_digest": "08b3d2814b06602ace4fb9f717da737c75410849b1a165aa544ec5b9f9d79fcb"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10010-C1-93e2d79ee61a47e5b31a07e2869a2eb6.json",
+      "status": "cancelled",
+      "logical_digest": "0d913d7e105dc624c32444e5c0086b8f28e04c7737ced9d8ac7ee2d99c6c7ee8"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10010-C1-natural-a98275478b3948f1ae888d330febade8.json",
+      "status": "cancelled",
+      "logical_digest": "9b01a7ab832b028e6486b8d76e5b0a399b8760f720f7affabe515c13797ab9df"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10010-C2-03e1e073ae394fb89d672be0ad395532.json",
+      "status": "cancelled",
+      "logical_digest": "9e9bd89c1cb7a04d83cf7d41b87e307bcacd693628c959227e1bb3e4b8f30de3"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10010-C3-fc5698813c5a4c3bbf716bd6a4455fd5.json",
+      "status": "cancelled",
+      "logical_digest": "2462db86e42e1b21ef4f632952f17c2a8295174601329a15bba3e3b805d5c416"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10010-capacity-b4650e65882d4dfd93d478aa67572255.json",
+      "status": "cancelled",
+      "logical_digest": "1a5ed1e977845d235d4d930fc9e75ce96c61cfcff5d8977d4dd7362507808801"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10010-capacity-safe-21592e1467834b4eb7b37689ee573d5a.json",
+      "status": "cancelled",
+      "logical_digest": "37e12dcaf4b843ad35a5f09913c460779c32079ce0cc61c99a034711d227e23d"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10011-A-795445e514b04401a43b41037e9f9efd.json",
+      "status": "cancelled",
+      "logical_digest": "9bbb9350f41dc5c78698946dcd786ea05d372f3713378acb83908d0183c7a471"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10011-B-v2-fa2a37969318409fb2fe4ac45967353b.json",
+      "status": "cancelled",
+      "logical_digest": "50ce14d1834ff182499cc60d402281dbe9952c35e95cce8ff93ea3b5d4a9cadb"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10011-B1-4d8b8251d8f4468092b84a6ee5bdab1c.json",
+      "status": "cancelled",
+      "logical_digest": "5f7b36edf2b7eaa952d22840497e3d41a096439a07c33570a0fd616d5cea7ccd"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10011-C1-64b2860d15b644ceae8d860bc5d3767a.json",
+      "status": "cancelled",
+      "logical_digest": "62c7dd71140d70f7a6c5a56ab36646b70424f476742ac4e88747c6c7301a920d"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10011-C1-natural-fdabb050b14d45b0b5c819064c1b630e.json",
+      "status": "cancelled",
+      "logical_digest": "b0abf277fcf5844bddac12c3458282bdebee17b506872304d84181b0be2f279f"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10011-C2-a1d442ca0e3d4d9bbc5bd7a05191e972.json",
+      "status": "cancelled",
+      "logical_digest": "2181349015392314d35d71f1b7c82b19bb99a92629e403be5bd2db91a656f35c"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10011-C3-88f72d42f7f94c2ea8a1fe1e2289f548.json",
+      "status": "cancelled",
+      "logical_digest": "abd147d4af31a5603898bd730088319d73a1902522a751d6b3faac4046d35a9c"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10011-capacity-4eb1a48d03a8405d98f7e0feaa4faf89.json",
+      "status": "cancelled",
+      "logical_digest": "46a724cdd24e37b3789ff6a8cde55ae82b4aa6ca6b3d9d68a2289cdcbe721c47"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10011-capacity-safe-0e55ee75c9fa47eda9d4d115fc61b89f.json",
+      "status": "cancelled",
+      "logical_digest": "4b4133085fba220654f6589b6eed3c5f737e04b995d32cc7e943d13cd9798e0b"
+    },
+    {
+      "path": "mechanisms/runs/attempts/E3-right-10012-A-e92f2d51b36e4f65b9f276d17ca7503b.json",
+      "status": "cancelled",
+      "logical_digest": "9cfcdef1e96b512c63ae63eddea86092acd556e67ba7ba4863e425b6068a1a8f"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-1-20014-A-dce5838d7efd4dd5b27c20039f4acc9a.json",
+      "status": "cancelled",
+      "logical_digest": "03493def76880f2fe5c2c5db8e3c7cad378bea4e554a4fa0e75e79879c949998"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-1-20017-A-df925ce16d444d1fa87afeeaba9b200f.json",
+      "status": "cancelled",
+      "logical_digest": "f660b17507b83e035d9781f5456005e31ecf3950329a90e1c4020e309071758b"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-1-20019-A-45550a66f67541b0b73407445ac9060a.json",
+      "status": "cancelled",
+      "logical_digest": "dadbe88759ad03d1194815564b7a8b3ad4d35f0c79521963c4a2b499279a3c29"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-1-20020-A-db01d440d2fd4ed296bce84cd8663350.json",
+      "status": "cancelled",
+      "logical_digest": "1a8ecb245e253202d159dc2ab0fcff6d70ba35bdff20da77b406260191c45c66"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-1-20021-A-5301c8f142c4409e8f243591210e7220.json",
+      "status": "cancelled",
+      "logical_digest": "f6d8f99fb198693f89d1c725bd08ed7795965daa3899b008f4f1d795af7bd9f3"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-1-20022-A-a8f621e0b9114d21bbb8c54a46527846.json",
+      "status": "cancelled",
+      "logical_digest": "503e878db37c6c515784ccec4bfa91790d31ea36b1f5e2e11df381dba6997896"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-1-20023-A-ce78ffa032ba4278b4cb0c04079dcf38.json",
+      "status": "cancelled",
+      "logical_digest": "0661a4bbe1e88225142cc6ebddfad4a9db3f78ce1a4c6856f12ab75157d74783"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-1-20025-A-9da985c19a6746ab91cb15335fbfb71c.json",
+      "status": "cancelled",
+      "logical_digest": "b9cbe49e4259342ab616e109306b76c7beaf5d5be50725aa5af76118fbae1fb2"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-1-20026-A-43614b9f53de4bb9b6d5dc80a66841b1.json",
+      "status": "cancelled",
+      "logical_digest": "71c4b1304f3ece9fdff5d26944e80ddfe23a38263f9a93c9a87267bb585c6fec"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-1-20027-A-a70f0210c4394eb3ad0c7b1af99bcf8e.json",
+      "status": "cancelled",
+      "logical_digest": "2ae08f6c4ffcf1e70d62d8caac66fead91bf95ac201426f8e9809afe95154df8"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-1-20028-A-026957662895472e89a81c9137ccd9b5.json",
+      "status": "cancelled",
+      "logical_digest": "fc3b9c28c1f835d430f39fc5a1da6e48e19caead0502765422962ff45c82b82b"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-1-20029-A-5042bbf843ea4c9990e85553f6121413.json",
+      "status": "cancelled",
+      "logical_digest": "ce7d20cd934466d2d254fe82ef2880fa5ee3a8499e017e842b67ce978de3fb49"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20000-A-e19d5d5718524eecae7deb12a8582542.json",
+      "status": "cancelled",
+      "logical_digest": "30d830d2e4945eda44122a5c1e60a2c51426a6f40086121cb97281406ba30343"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20001-A-99aad4fca5524d13b6444001c1abcb95.json",
+      "status": "cancelled",
+      "logical_digest": "68304df8adbba8192f1535541370c849e46acbda664fe621ab1c144c1e86ad03"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20002-A-a716607ca23545b0aead781e44028ab8.json",
+      "status": "cancelled",
+      "logical_digest": "0502065517d91cf2166cc185350dcf217b003e729bc470717994388241acc7b6"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20003-A-1437975ed95941be991313ae78079827.json",
+      "status": "cancelled",
+      "logical_digest": "dd9279eb7b716f1202330266ee97e1d760e28c9335247144b2d7c123c3e78c45"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20004-A-141bf2cb7abb468fac36914e7f807bde.json",
+      "status": "cancelled",
+      "logical_digest": "bd72186ce6154cc4dfd536c24ec82430f4814af630f5ca338d8fed72917b44f3"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20005-A-853883e479b7488d883e1ab3a738d8c7.json",
+      "status": "cancelled",
+      "logical_digest": "59071258626126ac19090adc84dcf106c9812296879226d977ff04eb221525f4"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20006-A-566e6338ec00495d9934150251a36fbd.json",
+      "status": "cancelled",
+      "logical_digest": "9f40c11c9da4a11fe2fdf99c965fc67a3adc9f52adb1ed442c56795e040c9601"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20007-A-395ad85b708441dcb10e2b978445e181.json",
+      "status": "cancelled",
+      "logical_digest": "192c53e460c2df3beea55093661c5d1c9bb2e78ca9f1e9fb5d1edd2bccb8e75d"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20008-A-9119661d78b64e7ba9bbb2888334c75e.json",
+      "status": "cancelled",
+      "logical_digest": "27a264b4b529003e98e8dfcf6e9755d8f3f4126945c37d4422b69913f0ac57d4"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20009-A-fd0433c837f146eb82636a2d1796b2db.json",
+      "status": "cancelled",
+      "logical_digest": "671e0ade60fd4a32bc7801cacb714690d693583ddd14579bf1d169584f1a8a23"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20010-A-1721162a9c314ec2a3ef3f7d9007fb05.json",
+      "status": "cancelled",
+      "logical_digest": "3fea6d7936eb4629bcde11548e15878dd1fd79ff2c7596d6a277ef4080ad46e9"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20011-A-28722101da0648b9a678b4ac9cf27200.json",
+      "status": "cancelled",
+      "logical_digest": "d9538ea77af4d8b24ebd7ca711742d0ca249583881fe268f204d3373b9d78e51"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20012-A-84622c4ade334e529d18a5e6de0fb46d.json",
+      "status": "cancelled",
+      "logical_digest": "783f32ed5aea0af16bfbea75449427108864142337dc28211493118304826d5f"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20013-A-64bfa2dd89d24d28a542c6468ee34123.json",
+      "status": "cancelled",
+      "logical_digest": "a3ad9deebb5acb421efaa549b5e32cf74407535546c0828ac606145d2144cb90"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20014-A-fbc3fee0233341db9ce77abe03709bb5.json",
+      "status": "cancelled",
+      "logical_digest": "88567b0333519d814dd500fd938043f0b6f98777c66c7b9be69b7ed671949479"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20015-A-a76cd26368c5419a9583c26295ba5243.json",
+      "status": "cancelled",
+      "logical_digest": "2297cc552d35dafb08baa3b63b32d6d0724cd0d923aa1a592c03efca9429375c"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20016-A-50cedf8dab814e4bbb20a6814840c889.json",
+      "status": "cancelled",
+      "logical_digest": "75bdfbbf6bd3957c708072a0a299fa872849643b5bc55b6dfa59832615fd7211"
+    },
+    {
+      "path": "holdout-h1/runs/attempts/E2-width-2-20017-A-380bc1f42eeb48a1836644845f549359.json",
+      "status": "cancelled",
+      "logical_digest": "57207c36d74c4eea21cb8a5c45c3467262f5384047ce35cd63a0257557e26d31"
+    },
+    {
+      "path": "development-precompute/baselines-d2/runs/attempts/E5-300-10027-B1-b8f2bd8e907047be9f09abf306c7b59f.json",
+      "status": "cancelled",
+      "logical_digest": "3314d7966953f359a494c7d7a21fdecfd2088a7521ca351c3dbbe7e33c5ada5d"
+    },
+    {
+      "path": "development-precompute/baselines-d2/runs/attempts/E5-300-10028-B1-9c2ef3e91e8846e384fa82c2786b79d0.json",
+      "status": "cancelled",
+      "logical_digest": "caa19c20719c27b80faee7d06f4b35741acefa88e2f9a6a7a1dc5cf569bc698a"
+    },
+    {
+      "path": "development-precompute/baselines-d2/runs/attempts/E5-300-10029-B1-3a1aeaef8fc84d89ada60b47b1a5e006.json",
+      "status": "cancelled",
+      "logical_digest": "a65ee734ed233a8b1ffdc4f117cee628be4bb55ec9484aa6fcdfd39be96124c8"
+    }
+  ],
+  "h1_rejected_decision_reasons": {
+    "threshold": 1474310,
+    "passage_commitment": 2288,
+    "cooldown": 9
+  },
+  "archive": "raw-results.zip",
+  "archive_bytes": 175827015,
+  "archive_sha256": "ac3c30b7ab5cb141188781c585ed749460f4a275617692806ec6327d22c6f0e3"
+}

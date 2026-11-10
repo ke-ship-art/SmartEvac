@@ -1,0 +1,189 @@
+"""Exit decisions in physical units, independent of the movement integrator."""
+
+import hashlib
+import math
+from collections import Counter
+
+import numpy as np
+
+from .models import StrategyParams
+
+POLICIES = ("nearest", "capacity", "capacity-safe", "B-v1", "C1", "C1-natural", "C2", "C3", "B-v2")
+
+
+def motion_signature(config, speed, radius):
+    from ..core.simulation import canonical_hash
+    keys = ("movement_rule_version", "backend", "dt_s", "time_gap_s",
+            "neighbor_repulsion_strength", "neighbor_repulsion_range_m",
+            "wall_repulsion_strength", "wall_repulsion_range_m")
+    return canonical_hash({"motion": {key: getattr(config, key) for key in keys},
+                           "speed_m_s": speed, "radius_m": radius, "jupedsim": "1.4.2"})
+
+
+def scheduled_finish(arrivals, rate):
+    finish = 0.0
+    total = 0.0
+    for arrival, _ in sorted(arrivals):
+        finish = max(finish, arrival) + 1.0 / rate
+        total += finish
+    return finish, total
+
+
+def initial_capacity_assignment(walks, rates, fixed=None):
+    queues = {exit_id: [] for exit_id in rates}
+    tails = dict.fromkeys(rates, 0.0)
+    totals = dict.fromkeys(rates, 0.0)
+    targets = dict(fixed or {})
+    for agent_id, target in targets.items():
+        queues[target].append((walks[agent_id][target], agent_id))
+    for exit_id in rates:
+        tails[exit_id], totals[exit_id] = scheduled_finish(queues[exit_id], rates[exit_id])
+
+    def priority(agent_id):
+        times = sorted(walks[agent_id].values())
+        regret = times[1] - times[0] if len(times) > 1 else math.inf
+        return len(times), -regret, agent_id
+
+    reachable = {key: choices for key, choices in walks.items() if choices}
+    for agent_id in sorted(reachable, key=priority):
+        if agent_id in targets:
+            continue
+        choices = []
+        for exit_id, travel in walks[agent_id].items():
+            tail, total = scheduled_finish([*queues[exit_id], (travel, agent_id)], rates[exit_id])
+            makespan = max([tail, *(value for key, value in tails.items() if key != exit_id)])
+            choices.append((makespan, total - totals[exit_id], travel, exit_id))
+        exit_id = min(choices)[-1]
+        targets[agent_id] = exit_id
+        queues[exit_id].append((walks[agent_id][exit_id], agent_id))
+        tails[exit_id], totals[exit_id] = scheduled_finish(queues[exit_id], rates[exit_id])
+    return targets
+
+
+def due(time_s, dt_s, agent_id, policy, params):
+    interval = params.evaluation_interval_s
+    staggered = policy in ("C1", "C1-natural", "C3", "B-v2")
+    phase = int.from_bytes(hashlib.sha256(agent_id.encode()).digest()[:8], "big") % params.cohorts
+    offset = phase * interval / params.cohorts if staggered else 0.0
+    gate = 0.0 if policy == "C1-natural" else interval * (math.floor(params.cooldown_s / interval) + 1)
+    origin = gate + offset
+    current = math.floor((time_s - origin + 1e-9) / interval)
+    previous = math.floor((time_s - dt_s - origin + 1e-9) / interval)
+    return time_s > 0 and current >= 0 and current > previous
+
+
+class ExitPolicy:
+    def __init__(self, engine):
+        self.engine = engine
+        self.params = engine.config.strategy_params or StrategyParams()
+        self.rates = {rate.exit_id: rate.rate_per_s for rate in self.params.service_rates}
+        self.last_switch = dict.fromkeys(engine.agents, 0.0)
+        self.switches = dict.fromkeys(engine.agents, 0)
+
+    def walks(self):
+        result = {}
+        for agent_id, agent in self.engine.agents.items():
+            times = {}
+            for exit_id in sorted(self.engine.open_ids):
+                _, distance = self.engine.geometry.route(agent.position, agent.init.radius_m + 1e-6, exit_id)
+                if math.isfinite(distance):
+                    times[exit_id] = distance / max(agent.init.desired_speed_m_s, 1e-12)
+            result[agent_id] = times
+        return result
+
+    def initialize(self):
+        policy = self.engine.config.exit_policy
+        if policy in ("capacity", "capacity-safe", "B-v2") and len(self.engine.open_ids) > 1:
+            fixed = {}
+            if policy in ("capacity-safe", "B-v2"):
+                fixed = {key: agent.target for key, agent in self.engine.agents.items()
+                         if agent.target is not None
+                         and not self.engine.geometry.point_clear(agent.position, 2 * agent.init.radius_m)}
+            targets = initial_capacity_assignment(self.walks(), self.rates, fixed)
+            for agent_id, target in targets.items():
+                self.engine.agents[agent_id].target = target
+                self.engine.agents[agent_id].waypoint = self.engine.geometry.route(
+                    self.engine.agents[agent_id].position,
+                    self.engine.agents[agent_id].init.radius_m + 1e-6, target,
+                )[0]
+
+    def update(self):
+        engine, params = self.engine, self.params
+        policy = engine.config.exit_policy
+        if policy in ("nearest", "capacity", "capacity-safe") or len(engine.open_ids) <= 1:
+            return
+        time_s = engine.step_index * engine.config.dt_s
+        eligible = [agent_id for agent_id, agent in engine.agents.items()
+                    if agent.target is not None and time_s >= agent.init.reaction_time_s
+                    and due(time_s, engine.config.dt_s, agent_id, policy, params)
+                    and not self.in_exit_zone(agent)]
+        if not eligible:
+            return
+        walks = self.walks()
+        assigned = Counter(agent.target for agent in engine.agents.values())
+        local = Counter()
+        for agent_id, agent in engine.agents.items():
+            distance = walks[agent_id].get(agent.target, math.inf) * agent.init.desired_speed_m_s
+            recent = engine.last_blocked[agent_id] > time_s - params.blocked_window_s + 1e-9
+            if distance <= params.near_distance_m and recent:
+                local[agent.target] += 1
+        arrivals = {exit_id: sorted((walks[agent_id][exit_id], agent_id)
+                                   for agent_id, agent in engine.agents.items()
+                                   if agent.target == exit_id and exit_id in walks[agent_id])
+                    for exit_id in engine.open_ids}
+        updates = []
+        for agent_id in eligible:
+            agent = engine.agents[agent_id]
+            costs = {}
+            for exit_id, travel in walks[agent_id].items():
+                if policy == "B-v2":
+                    preceding = [item for item in arrivals[exit_id]
+                                 if item[1] != agent_id and item <= (travel, agent_id)]
+                    finish, _ = scheduled_finish(preceding, self.rates[exit_id])
+                    waiting = max(0.0, finish - travel)
+                elif policy in ("C2", "C3"):
+                    own_recent = engine.last_blocked[agent_id] > time_s - params.blocked_window_s + 1e-9
+                    own = agent.target == exit_id and travel * agent.init.desired_speed_m_s <= params.near_distance_m and own_recent
+                    waiting = max(0, local[exit_id] - int(own)) / self.rates[exit_id]
+                else:
+                    waiting = max(0, assigned[exit_id] - int(agent.target == exit_id)) / self.rates[exit_id]
+                costs[exit_id] = travel + params.beta * waiting
+            if not costs:
+                continue
+            candidate = min(costs, key=lambda key: (costs[key], key))
+            current_cost = costs.get(agent.target, math.inf)
+            improvement = current_cost - costs[candidate]
+            reason = "threshold"
+            accepted = improvement > params.min_improvement_s and improvement > current_cost * params.min_improvement_fraction
+            if accepted and time_s - self.last_switch[agent_id] <= params.cooldown_s + 1e-9:
+                accepted, reason = False, "cooldown"
+            if accepted and policy == "B-v2" and self.switches[agent_id] >= params.max_congestion_switches:
+                accepted, reason = False, "switch_budget"
+            if accepted and policy == "B-v2":
+                waypoint = engine.geometry.route(agent.position, agent.init.radius_m + 1e-6, candidate)[0]
+                narrow = not engine.geometry.point_clear(agent.position, 2 * agent.init.radius_m)
+                if narrow and agent.waypoint is not None and waypoint is not None:
+                    before, after = agent.waypoint - agent.position, waypoint - agent.position
+                    if float(np.dot(before, after)) < 0:
+                        accepted, reason = False, "passage_commitment"
+            if accepted:
+                reason = "congestion"
+                updates.append((agent_id, candidate))
+            engine.record_decision(agent_id, candidate, current_cost, costs[candidate], accepted, reason,
+                                   walks[agent_id].get(agent.target), walks[agent_id][candidate])
+        for agent_id, target in updates:
+            engine.change_target(agent_id, target, "congestion")
+            self.last_switch[agent_id] = time_s
+            self.switches[agent_id] += 1
+
+    def in_exit_zone(self, agent):
+        x, y = agent.position
+        for exit_ in self.engine.scenario.exits:
+            if exit_.exit_id not in self.engine.open_ids:
+                continue
+            portal = self.engine.geometry.portal_rectangle(exit_)
+            dx = max(portal.left_m - x, 0.0, x - portal.right_m)
+            dy = max(portal.top_m - y, 0.0, y - portal.bottom_m)
+            if math.hypot(dx, dy) <= agent.init.radius_m:
+                return True
+        return False

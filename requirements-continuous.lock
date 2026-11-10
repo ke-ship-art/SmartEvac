@@ -1,0 +1,7 @@
+# Verified headless computation profile. Install with --no-deps.
+# JuPedSim's full distribution additionally declares visualization packages.
+numpy==2.4.6
+shapely==2.2.0
+jupedsim==1.4.2
+Deprecated==1.2.18
+wrapt==1.17.3

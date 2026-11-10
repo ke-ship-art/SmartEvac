@@ -1,0 +1,134 @@
+{
+  "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+  "conditions": [
+    {
+      "condition_id": "E1-one-exit",
+      "layout": "classroom",
+      "population": 200,
+      "exit_count": 1,
+      "horizon_s": 600.0
+    },
+    {
+      "condition_id": "E1-two-exits",
+      "layout": "classroom",
+      "population": 200,
+      "exit_count": 2,
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E2-width-1",
+      "layout": "bottleneck",
+      "population": 200,
+      "bottleneck_width": 1,
+      "horizon_s": 600.0
+    },
+    {
+      "condition_id": "E2-width-2",
+      "layout": "bottleneck",
+      "population": 200,
+      "bottleneck_width": 2,
+      "horizon_s": 600.0
+    },
+    {
+      "condition_id": "E2-width-3",
+      "layout": "bottleneck",
+      "population": 200,
+      "bottleneck_width": 3,
+      "horizon_s": 600.0
+    },
+    {
+      "condition_id": "E3-uniform",
+      "layout": "auditorium",
+      "population": 200,
+      "distribution": "uniform",
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E3-left",
+      "layout": "auditorium",
+      "population": 200,
+      "distribution": "left",
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E3-right",
+      "layout": "auditorium",
+      "population": 200,
+      "distribution": "right",
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E4-open",
+      "layout": "auditorium",
+      "population": 200,
+      "event_comparison": true,
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E4-close",
+      "layout": "auditorium",
+      "population": 200,
+      "event_comparison": true,
+      "close_exit": true,
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E5-100",
+      "layout": "auditorium",
+      "population": 100,
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E5-300",
+      "layout": "auditorium",
+      "population": 300,
+      "horizon_s": 240.0
+    },
+    {
+      "condition_id": "E6-low-crowding",
+      "layout": "auditorium",
+      "population": 20,
+      "horizon_s": 240.0
+    }
+  ],
+  "holdout_seeds": [
+    20000,
+    20001,
+    20002,
+    20003,
+    20004,
+    20005,
+    20006,
+    20007,
+    20008,
+    20009,
+    20010,
+    20011,
+    20012,
+    20013,
+    20014,
+    20015,
+    20016,
+    20017,
+    20018,
+    20019,
+    20020,
+    20021,
+    20022,
+    20023,
+    20024,
+    20025,
+    20026,
+    20027,
+    20028,
+    20029
+  ],
+  "recipe_hash": "37d38d4f261048f4e60969555582ceeb1f40bbd6f3961b872a06da8626f596d3",
+  "baseline_aliases": {
+    "E5-200": "E3-uniform"
+  },
+  "development_budget": "one mechanism family, 12 combinations; native D1 uses three seeds; H1 unchanged",
+  "budget_reason": "measured Windows wall time; freeze fraction at 0.1 and scan beta/interval/cooldown before H1",
+  "holdout_policy": "frozen candidate only, no retuning",
+  "workers": 14
+}

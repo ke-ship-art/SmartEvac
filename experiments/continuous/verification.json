@@ -1,0 +1,182 @@
+{
+  "implementation_hash": "4548fae28e01186b48bc7d4b1635bc60e1af3c1af81bdb1f48a65113384dfe11",
+  "model": "continuous-v2",
+  "backend": "JuPedSim 1.4.2 CFSM-v2",
+  "speed_checks": [
+    {
+      "desired_m_s": 0.6,
+      "measured_m_s": 0.6000000000000005,
+      "duration_s": 5.0
+    },
+    {
+      "desired_m_s": 1.0,
+      "measured_m_s": 0.999999999999992,
+      "duration_s": 5.0
+    },
+    {
+      "desired_m_s": 1.3,
+      "measured_m_s": 1.2999999999999918,
+      "duration_s": 5.0
+    },
+    {
+      "desired_m_s": 1.5,
+      "measured_m_s": 1.5000000000000022,
+      "duration_s": 5.0
+    },
+    {
+      "desired_m_s": 2.0,
+      "measured_m_s": 1.9999999999999882,
+      "duration_s": 5.0
+    }
+  ],
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+  "repeat_and_permutation_match": true,
+  "repeat_logical_digest": "cbc31eef1498a1838c1e798e0539462c0ab6cd4acd94334f826268e46485256e",
+  "cases": [
+    {
+      "case": "narrow-three-regression",
+      "population": 3,
+      "seed": 0,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 22.1,
+      "t100_s": 22.1,
+      "wall_seconds": 0.4516052999533713,
+      "contact_corrections": 73,
+      "logical_digest": "c08d63a53a3355887ef3521ab2df806cab72d208ba752dd46718c9ca715700c6",
+      "navigation_yields": 2
+    },
+    {
+      "case": "room-100",
+      "population": 100,
+      "seed": 0,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 38.86,
+      "t100_s": 42.32,
+      "wall_seconds": 15.360218800022267,
+      "contact_corrections": 11811,
+      "logical_digest": "cbc31eef1498a1838c1e798e0539462c0ab6cd4acd94334f826268e46485256e",
+      "navigation_yields": 2
+    },
+    {
+      "case": "room-200",
+      "population": 200,
+      "seed": 0,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 70.92,
+      "t100_s": 78.2,
+      "wall_seconds": 55.57852650003042,
+      "contact_corrections": 53150,
+      "logical_digest": "54aa2e66ca28ea883cf237213f9414ecc533457cfa22db6dc989c676506dc054",
+      "navigation_yields": 16
+    },
+    {
+      "case": "room-300",
+      "population": 300,
+      "seed": 0,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 100.68,
+      "t100_s": 106.84,
+      "wall_seconds": 114.13880139996763,
+      "contact_corrections": 116492,
+      "logical_digest": "09a257bb93ea8b82b474471ecdc12dd5de7ef5e748ea2803b78bbb82739b5312",
+      "navigation_yields": 27
+    },
+    {
+      "case": "classroom-200",
+      "population": 200,
+      "seed": 0,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 70.26,
+      "t100_s": 76.0,
+      "wall_seconds": 86.72747179993894,
+      "contact_corrections": 63694,
+      "logical_digest": "86243240b6ce4e587ba27a757ac3260d4d22cc8c479aa972ac70a0b0f0e0fad4",
+      "navigation_yields": 12
+    },
+    {
+      "case": "bottleneck-100",
+      "population": 100,
+      "seed": 0,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 195.34,
+      "t100_s": 228.9,
+      "wall_seconds": 70.4361024000682,
+      "contact_corrections": 79334,
+      "logical_digest": "faea5db315a09076cc52081920374542e5c37a1272e467f41549ee384077543a",
+      "navigation_yields": 130
+    },
+    {
+      "case": "event-100",
+      "population": 100,
+      "seed": 0,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 71.44,
+      "t100_s": 74.92,
+      "wall_seconds": 22.100029699970037,
+      "contact_corrections": 25256,
+      "logical_digest": "2b8d9f4c52433846c625db6cb001db414442dbe99105bc10513570c7e86a438b",
+      "navigation_yields": 5
+    },
+    {
+      "case": "room-100-seed-1",
+      "population": 100,
+      "seed": 1,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 36.62,
+      "t100_s": 40.0,
+      "wall_seconds": 11.078356600017287,
+      "contact_corrections": 10546,
+      "logical_digest": "b53c23f143af4799b904c20b7b78a22e7404e41113b86677836a31f9dc5b7da0",
+      "navigation_yields": 2
+    },
+    {
+      "case": "room-100-seed-2",
+      "population": 100,
+      "seed": 2,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 41.4,
+      "t100_s": 44.86,
+      "wall_seconds": 11.10869649995584,
+      "contact_corrections": 10439,
+      "logical_digest": "46c245c86a1963e92124a9e3b5eafa8721677138f6f6ffcda01a0760e2148672",
+      "navigation_yields": 1
+    },
+    {
+      "case": "bottleneck-100-seed-1",
+      "population": 100,
+      "seed": 1,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 196.56,
+      "t100_s": 219.88,
+      "wall_seconds": 66.1434239000082,
+      "contact_corrections": 76817,
+      "logical_digest": "194f26cac9d8e63bbd5c6a8fbb724d36b98c8daab7f97747ad9ea82ad372b58e",
+      "navigation_yields": 119
+    },
+    {
+      "case": "bottleneck-100-seed-2",
+      "population": 100,
+      "seed": 2,
+      "status": "completed",
+      "remaining_count": 0,
+      "t95_s": 228.26,
+      "t100_s": 244.16,
+      "wall_seconds": 89.99899500003085,
+      "contact_corrections": 104911,
+      "logical_digest": "ca7bebf56e6e38b860c530fde9c31fc3553c8eb79236dd3e7f5d39783f82a6f1",
+      "navigation_yields": 169
+    }
+  ],
+  "complete": true
+}

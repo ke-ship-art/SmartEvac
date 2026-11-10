@@ -1,0 +1,88 @@
+{
+  "scenario_id": "narrow-three-regression",
+  "name": "窄通道入口三人互让回归",
+  "width_m": 20.0,
+  "height_m": 12.0,
+  "walls": [
+    {
+      "left_m": 0.0,
+      "top_m": 0.0,
+      "right_m": 20.0,
+      "bottom_m": 0.5
+    },
+    {
+      "left_m": 0.0,
+      "top_m": 0.5,
+      "right_m": 0.5,
+      "bottom_m": 11.5
+    },
+    {
+      "left_m": 10.0,
+      "top_m": 0.5,
+      "right_m": 10.5,
+      "bottom_m": 5.5
+    },
+    {
+      "left_m": 19.5,
+      "top_m": 0.5,
+      "right_m": 20.0,
+      "bottom_m": 5.5
+    },
+    {
+      "left_m": 10.0,
+      "top_m": 6.0,
+      "right_m": 10.5,
+      "bottom_m": 11.5
+    },
+    {
+      "left_m": 19.5,
+      "top_m": 6.5,
+      "right_m": 20.0,
+      "bottom_m": 11.5
+    },
+    {
+      "left_m": 0.0,
+      "top_m": 11.5,
+      "right_m": 20.0,
+      "bottom_m": 12.0
+    }
+  ],
+  "exits": [
+    {
+      "exit_id": "e1",
+      "side": "right",
+      "start_m": 5.5,
+      "end_m": 6.5,
+      "depth_m": 0.5
+    }
+  ],
+  "agents": [
+    {
+      "agent_id": "p0028",
+      "x_m": 9.208620491013086,
+      "y_m": 5.75151505655965,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 0.0
+    },
+    {
+      "agent_id": "p0053",
+      "x_m": 9.788178448200151,
+      "y_m": 6.09030060168414,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 0.0
+    },
+    {
+      "agent_id": "p0078",
+      "x_m": 9.784019003162868,
+      "y_m": 5.435276773721737,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 0.0
+    }
+  ],
+  "events": [],
+  "schema_version": "2.0",
+  "source_grid_cell_size_m": 0.5
+}
