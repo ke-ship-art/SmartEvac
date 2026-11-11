@@ -87,9 +87,15 @@ class VisibilityRouter:
     def path(self, source, goals):
         costs, successors = self._exit_field(goals)
         direct = np.where(self._visible(source, goals), np.linalg.norm(goals - source, axis=1), np.inf)
+        goal_index = int(np.argmin(direct))
+        via_costs = costs + np.linalg.norm(self.vertices - source, axis=1)
+        # Invisible vertices can only increase the minimum. If the direct path
+        # already beats this lower bound, testing every vertex cannot change it.
+        if np.isfinite(direct[goal_index]) and direct[goal_index] <= np.min(via_costs):
+            return [source, goals[goal_index]], float(direct[goal_index])
         through = np.where(
             self._visible(source, self.vertices),
-            costs + np.linalg.norm(self.vertices - source, axis=1), np.inf,
+            via_costs, np.inf,
         )
         goal_index, vertex_index = int(np.argmin(direct)), int(np.argmin(through))
         if np.isfinite(direct[goal_index]) and direct[goal_index] <= through[vertex_index]:
