@@ -11,11 +11,13 @@ from .models import StrategyParams
 POLICIES = ("nearest", "capacity", "capacity-safe", "B-v1", "C1", "C1-natural", "C2", "C3", "B-v2")
 
 
-def motion_signature(config, speed, radius):
+def motion_signature(config, speed, radius, *, legacy=False):
     from ..core.simulation import canonical_hash
     keys = ("movement_rule_version", "backend", "dt_s", "time_gap_s",
             "neighbor_repulsion_strength", "neighbor_repulsion_range_m",
             "wall_repulsion_strength", "wall_repulsion_range_m")
+    if not legacy:
+        keys += ("tactical_interval_s",)
     return canonical_hash({"motion": {key: getattr(config, key) for key in keys},
                            "speed_m_s": speed, "radius_m": radius, "jupedsim": "1.4.2"})
 
@@ -80,11 +82,12 @@ class ExitPolicy:
         self.last_switch = dict.fromkeys(engine.agents, 0.0)
         self.switches = dict.fromkeys(engine.agents, 0)
 
-    def walks(self):
+    def walks(self, eligible=None):
         result = {}
         for agent_id, agent in self.engine.agents.items():
             times = {}
-            for exit_id in sorted(self.engine.open_ids):
+            exits = self.engine.open_ids if eligible is None or agent_id in eligible else {agent.target} & self.engine.open_ids
+            for exit_id in sorted(exits):
                 _, distance = self.engine.geometry.route(agent.position, agent.init.radius_m + 1e-6, exit_id)
                 if math.isfinite(distance):
                     times[exit_id] = distance / max(agent.init.desired_speed_m_s, 1e-12)
@@ -119,7 +122,7 @@ class ExitPolicy:
                     and not self.in_exit_zone(agent)]
         if not eligible:
             return
-        walks = self.walks()
+        walks = self.walks(set(eligible))
         assigned = Counter(agent.target for agent in engine.agents.values())
         local = Counter()
         for agent_id, agent in engine.agents.items():

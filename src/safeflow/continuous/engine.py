@@ -111,9 +111,13 @@ def validate(scenario, config, *, historical=False):
         if len(rates) != len(params.service_rates) or set(rates) != set(exit_ids):
             raise ValueError("每个出口必须恰好有一份服务率标定")
         signature = motion_signature(config, scenario.agents[0].desired_speed_m_s, scenario.agents[0].radius_m)
+        accepted_signatures = {signature}
+        if historical:
+            accepted_signatures.add(motion_signature(config, scenario.agents[0].desired_speed_m_s,
+                                                     scenario.agents[0].radius_m, legacy=True))
         for exit_ in scenario.exits:
             rate = rates[exit_.exit_id]
-            if rate.rate_per_s <= 0 or not rate.calibration_id or rate.motion_signature != signature:
+            if rate.rate_per_s <= 0 or not rate.calibration_id or rate.motion_signature not in accepted_signatures:
                 raise ValueError("服务率无效或与运动参数不匹配")
             if not math.isclose(rate.width_m, exit_.end_m - exit_.start_m, abs_tol=1e-8):
                 raise ValueError("服务率与出口物理宽度不匹配")
@@ -319,16 +323,19 @@ class ContinuousEngine:
         return None
 
     def _assert_invariants(self):
-        assert len(self.agents) + len(self.exit_events) == len(self.scenario.agents), "population_conservation"
+        if len(self.agents) + len(self.exit_events) != len(self.scenario.agents):
+            raise RuntimeError("population_conservation")
         agents = list(self.agents.values())
         if agents:
             positions = np.array([a.position for a in agents])
             radii = np.array([a.init.radius_m for a in agents])
-            assert np.all(self.geometry.points_clear(positions, radii - 1e-7)), "wall_collision"
+            if not np.all(self.geometry.points_clear(positions, radii - 1e-7)):
+                raise RuntimeError("wall_collision")
             separation = positions[:, None, :] - positions[None, :, :]
             squared = np.sum(separation ** 2, axis=2)
             np.fill_diagonal(squared, np.inf)
-            assert np.all(squared >= (radii[:, None] + radii[None, :] - 1e-7) ** 2), "body_overlap"
+            if not np.all(squared >= (radii[:, None] + radii[None, :] - 1e-7) ** 2):
+                raise RuntimeError("body_overlap")
 
     def _step_result(self):
         return StepResult(self.step_index, self.status, self.termination_reason)
@@ -390,7 +397,7 @@ class ContinuousEngine:
                 self.diagnostics.sample(self)
         try:
             self._assert_invariants()
-        except AssertionError as error:
+        except RuntimeError as error:
             self._finish("error", str(error))
         if not self.finished:
             if not self.agents:

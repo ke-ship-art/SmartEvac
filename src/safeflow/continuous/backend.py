@@ -75,11 +75,12 @@ class Backend:
 
     def step(self, agents, time_s):
         self.last_yields = 0
+        interval = max(1, round(self.config.tactical_interval_s / self.config.dt_s))
+        scheduled_refresh = round(time_s / self.config.dt_s) % interval == 0
         for agent in agents:
             simulation, native_id = self.handles[agent.init.agent_id]
             active = time_s + 1e-9 >= agent.init.reaction_time_s and agent.target is not None
-            interval = max(1, round(self.config.tactical_interval_s / self.config.dt_s))
-            refresh_route = round(time_s / self.config.dt_s) % interval == 0
+            refresh_route = scheduled_refresh
             refresh_route |= agent.waypoint is None or np.linalg.norm(agent.waypoint - agent.position) < 0.08
             if active and refresh_route:
                 self._update_waypoint(agent, agents, time_s)

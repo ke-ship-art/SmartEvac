@@ -213,7 +213,7 @@ class ContinuousResult:
     final_snapshot: Snapshot
     heatmap: tuple[tuple[float | None, ...], ...]
     schema_version: str = "2.1"
-    program_version: str = "0.5.0-continuous"
+    program_version: str = "0.5.1-continuous"
     dependency_versions: tuple[tuple[str, str], ...] = ()
     initial_targets: tuple[tuple[str, str | None], ...] = ()
     target_changes: tuple[TargetChange, ...] = ()

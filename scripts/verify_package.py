@@ -69,7 +69,8 @@ def main():
             path = (ROOT / name).resolve()
             if not path.is_relative_to(ROOT) or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
                 raise RuntimeError(f"交付文件摘要不一致 {name}")
-    evidence = ROOT / "experiments/continuous-release"
+    release = loads((ROOT / "docs/engine-release-status.json").read_text(encoding="utf-8"))
+    evidence = ROOT / release.get("verification_directory", "experiments/continuous-release")
     manifest = loads((evidence / "evidence.json").read_text(encoding="utf-8"))
     if manifest["implementation_hash"] != source_hash:
         raise RuntimeError("源代码与冻结验收记录不一致")
@@ -83,7 +84,8 @@ def main():
         names = [name for name in archive.namelist() if name.startswith("runs/")
                  and name.endswith(".json") and name != "runs/verification.json"]
         if not args.full:
-            names = [name for name in names if name in ("runs/narrow-three-regression.json", "runs/room-100.json")]
+            fast_cases = manifest.get("fast_cases", ("runs/narrow-three-regression.json", "runs/room-100.json"))
+            names = [name for name in names if name in fast_cases]
         payloads = [(name, archive.read(name).decode("utf-8")) for name in sorted(names)]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         futures = [pool.submit(verify_case, payload) for payload in payloads]
