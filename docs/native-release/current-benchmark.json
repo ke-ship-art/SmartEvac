@@ -1,0 +1,85 @@
+{
+  "source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
+  "started_at_utc": "2026-11-11T13:08:55.369053+00:00",
+  "python": "3.14.5",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "timing_scope": "initialization and all steps, input parsing and result serialization excluded",
+  "execution": "serial full runs; no other simulation batch scheduled",
+  "cases": [
+    {
+      "case": "runs/room-100.json",
+      "repeat": 1,
+      "population": 100,
+      "wall_seconds": 6.260634300066158,
+      "simulation_seconds": 42.32,
+      "cpu_seconds": 6.15625,
+      "maximum_step_s": 0.03079380001872778,
+      "real_time_factor": 6.759698454125134,
+      "logical_digest": "c26fb8955deecf55583e994634010fbde77baade361dda07ea2075fd0cd9d4e7",
+      "status": "completed"
+    },
+    {
+      "case": "runs/classroom-200-B-v2.json",
+      "repeat": 1,
+      "population": 200,
+      "wall_seconds": 66.37540360004641,
+      "simulation_seconds": 75.08,
+      "cpu_seconds": 65.09375,
+      "maximum_step_s": 0.19817660003900528,
+      "real_time_factor": 1.1311418978693413,
+      "logical_digest": "a1ffe3d32b573550c60cf8f72db0312aa0e408bf530df66aafb938e365b01dbf",
+      "status": "completed"
+    },
+    {
+      "case": "runs/auditorium-300-nearest.json",
+      "repeat": 1,
+      "population": 300,
+      "wall_seconds": 66.7909172999207,
+      "simulation_seconds": 106.84,
+      "cpu_seconds": 65.265625,
+      "maximum_step_s": 0.11584570002742112,
+      "real_time_factor": 1.5996186954618583,
+      "logical_digest": "0f866d1f71095fb1c6b94f68ae67c676e481e198ad0984ddcdd1d8f252bde507",
+      "status": "completed"
+    },
+    {
+      "case": "runs/room-100.json",
+      "repeat": 2,
+      "population": 100,
+      "wall_seconds": 5.994138699956238,
+      "simulation_seconds": 42.32,
+      "cpu_seconds": 5.890625,
+      "maximum_step_s": 0.03589659999124706,
+      "real_time_factor": 7.060230354747875,
+      "logical_digest": "c26fb8955deecf55583e994634010fbde77baade361dda07ea2075fd0cd9d4e7",
+      "status": "completed"
+    },
+    {
+      "case": "runs/classroom-200-B-v2.json",
+      "repeat": 2,
+      "population": 200,
+      "wall_seconds": 65.88710330007598,
+      "simulation_seconds": 75.08,
+      "cpu_seconds": 64.53125,
+      "maximum_step_s": 0.22438749996945262,
+      "real_time_factor": 1.1395249789333721,
+      "logical_digest": "a1ffe3d32b573550c60cf8f72db0312aa0e408bf530df66aafb938e365b01dbf",
+      "status": "completed"
+    },
+    {
+      "case": "runs/auditorium-300-nearest.json",
+      "repeat": 2,
+      "population": 300,
+      "wall_seconds": 66.68500349996611,
+      "simulation_seconds": 106.84,
+      "cpu_seconds": 65.265625,
+      "maximum_step_s": 0.1445504000876099,
+      "real_time_factor": 1.6021593220738797,
+      "logical_digest": "0f866d1f71095fb1c6b94f68ae67c676e481e198ad0984ddcdd1d8f252bde507",
+      "status": "completed"
+    }
+  ],
+  "complete": true,
+  "profile_steps": 500,
+  "ended_at_utc": "2026-11-11T13:13:52.509030+00:00"
+}

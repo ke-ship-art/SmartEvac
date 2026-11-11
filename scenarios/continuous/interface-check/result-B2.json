@@ -1,5 +1,5 @@
 {
-  "run_id": "77d42593ddfd46fca5149bbf03ac02cd",
+  "run_id": "e9244b22a044467f959c0ac5aed05c65",
   "scenario": {
     "scenario_id": "interface-check",
     "name": "六人连续接口核对",
@@ -122,7 +122,7 @@
     }
   },
   "input_hash": "766393d3f412abf2986b5bbc9414c50d339f546a1082c69f77e7f85810d12ee4",
-  "logical_digest": "b1ffc41d3d81bda74aae4715528d5dbbd7016ac64eb18ab3108a010b1a7206a2",
+  "logical_digest": "b8cee042329dcf0c7373007e8acf783b20e8a35aed327617a3f77e1f80b284df",
   "status": "completed",
   "termination_reason": null,
   "step_index": 361,
@@ -2017,7 +2017,7 @@
     }
   ],
   "final_snapshot": {
-    "run_id": "77d42593ddfd46fca5149bbf03ac02cd",
+    "run_id": "e9244b22a044467f959c0ac5aed05c65",
     "step_index": 361,
     "time_s": 7.22,
     "active_positions": [],
@@ -2873,7 +2873,7 @@
     ]
   ],
   "schema_version": "2.1",
-  "program_version": "0.6.1-continuous",
+  "program_version": "0.6.2-continuous",
   "dependency_versions": [
     [
       "python",
@@ -2890,6 +2890,10 @@
     [
       "shapely",
       "2.2.0"
+    ],
+    [
+      "jupedsim-sync",
+      "1.4.2+smartevac-sync1:fb6cb15d7727c314835a5f9555d92189060102624c9405cc8976cc4c821d9029"
     ]
   ],
   "initial_targets": [
@@ -2981,5 +2985,5 @@
       "blocked_wait_s": 0.0
     }
   ],
-  "source_hash": "f905c84d3554a84efafffb23a5cb3e5c1f5c7d2aa69176d7ed18f5fd056bb76e"
+  "source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01"
 }

@@ -1,0 +1,10 @@
+{
+  "implementation_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
+  "archive_sha256": "c327d87c93e60c8edb983b8d9ba0acc1858696ac78703428dab7e4cb8df3c9c7",
+  "fast_cases": [
+    "runs/narrow-three-regression-nearest.json",
+    "runs/three-exit-closure-B-v2.json",
+    "runs/room-100.json"
+  ],
+  "reference_count": 17
+}

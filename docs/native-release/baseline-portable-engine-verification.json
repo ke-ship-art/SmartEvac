@@ -1,0 +1,36 @@
+{
+  "source_hash": "f905c84d3554a84efafffb23a5cb3e5c1f5c7d2aa69176d7ed18f5fd056bb76e",
+  "python": "3.14.5",
+  "source_root": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-second-batch-preflight\\SmartEvacEngine",
+  "executable": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-second-batch-preflight\\SmartEvacEngine\\runtime\\python.exe",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "workers": 2,
+  "cases": [
+    {
+      "case": "runs/narrow-three-regression-nearest.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 0.47858889994677156,
+      "reference_digest": "4e1eaeb8edf89289a21be9511d43ec7d75c0adf6b710b85b6eb341924fe9c484",
+      "actual_digest": "4e1eaeb8edf89289a21be9511d43ec7d75c0adf6b710b85b6eb341924fe9c484"
+    },
+    {
+      "case": "runs/room-100.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 14.849903099937364,
+      "reference_digest": "20cadd1b063fa9122486cf82aca689fd64ae1bcd9f4bec42c7b14f2ae5cef2df",
+      "actual_digest": "20cadd1b063fa9122486cf82aca689fd64ae1bcd9f4bec42c7b14f2ae5cef2df"
+    }
+  ],
+  "passed": true,
+  "local_runtime": [
+    {
+      "filename": "MSVCP140.dll",
+      "loaded_from": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-second-batch-preflight\\SmartEvacEngine\\runtime\\MSVCP140.dll",
+      "sha256": "0fa7eb792d3fbcf2233e4ea47e9144b9b1309ba8ed5d4731a72fffa8f4f556d6"
+    }
+  ]
+}

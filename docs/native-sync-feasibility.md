@@ -1,6 +1,6 @@
 # 原生位置同步可行性验证
 
-状态为实验原型，正式引擎仍为 0.6.1-continuous。本次只验证进一步突破人员重建开销是否可行，尚未接入正式运行入口。
+本文件冻结记录 0.6.1 阶段的独立可行性原型。后续正式接入与验证见 native-release/decision-log.md；本页原始数值与实验材料按对应阶段保留。
 
 使用仓库对应的 JuPedSim 1.4.2 源码，新增批量位置同步 C 接口，在相同原生库内部完成位置更新；不修改现有 wheel 的内存布局，不混用两个库的句柄。原始源码与许可证保留在 third-party，新增源码、适配器、原型库与结果在 experiments/native-sync-feasibility/prototype.zip 中。
 

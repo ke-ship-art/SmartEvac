@@ -1,8 +1,8 @@
 {
-  "source_hash": "f905c84d3554a84efafffb23a5cb3e5c1f5c7d2aa69176d7ed18f5fd056bb76e",
+  "source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
   "python": "3.14.5",
-  "source_root": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-second-batch-preflight\\SmartEvacEngine",
-  "executable": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-second-batch-preflight\\SmartEvacEngine\\runtime\\python.exe",
+  "source_root": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-native-preflight\\SmartEvacEngine",
+  "executable": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-native-preflight\\SmartEvacEngine\\runtime\\python.exe",
   "platform": "Windows-11-10.0.26300-SP0",
   "workers": 2,
   "cases": [
@@ -11,25 +11,49 @@
       "matches": true,
       "status": "completed",
       "remaining": 0,
-      "wall_seconds": 0.47858889994677156,
-      "reference_digest": "4e1eaeb8edf89289a21be9511d43ec7d75c0adf6b710b85b6eb341924fe9c484",
-      "actual_digest": "4e1eaeb8edf89289a21be9511d43ec7d75c0adf6b710b85b6eb341924fe9c484"
+      "wall_seconds": 0.3597203000681475,
+      "reference_digest": "90cdef041c1941b9d27d5f24e14d4afff92f6610f8f958ec85117d8e0bfe0a1c",
+      "actual_digest": "90cdef041c1941b9d27d5f24e14d4afff92f6610f8f958ec85117d8e0bfe0a1c",
+      "native_library": {
+        "path": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-native-preflight\\SmartEvacEngine\\src\\safeflow\\continuous\\native\\smartevac_jupedsim.dll",
+        "sha256": "fb6cb15d7727c314835a5f9555d92189060102624c9405cc8976cc4c821d9029",
+        "revision": "1.4.2+smartevac-sync1"
+      }
     },
     {
       "case": "runs/room-100.json",
       "matches": true,
       "status": "completed",
       "remaining": 0,
-      "wall_seconds": 14.849903099937364,
-      "reference_digest": "20cadd1b063fa9122486cf82aca689fd64ae1bcd9f4bec42c7b14f2ae5cef2df",
-      "actual_digest": "20cadd1b063fa9122486cf82aca689fd64ae1bcd9f4bec42c7b14f2ae5cef2df"
+      "wall_seconds": 7.13173490006011,
+      "reference_digest": "c26fb8955deecf55583e994634010fbde77baade361dda07ea2075fd0cd9d4e7",
+      "actual_digest": "c26fb8955deecf55583e994634010fbde77baade361dda07ea2075fd0cd9d4e7",
+      "native_library": {
+        "path": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-native-preflight\\SmartEvacEngine\\src\\safeflow\\continuous\\native\\smartevac_jupedsim.dll",
+        "sha256": "fb6cb15d7727c314835a5f9555d92189060102624c9405cc8976cc4c821d9029",
+        "revision": "1.4.2+smartevac-sync1"
+      }
+    },
+    {
+      "case": "runs/three-exit-closure-B-v2.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 0.45822629996109754,
+      "reference_digest": "14f979405740304eb6374c75690088399cc48d0c7f9f27b56ebc0b0ff446eb7b",
+      "actual_digest": "14f979405740304eb6374c75690088399cc48d0c7f9f27b56ebc0b0ff446eb7b",
+      "native_library": {
+        "path": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-native-preflight\\SmartEvacEngine\\src\\safeflow\\continuous\\native\\smartevac_jupedsim.dll",
+        "sha256": "fb6cb15d7727c314835a5f9555d92189060102624c9405cc8976cc4c821d9029",
+        "revision": "1.4.2+smartevac-sync1"
+      }
     }
   ],
   "passed": true,
   "local_runtime": [
     {
       "filename": "MSVCP140.dll",
-      "loaded_from": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-second-batch-preflight\\SmartEvacEngine\\runtime\\MSVCP140.dll",
+      "loaded_from": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-native-preflight\\SmartEvacEngine\\runtime\\MSVCP140.dll",
       "sha256": "0fa7eb792d3fbcf2233e4ea47e9144b9b1309ba8ed5d4731a72fffa8f4f556d6"
     }
   ]

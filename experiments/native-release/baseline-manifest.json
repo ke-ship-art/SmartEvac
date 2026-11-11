@@ -1,0 +1,7 @@
+{
+  "program_version": "0.6.1-continuous",
+  "commit": "db6224cd277d0e5d2c7c2386e7c2d58d5b02fe9b",
+  "source_hash": "f905c84d3554a84efafffb23a5cb3e5c1f5c7d2aa69176d7ed18f5fd056bb76e",
+  "baseline_release": "engine-v0.6.1-continuous-v3",
+  "generated_at_utc": "2026-11-11T13:03:24.939602+00:00"
+}

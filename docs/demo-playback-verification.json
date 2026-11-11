@@ -1,21 +1,21 @@
 {
-  "source_hash": "f905c84d3554a84efafffb23a5cb3e5c1f5c7d2aa69176d7ed18f5fd056bb76e",
-  "tested_commit": "370ebd4773242290be42add887db06c43303944d",
-  "verified_at_utc": "2026-11-11T09:47:21.121164+00:00",
+  "source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
+  "tested_commit": "61a509662417b55e2eb4c1b2d2c3aa102eecf035",
+  "verified_at_utc": "2026-11-11T13:22:39.709870+00:00",
   "gui": {
-    "source_hash": "f905c84d3554a84efafffb23a5cb3e5c1f5c7d2aa69176d7ed18f5fd056bb76e",
-    "package_root": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-second-batch-preflight\\SmartEvacEngine",
+    "source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
+    "package_root": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-native-preflight\\SmartEvacEngine",
     "mode": "流畅回放",
-    "wall_seconds": 7.611189299961552,
+    "wall_seconds": 7.609126900089905,
     "simulation_seconds": 75.08,
-    "actual_speed": 9.864424210337177,
-    "drawn_frames": 290,
-    "max_draw_gap_s": 0.07890560000669211,
-    "logical_digest": "5a7b18f44e5c10e818c9c12c92c587dd2c1537b40573b0f68f9542fa382cc0e1",
+    "actual_speed": 9.867097892547028,
+    "drawn_frames": 366,
+    "max_draw_gap_s": 0.047203199937939644,
+    "logical_digest": "a1ffe3d32b573550c60cf8f72db0312aa0e408bf530df66aafb938e365b01dbf",
     "evacuated": 200,
     "passed": true,
     "errors": [],
     "worker_stopped": true
   },
-  "trajectory_equivalence": "second-batch/implementation-verification.json"
+  "trajectory_equivalence": "native-release/implementation-verification.json"
 }

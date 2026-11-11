@@ -10,7 +10,7 @@
   "measurement_end_s": 25.0,
   "departures": 30,
   "result": {
-    "run_id": "c50a8971856c46839df4c570c4e222ae",
+    "run_id": "436da93f6792424888f253038ac4ef38",
     "scenario": {
       "scenario_id": "calibration-w1",
       "name": "饱和出口服务率标定",
@@ -1351,7 +1351,7 @@
       "strategy_params": null
     },
     "input_hash": "2949f66f7de639eef1c162b1e35d2020a9c3a7eca0c53d7cdeebb416211a4cf3",
-    "logical_digest": "53385b2fbd9bbb9ae409af6339387f91f1ba905921be6b591e0c4814026d33ec",
+    "logical_digest": "557e2a61d2d30dfdbae874444e78036f878992cd179d06cca6a017a081c16a09",
     "status": "timeout",
     "termination_reason": "max_steps",
     "step_index": 1250,
@@ -8499,7 +8499,7 @@
       }
     ],
     "final_snapshot": {
-      "run_id": "c50a8971856c46839df4c570c4e222ae",
+      "run_id": "436da93f6792424888f253038ac4ef38",
       "step_index": 1250,
       "time_s": 25.0,
       "active_positions": [
@@ -10602,7 +10602,7 @@
       ]
     ],
     "schema_version": "2.1",
-    "program_version": "0.6.0-continuous",
+    "program_version": "0.6.2-continuous",
     "dependency_versions": [
       [
         "python",
@@ -10619,6 +10619,10 @@
       [
         "shapely",
         "2.2.0"
+      ],
+      [
+        "jupedsim-sync",
+        "1.4.2+smartevac-sync1:fb6cb15d7727c314835a5f9555d92189060102624c9405cc8976cc4c821d9029"
       ]
     ],
     "initial_targets": [
@@ -12866,6 +12870,6 @@
         "blocked_wait_s": 0.1
       }
     ],
-    "source_hash": "9d194fcc4e5132e06e9e9e3ee10c9f8d61786722d26aceb462caf28fe369ff4c"
+    "source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01"
   }
 }

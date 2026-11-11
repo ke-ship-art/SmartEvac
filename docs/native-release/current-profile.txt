@@ -1,0 +1,36 @@
+         17223346 function calls in 18.233 seconds
+
+   Ordered by: cumulative time
+   List reduced from 197 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      500    0.331    0.001   18.234    0.036 engine.py:358(step)
+      500    0.487    0.001   13.327    0.027 backend.py:83(step)
+    13263    0.050    0.000   11.221    0.001 geometry.py:83(route)
+    12233    0.476    0.000   11.152    0.001 geometry.py:97(_route)
+     9542    0.021    0.000    7.998    0.001 backend.py:56(_update_waypoint)
+    12233    0.307    0.000    6.843    0.001 navigation.py:87(path)
+    23822    0.071    0.000    6.229    0.000 navigation.py:56(_visible)
+    24380    5.620    0.000    5.620    0.000 predicates.py:713(covers)
+   233451    0.435    0.000    3.650    0.000 contact.py:9(clear_motion)
+      500    0.032    0.000    3.533    0.007 policies.py:134(update)
+       16    0.010    0.001    3.266    0.204 policies.py:85(walks)
+      500    0.214    0.000    2.187    0.004 contact.py:56(constrain_motion)
+   475172    1.646    0.000    1.737    0.000 native_backend.py:98(checked)
+   652815    0.815    0.000    1.706    0.000 _linalg.py:2599(norm)
+   224409    0.377    0.000    1.703    0.000 linestring.py:45(__new__)
+   312461    0.181    0.000    1.243    0.000 decorators.py:182(wrapper)
+      500    0.001    0.000    1.130    0.002 native_backend.py:248(iterate)
+      500    0.517    0.001    0.993    0.002 contact.py:47(_swept_pairs)
+   248231    0.767    0.000    0.819    0.000 creation.py:143(linestrings)
+      500    0.115    0.000    0.718    0.001 contact.py:22(_clip_wall_motion)
+    31219    0.692    0.000    0.692    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+     4743    0.010    0.000    0.541    0.000 fromnumeric.py:66(_wrapreduction)
+     2000    0.003    0.000    0.532    0.000 fromnumeric.py:2304(sum)
+   284490    0.120    0.000    0.521    0.000 native_backend.py:151(handle)
+      500    0.267    0.001    0.516    0.001 engine.py:340(_assert_invariants)
+   238488    0.085    0.000    0.448    0.000 base.py:346(distance)
+    94830    0.084    0.000    0.404    0.000 native_backend.py:169(target)
+   448818    0.358    0.000    0.397    0.000 linestring.py:68(_coords)
+    94830    0.062    0.000    0.368    0.000 native_backend.py:142(desired_speed)
+   245684    0.092    0.000    0.354    0.000 base.py:815(covers)

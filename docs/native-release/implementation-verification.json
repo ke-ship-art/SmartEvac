@@ -1,0 +1,182 @@
+{
+  "implementation_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
+  "baseline_source_hash": "f905c84d3554a84efafffb23a5cb3e5c1f5c7d2aa69176d7ed18f5fd056bb76e",
+  "program_version": "0.6.2-continuous",
+  "model": "continuous-v3",
+  "complete": true,
+  "cases": [
+    {
+      "case": "classroom-200-B-v2",
+      "population": 200,
+      "status": "completed",
+      "t100_s": 75.08,
+      "frames": 3755,
+      "all_recorded_arrays_equal": true,
+      "baseline_digest": "5a7b18f44e5c10e818c9c12c92c587dd2c1537b40573b0f68f9542fa382cc0e1",
+      "logical_digest": "a1ffe3d32b573550c60cf8f72db0312aa0e408bf530df66aafb938e365b01dbf"
+    },
+    {
+      "case": "classroom-200-nearest",
+      "population": 200,
+      "status": "completed",
+      "t100_s": 76.0,
+      "frames": 3801,
+      "all_recorded_arrays_equal": true,
+      "baseline_digest": "01c7dcf014fe290f7cf320a4b76524f39b8a0310439b1871f978e21f346582e7",
+      "logical_digest": "acb0640465ef411f2333a58c0ae09e51f43ebd1ce785710735459756e7a722ae"
+    },
+    {
+      "case": "interface-check-B-v2",
+      "population": 6,
+      "status": "completed",
+      "t100_s": 7.22,
+      "frames": 362,
+      "all_recorded_arrays_equal": true,
+      "baseline_digest": "7091ff82263c0a0fa0615939f8e2abeef10dc93cc04412b527a41868e16d89a8",
+      "logical_digest": "0557c13ea75a0a320b2ff71fd617741c199ae8961ca4082b688036a84554f6a1"
+    },
+    {
+      "case": "interface-check-nearest",
+      "population": 6,
+      "status": "completed",
+      "t100_s": 8.16,
+      "frames": 409,
+      "all_recorded_arrays_equal": true,
+      "baseline_digest": "0c2205560a56ddaac068027d6d5789de8ebcfcc31f419edb2135f4bc28b09a69",
+      "logical_digest": "9173b6999131c0bcf365094633b667d057fa2681cdebd43316b50b0be2362d06"
+    },
+    {
+      "case": "narrow-three-regression-B-v2",
+      "population": 3,
+      "status": "completed",
+      "t100_s": 22.1,
+      "frames": 1106,
+      "all_recorded_arrays_equal": true,
+      "baseline_digest": "8a6dd4d3c57e84eb5a3a3ad9f9ca1f75060ed8e5afde38e5a3dc372f5c683b53",
+      "logical_digest": "f4f320f7c07734f1a4fab10c0f4dce4c0491fe259e38ddf6a0d3126653622411"
+    },
+    {
+      "case": "narrow-three-regression-nearest",
+      "population": 3,
+      "status": "completed",
+      "t100_s": 22.1,
+      "frames": 1106,
+      "all_recorded_arrays_equal": true,
+      "baseline_digest": "4e1eaeb8edf89289a21be9511d43ec7d75c0adf6b710b85b6eb341924fe9c484",
+      "logical_digest": "90cdef041c1941b9d27d5f24e14d4afff92f6610f8f958ec85117d8e0bfe0a1c"
+    },
+    {
+      "case": "bottleneck-100-B-v2",
+      "population": 100,
+      "status": "completed",
+      "t100_s": 228.9,
+      "frames": 11446,
+      "all_recorded_arrays_equal": true,
+      "baseline_digest": "b82545b114178d6a28a12886ae0d6a98a749e1c79d07979860dd455a9f19f900",
+      "logical_digest": "ce2d1dada0cc0026294cf6b9b8bad2b9ff34309068d7d562eaa890c47c83f67e"
+    },
+    {
+      "case": "bottleneck-100-nearest",
+      "population": 100,
+      "status": "completed",
+      "t100_s": 228.9,
+      "frames": 11446,
+      "all_recorded_arrays_equal": true,
+      "baseline_digest": "b8e7ae9d87fc9c9a36c19c2a66b1ffbf2cb5c85a6ebeb44dbc95a3a2d69a144a",
+      "logical_digest": "bd9e7da30ded56412135972327f88181509a6e4c42f0836a3fe7ecdce95766d2"
+    },
+    {
+      "case": "auditorium-300-B-v2",
+      "population": 300,
+      "status": "completed",
+      "t100_s": 110.5,
+      "frames": 5526,
+      "all_recorded_arrays_equal": true,
+      "baseline_digest": "9aeaca57a6a952a6bfee496d54584544c5f95ec5a6ef0c48f57e90f283110f24",
+      "logical_digest": "fbf393a03e3bfc61a2a68b83c002d7572bc763237470f19e29e62a32d00fbde0"
+    },
+    {
+      "case": "auditorium-300-nearest",
+      "population": 300,
+      "status": "completed",
+      "t100_s": 106.84,
+      "frames": 5343,
+      "all_recorded_arrays_equal": true,
+      "baseline_digest": "40dff7375cf457b8573949cc15a038bbb94c07b9b9cc891a0619f341e859086d",
+      "logical_digest": "0f866d1f71095fb1c6b94f68ae67c676e481e198ad0984ddcdd1d8f252bde507"
+    },
+    {
+      "case": "three-exit-closure-B-v2",
+      "population": 8,
+      "status": "completed",
+      "t100_s": 14.02,
+      "frames": 702,
+      "all_recorded_arrays_equal": true,
+      "baseline_digest": "b0d6794b81b707d7439d3e0c9392d0ceef34f8c992c6e5db78ac99381969d22e",
+      "logical_digest": "14f979405740304eb6374c75690088399cc48d0c7f9f27b56ebc0b0ff446eb7b"
+    },
+    {
+      "case": "three-exit-closure-nearest",
+      "population": 8,
+      "status": "completed",
+      "t100_s": 15.44,
+      "frames": 773,
+      "all_recorded_arrays_equal": true,
+      "baseline_digest": "1fac14135f1b635449b150832af38ed0da27f64809a6c29c534fee256fa2d4ed",
+      "logical_digest": "143af6019230a3e3a4584168bd22f303c75d2027ddee10575b70e33de12c3c53"
+    },
+    {
+      "case": "reaction-delay-8-B-v2",
+      "population": 8,
+      "status": "completed",
+      "t100_s": 18.740000000000002,
+      "frames": 938,
+      "all_recorded_arrays_equal": true,
+      "baseline_digest": "45d8112d2b0a712aa1ebff910fea6b78a98bb243263c78de175e94105ec3e70b",
+      "logical_digest": "3c4950b687594b0ff62cdf4f8a7d96a2fd2c974330f338489824020901741c38"
+    },
+    {
+      "case": "reaction-delay-8-nearest",
+      "population": 8,
+      "status": "completed",
+      "t100_s": 18.740000000000002,
+      "frames": 938,
+      "all_recorded_arrays_equal": true,
+      "baseline_digest": "ffbdd59a05ddc49163a5133293fdae0b812ee953d514515dff4b5770c88d2fa3",
+      "logical_digest": "102944670ab67a548b4846ad878a3beac9d86efb0543422229db953878b209bb"
+    },
+    {
+      "case": "room-100",
+      "status": "completed",
+      "population": 100,
+      "t100_s": 42.32,
+      "physical_result_equal": true,
+      "logical_digest": "c26fb8955deecf55583e994634010fbde77baade361dda07ea2075fd0cd9d4e7",
+      "wall_seconds": 6.094859299948439
+    },
+    {
+      "case": "corner-left-regression",
+      "status": "completed",
+      "population": 1,
+      "t100_s": 1.9000000000000001,
+      "physical_result_equal": true,
+      "logical_digest": "90ff0ae48ebdd8470f33d3bccd7a1ed91e5b22705e0e1a45cb2908f2b0e47842",
+      "wall_seconds": 0.05719030008185655
+    },
+    {
+      "case": "corner-right-regression",
+      "status": "completed",
+      "population": 1,
+      "t100_s": 1.9000000000000001,
+      "physical_result_equal": true,
+      "logical_digest": "f96343f0b1b00ab58b1d52413af30ac5dd968dbbc75fb47f315ea57598489c8e",
+      "wall_seconds": 0.055346300010569394
+    }
+  ],
+  "reference_count": 17,
+  "fast_cases": [
+    "runs/narrow-three-regression-nearest.json",
+    "runs/three-exit-closure-B-v2.json",
+    "runs/room-100.json"
+  ]
+}

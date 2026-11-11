@@ -44,3 +44,7 @@ Windows 11 x64，Intel Core Ultra 5 225H，Python 3.14.5。计算依赖采用 `r
 ## 0.6.1 整段性能修订
 
 第二批静态导航缓存、直达路径下界与重建准备复用的两轮串行整段测量见 second-batch/performance.md。包含 CPU 与单步耗时记录，异常尝试单列。原生全量重建仍保留，当前源码和验证范围见 second-batch/decision-log.md。
+
+## 0.6.2 原生同步正式版
+
+接触修正直接同步位置，已移除逐步全量重建路径；出口几何变化仍建立新实例。两轮完整场景耗时、CPU、最长单步及基线复用口径见 native-release/performance.md。

@@ -1,0 +1,43 @@
+{
+  "baseline_source_hash": "f905c84d3554a84efafffb23a5cb3e5c1f5c7d2aa69176d7ed18f5fd056bb76e",
+  "current_source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
+  "comparison": "frozen 0.6.1 same-machine timings reused; two fresh serial repetitions of 0.6.2; descriptive comparison",
+  "cases": [
+    {
+      "case": "runs/auditorium-300-nearest.json",
+      "population": 300,
+      "simulation_seconds": 106.84,
+      "baseline_wall_median_s": 96.51281069999095,
+      "current_wall_median_s": 66.7379603999434,
+      "reduction_percent": 30.850671619752482,
+      "real_time_factor": 1.6008880007680097,
+      "cpu_median_s": 65.265625,
+      "maximum_step_s": 0.1445504000876099,
+      "repeats": 2
+    },
+    {
+      "case": "runs/classroom-200-B-v2.json",
+      "population": 200,
+      "simulation_seconds": 75.08,
+      "baseline_wall_median_s": 97.032496550004,
+      "current_wall_median_s": 66.1312534500612,
+      "reduction_percent": 31.84628263585735,
+      "real_time_factor": 1.135317963641751,
+      "cpu_median_s": 64.8125,
+      "maximum_step_s": 0.22438749996945262,
+      "repeats": 2
+    },
+    {
+      "case": "runs/room-100.json",
+      "population": 100,
+      "simulation_seconds": 42.32,
+      "baseline_wall_median_s": 9.38914870005101,
+      "current_wall_median_s": 6.127386500011198,
+      "reduction_percent": 34.73970116185391,
+      "real_time_factor": 6.906696680537887,
+      "cpu_median_s": 6.0234375,
+      "maximum_step_s": 0.03589659999124706,
+      "repeats": 2
+    }
+  ]
+}
