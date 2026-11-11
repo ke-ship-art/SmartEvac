@@ -1,0 +1,55 @@
+{
+  "source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b",
+  "population": 200,
+  "evaluation_time_s": 6.0,
+  "scope": "one policy evaluation at fixed positions; initialization excluded",
+  "repetitions": 5,
+  "full_routes": [
+    {
+      "route_calls": 432,
+      "seconds": 0.47063120000530034
+    },
+    {
+      "route_calls": 432,
+      "seconds": 0.43373159994371235
+    },
+    {
+      "route_calls": 432,
+      "seconds": 0.4824721999466419
+    },
+    {
+      "route_calls": 432,
+      "seconds": 0.4278831999981776
+    },
+    {
+      "route_calls": 432,
+      "seconds": 0.44471519999206066
+    }
+  ],
+  "pruned_routes": [
+    {
+      "route_calls": 286,
+      "seconds": 0.2974307999247685
+    },
+    {
+      "route_calls": 286,
+      "seconds": 0.28748989989981055
+    },
+    {
+      "route_calls": 286,
+      "seconds": 0.23816829989664257
+    },
+    {
+      "route_calls": 286,
+      "seconds": 0.33100650005508214
+    },
+    {
+      "route_calls": 286,
+      "seconds": 0.30419910000637174
+    }
+  ],
+  "decisions_equal": true,
+  "route_call_reduction_fraction": 0.3379629629629629,
+  "median_before_s": 0.44471519999206066,
+  "median_after_s": 0.2974307999247685
+}

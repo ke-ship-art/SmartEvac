@@ -1,33 +1,21 @@
 {
-  "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
-  "schema_version": "2.1",
-  "portable_b2_cli_matches": true,
-  "portable_b2_logical_digest": "52768e13c3ae655de0c29f54b90b2eb18f7f32d371c8267419a7a93ca4a722c1",
-  "cases": {
+  "source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b",
+  "program_version": "0.5.1-continuous",
+  "samples": {
     "A": {
-      "logical_digest": "6e502ee9435dab8d8645475797a23b64a7bd6eb7bb27acd37b02d7214bfddf3d",
+      "logical_digest": "65ea2ea7141cff37aff0ba0908963cefe097653650e142eb2bb263c2a5c62b40",
       "status": "completed",
       "t95_s": 8.16,
       "t100_s": 8.16,
       "remaining": 0
     },
     "B2": {
-      "logical_digest": "52768e13c3ae655de0c29f54b90b2eb18f7f32d371c8267419a7a93ca4a722c1",
+      "logical_digest": "cec0980fbd42ff02580cf9c1677a560bf496dafd161483799f38a16ed14f80c9",
       "status": "completed",
       "t95_s": 7.22,
       "t100_s": 7.22,
       "remaining": 0
     }
   },
-  "app_local_runtime_b2_cli_matches": true,
-  "double_click_launcher_smoke_exit_code": 0,
-  "double_click_launcher_speed_check_passed": true,
-  "latest_package_preflight": {
-    "passed": true,
-    "reference_cases": 2,
-    "inventory_verified": true,
-    "app_local_runtime_verified": true,
-    "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
-    "launcher_smoke_exit_code": 0
-  }
+  "passed": true
 }

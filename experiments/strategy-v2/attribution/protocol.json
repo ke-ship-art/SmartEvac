@@ -1,0 +1,29 @@
+{
+  "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+  "study": "retrospective H1 supplement, exploratory",
+  "conditions": [
+    "E1-two-exits",
+    "E3-left",
+    "E3-right",
+    "E3-uniform",
+    "E4-close",
+    "E4-open",
+    "E5-100",
+    "E5-300",
+    "E6-low-crowding"
+  ],
+  "seeds": [
+    20000,
+    20007,
+    20014,
+    20021,
+    20028
+  ],
+  "comparison": "frozen p09 versus capacity-safe",
+  "changed_field": "config.exit_policy",
+  "new_holdout": false,
+  "bootstrap_seed": 20261110,
+  "bootstrap_resamples": 10000,
+  "planned_new_runs": 45,
+  "runner_sha256": "2bbd8576b100df65049936d63b076528c8a73e0d2efc638ecc92672929c53bd8"
+}

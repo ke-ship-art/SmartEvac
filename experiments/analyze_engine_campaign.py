@@ -79,16 +79,21 @@ def capacity_comparisons(rows):
 def analyze(source, output):
     source = Path(source)
     identity = read_json(source / "identity.json", {})
-    if identity.get("source_hash") != implementation_hash():
-        raise ValueError("分析目录与当前引擎源代码不一致")
+    historical = identity.get("source_hash") != implementation_hash()
+    baseline = read_json(ROOT / "docs/strategy-v2/baseline-manifest.json", {})
+    if historical and (identity.get("source_hash") != baseline.get("source_hash")
+                       or identity.get("recipe_hash") != baseline.get("recipe_hash")):
+        raise ValueError("分析目录既不属于当前实现，也不匹配已登记的历史基线")
     frozen = read_json(source / "candidate-frozen.json")
     stages = [stage_rows(source, name) for name in ("mechanisms", "scan", "review")]
     if frozen:
         stages.append(stage_rows(source, "holdout-h1"))
     decision = read_json(source / "delivery-decision.json")
     acceptance = read_json(source / "acceptance-result.json") if frozen else None
-    pressure = read_json(ROOT / "experiments/continuous-release/verification.json", {})
-    tests = read_json(ROOT / "docs/engine-test-results.json", {})
+    release = read_json(ROOT / "docs/engine-release-status.json", {})
+    pressure_dir = "experiments/continuous-release" if historical else release.get("verification_directory", "experiments/continuous-release")
+    pressure = read_json(ROOT / pressure_dir / "verification.json", {})
+    tests = baseline.get("tests", {}) if historical else read_json(ROOT / "docs/engine-test-results.json", {})
     latest = next((stage for stage in reversed(stages) if stage["rows"]), {"stage": "none", "rows": []})
     aggregates = summarize(latest["rows"])
     mechanism_summary = summarize(stages[0]["rows"])
@@ -163,6 +168,7 @@ def analyze(source, output):
         lines.append("H1 验收结论尚未产生，策略状态保留为开发候选。")
     if decision:
         lines += ["", f"最终推荐为 `{decision['recommended']}`，候选通过标记为 `{decision['candidate_passed']}`。"]
+    lines += ["", "此验收评价容量初始分配与在线调节的完整组合策略。H1 相对 A 的改善包含两个部分，在线层增量仍需同初始分配的配对对照。补充分析与当前实现修订见 `docs/strategy-v2/decision-log.md`。"]
     lines += ["", "## 适用范围与后续交接", "",
               "服务率来自组合运动模型的独立饱和队列，真实人群预测需要现场标定。带标定的策略当前要求统一正速度与统一身体半径。距离下界忽略障碍，对向计数记录运动意向，区域进出按采样成员差统计。", "",
               "本机源码、便携运行和研究脚本分别记录摘要。H1 的 B-v2 决策日志保留接受与拒绝请求，取消和中断尝试另行归档。成员 B 继续完成界面联调、图表交叉复核和另一台 Windows 电脑验收。", ""]

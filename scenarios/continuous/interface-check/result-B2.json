@@ -1,5 +1,5 @@
 {
-  "run_id": "eecd47d548cd41a4a9e26cd4767c976b",
+  "run_id": "1b1e1902294a4b9189174529a8a42feb",
   "scenario": {
     "scenario_id": "interface-check",
     "name": "六人连续接口核对",
@@ -109,20 +109,20 @@
           "width_m": 1.0,
           "rate_per_s": 1.5,
           "calibration_id": "e261f1832709baa362c8",
-          "motion_signature": "ee2f0c479a1fec53de7c5f51fd8ea4b81208df65d7003cacbab21cba52b03898"
+          "motion_signature": "e908720f7ea7335f49e91ca740b9537c1a6322124d6090dafe498185d290e12a"
         },
         {
           "exit_id": "right",
           "width_m": 1.0,
           "rate_per_s": 1.5,
           "calibration_id": "e261f1832709baa362c8",
-          "motion_signature": "ee2f0c479a1fec53de7c5f51fd8ea4b81208df65d7003cacbab21cba52b03898"
+          "motion_signature": "e908720f7ea7335f49e91ca740b9537c1a6322124d6090dafe498185d290e12a"
         }
       ]
     }
   },
-  "input_hash": "15666f4860c43f43c4cf99f7c735712ab654c4536a888603ee68e17365f27024",
-  "logical_digest": "52768e13c3ae655de0c29f54b90b2eb18f7f32d371c8267419a7a93ca4a722c1",
+  "input_hash": "766393d3f412abf2986b5bbc9414c50d339f546a1082c69f77e7f85810d12ee4",
+  "logical_digest": "cec0980fbd42ff02580cf9c1677a560bf496dafd161483799f38a16ed14f80c9",
   "status": "completed",
   "termination_reason": null,
   "step_index": 361,
@@ -2017,7 +2017,7 @@
     }
   ],
   "final_snapshot": {
-    "run_id": "eecd47d548cd41a4a9e26cd4767c976b",
+    "run_id": "1b1e1902294a4b9189174529a8a42feb",
     "step_index": 361,
     "time_s": 7.22,
     "active_positions": [],
@@ -2873,7 +2873,7 @@
     ]
   ],
   "schema_version": "2.1",
-  "program_version": "0.5.0-continuous",
+  "program_version": "0.5.1-continuous",
   "dependency_versions": [
     [
       "python",
@@ -2981,5 +2981,5 @@
       "blocked_wait_s": 0.0
     }
   ],
-  "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3"
+  "source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b"
 }

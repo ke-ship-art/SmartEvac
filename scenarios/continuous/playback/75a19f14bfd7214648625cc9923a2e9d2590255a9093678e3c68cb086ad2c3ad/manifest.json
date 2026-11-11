@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "key": "f403cd69b037d08e80a2dbdf6b628189635995fb9c4ecd706adb9fe7180832f0",
+  "key": "75a19f14bfd7214648625cc9923a2e9d2590255a9093678e3c68cb086ad2c3ad",
   "result": {
-    "run_id": "8a259092fcad4dbd82817f082657e9fe",
+    "run_id": "cc1bdcbea5f047c9b49f6ea7647e769b",
     "scenario": {
       "scenario_id": "bottleneck-100",
       "name": "窄通道 1 格",
@@ -900,13 +900,13 @@
             "width_m": 1.0,
             "rate_per_s": 1.5,
             "calibration_id": "e261f1832709baa362c8",
-            "motion_signature": "ee2f0c479a1fec53de7c5f51fd8ea4b81208df65d7003cacbab21cba52b03898"
+            "motion_signature": "e908720f7ea7335f49e91ca740b9537c1a6322124d6090dafe498185d290e12a"
           }
         ]
       }
     },
-    "input_hash": "c10d4542f9a5655252b5ae243b8f2f0d299fed5e27ef7271aa8031540306bf51",
-    "logical_digest": "8930275b1912034f90a7461f6e9aafef97c395eee66ff091a65edf9fb6975a59",
+    "input_hash": "9f5cb33f6d953ad77d19b6b83d510983c31145a4be2504c518cb8a5496e05e0c",
+    "logical_digest": "a25412c2bcd638be76543a20c955d62e471fd0f9cfa05cd399149e03c0ac1a6b",
     "status": "completed",
     "termination_reason": null,
     "step_index": 11445,
@@ -59161,7 +59161,7 @@
       }
     ],
     "final_snapshot": {
-      "run_id": "8a259092fcad4dbd82817f082657e9fe",
+      "run_id": "cc1bdcbea5f047c9b49f6ea7647e769b",
       "step_index": 11445,
       "time_s": 228.9,
       "active_positions": [],
@@ -61197,7 +61197,7 @@
       ]
     ],
     "schema_version": "2.1",
-    "program_version": "0.5.0-continuous",
+    "program_version": "0.5.1-continuous",
     "dependency_versions": [
       [
         "python",
@@ -62621,8 +62621,8 @@
         "blocked_wait_s": 0.5600000000000002
       }
     ],
-    "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3"
+    "source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b"
   },
-  "arrays": "aea31f2385bc49bf84545a0237474485.npz",
+  "arrays": "7727fd27d2894831a5d85c38126f4b9c.npz",
   "arrays_sha256": "75dbee7a9f9357e234bf0fa6ba6d09d1c371d2b636f1a49fd2dee1082af8d39d"
 }

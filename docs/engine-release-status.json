@@ -1,19 +1,38 @@
 {
   "movement_rule_version": "continuous-v3",
-  "program_version": "0.5.0-continuous",
-  "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+  "program_version": "0.5.1-continuous",
+  "source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b",
+  "tested_commit": "f2cbed73671b8b8375463bdcd7a29d52597c862d",
+  "generated_at_utc": "2026-11-11T06:37:03.010801+00:00",
   "recommended_policy": "B-v2",
+  "policy_description": "容量初始分配与保守在线调节的组合策略",
   "candidate_passed": true,
+  "candidate_passed_scope": "frozen 0.5.0 v3 combined strategy on original H1",
+  "candidate_engine_source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
   "holdout_executed": true,
-  "decision_reason": null,
+  "current_holdout_rerun": false,
+  "online_increment_evidence": "45 retrospective pairs, 5 per condition; exploratory and scene dependent",
   "tests": {
-    "command": ".venv/Scripts/python.exe -m pytest -q --basetemp .cache/pytest-release-v3",
-    "passed": 151,
+    "command": ".venv/Scripts/python.exe -m pytest -q --basetemp .cache/pytest-hardening-full",
+    "passed": 160,
     "parameter_subtests_passed": 31,
     "failures": 0,
-    "engine_source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
-    "environment": "Windows, Python 3.14.5, locked continuous dependencies",
-    "errors": 0
+    "errors": 0,
+    "engine_source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b",
+    "tested_commit": "f2cbed73671b8b8375463bdcd7a29d52597c862d",
+    "generated_at_utc": "2026-11-11T06:37:03.010801+00:00",
+    "environment": {
+      "platform": "Windows-11-10.0.26300-SP0",
+      "python": "3.14.5",
+      "dependencies": "requirements-continuous.lock"
+    },
+    "log_summary": "160 passed, 31 subtests passed in 65.25s"
+  },
+  "verification_directory": "experiments/engine-hardening",
+  "physical_equivalence": {
+    "complete": true,
+    "recorded_trajectory_pairs": 10,
+    "additional_complete_cases": 3
   },
   "remaining_joint_checks": [
     "Member B desktop integration",
@@ -24,10 +43,32 @@
     "status": "completed",
     "remaining": 0,
     "t100_s": 75.08,
-    "logical_digest": "f43c8f310d950807bbf961836e94a5d2bb7b467cc3d9e588e046276a9c1909d1"
+    "logical_digest": "89ee5d78e3eef4a0f170c3d3563f86eee1ce937806970936f79e5bd16215d398"
   },
-  "presentation_version": "demo-tk-2-playback",
+  "presentation_version": "demo-tk-2.1-playback",
   "launch": "启动演示.cmd",
   "console_option": "--console",
-  "default_mode": "流畅回放"
+  "default_mode": "流畅回放",
+  "portable_verification": {
+    "passed": true,
+    "reference_cases": 2
+  },
+  "gui_verification": {
+    "passed": true,
+    "wall_seconds_10x": 7.592220399994403,
+    "max_draw_gap_s": 0.046828499995172024
+  },
+  "current_evidence": [
+    "docs/engine-test-results.json",
+    "docs/portable-engine-verification.json",
+    "docs/demo-playback-verification.json",
+    "docs/strategy-v2/implementation-verification.json",
+    "scenarios/continuous/calibration-width-1.json"
+  ],
+  "historical_evidence": [
+    "experiments/continuous-release",
+    "experiments/engine-optimization",
+    "docs/engine-evidence-verification.json",
+    "docs/strategy-v2/frozen-portable-verification.json"
+  ]
 }

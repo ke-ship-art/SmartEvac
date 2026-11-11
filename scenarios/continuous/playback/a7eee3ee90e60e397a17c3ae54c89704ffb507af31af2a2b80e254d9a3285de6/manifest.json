@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "key": "20605a185c39d90e83fba8c12316edd4fe0e4d5a4ca8e11ea36394fe2aad38ab",
+  "key": "a7eee3ee90e60e397a17c3ae54c89704ffb507af31af2a2b80e254d9a3285de6",
   "result": {
-    "run_id": "c382ea1abc884dd5b272834ae3df7709",
+    "run_id": "3275c03f6e414619b1585bc791460af1",
     "scenario": {
       "scenario_id": "room-300",
       "name": "报告厅",
@@ -2501,20 +2501,20 @@
             "width_m": 1.0,
             "rate_per_s": 1.5,
             "calibration_id": "e261f1832709baa362c8",
-            "motion_signature": "ee2f0c479a1fec53de7c5f51fd8ea4b81208df65d7003cacbab21cba52b03898"
+            "motion_signature": "e908720f7ea7335f49e91ca740b9537c1a6322124d6090dafe498185d290e12a"
           },
           {
             "exit_id": "e2",
             "width_m": 1.0,
             "rate_per_s": 1.5,
             "calibration_id": "e261f1832709baa362c8",
-            "motion_signature": "ee2f0c479a1fec53de7c5f51fd8ea4b81208df65d7003cacbab21cba52b03898"
+            "motion_signature": "e908720f7ea7335f49e91ca740b9537c1a6322124d6090dafe498185d290e12a"
           }
         ]
       }
     },
-    "input_hash": "4326db69dfd7505102ab9ff393e8619840998411eedbc34664f1f9559efbb3d5",
-    "logical_digest": "bf11954a0495dcad4e3fabd58857296991b69cd8d91581761e2f30d03da0cd1e",
+    "input_hash": "dc8162c98b3a3d2ea9007d03734ae87c5d13f0fc0fef1a15fa1fb7b09303f3b5",
+    "logical_digest": "df6e9b0142116c7d772e86515e8f00d037a84498631d2e720963b4205a3b222c",
     "status": "completed",
     "termination_reason": null,
     "step_index": 5525,
@@ -33169,7 +33169,7 @@
       }
     ],
     "final_snapshot": {
-      "run_id": "c382ea1abc884dd5b272834ae3df7709",
+      "run_id": "3275c03f6e414619b1585bc791460af1",
       "step_index": 5525,
       "time_s": 110.5,
       "active_positions": [],
@@ -35833,7 +35833,7 @@
       ]
     ],
     "schema_version": "2.1",
-    "program_version": "0.5.0-continuous",
+    "program_version": "0.5.1-continuous",
     "dependency_versions": [
       [
         "python",
@@ -40583,8 +40583,8 @@
         "blocked_wait_s": 0.0
       }
     ],
-    "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3"
+    "source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b"
   },
-  "arrays": "5c1ab0758db14c93a3f6a9d75105d69b.npz",
+  "arrays": "5ccb737023a040549bcc4d96bc0cbab5.npz",
   "arrays_sha256": "afd73afbcae377efc66cedd04aaaff609295b356892bf9534930fb7778dd047d"
 }

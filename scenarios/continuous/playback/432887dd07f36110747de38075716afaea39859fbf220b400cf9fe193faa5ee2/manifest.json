@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "key": "901643e9988d0ddbb71c4957f3eb2b5c6ffda779bd106551812eab337151d9a9",
+  "key": "432887dd07f36110747de38075716afaea39859fbf220b400cf9fe193faa5ee2",
   "result": {
-    "run_id": "06801646c1d74d79b4767356de1403c9",
+    "run_id": "9621c1cf2004488ea4d7e304ea63d769",
     "scenario": {
       "scenario_id": "interface-check",
       "name": "六人连续接口核对",
@@ -112,20 +112,20 @@
             "width_m": 1.0,
             "rate_per_s": 1.5,
             "calibration_id": "e261f1832709baa362c8",
-            "motion_signature": "ee2f0c479a1fec53de7c5f51fd8ea4b81208df65d7003cacbab21cba52b03898"
+            "motion_signature": "e908720f7ea7335f49e91ca740b9537c1a6322124d6090dafe498185d290e12a"
           },
           {
             "exit_id": "right",
             "width_m": 1.0,
             "rate_per_s": 1.5,
             "calibration_id": "e261f1832709baa362c8",
-            "motion_signature": "ee2f0c479a1fec53de7c5f51fd8ea4b81208df65d7003cacbab21cba52b03898"
+            "motion_signature": "e908720f7ea7335f49e91ca740b9537c1a6322124d6090dafe498185d290e12a"
           }
         ]
       }
     },
-    "input_hash": "bc5810583eaa22f1b6e55136dbd2c53f630e4a805fdc7702495849e30e2c3572",
-    "logical_digest": "60285752290e7ad15b84acba5e2251a2c923696a9513f833fd565d0c51d50af6",
+    "input_hash": "9ff1b8a56868079905670d71a32f4d3b2bc76a06e8fd4913d2a5f702c717e438",
+    "logical_digest": "950c19e20a9148706a6110fdc71a36a9e5ee9dc0028bc06678269dd9896927ad",
     "status": "completed",
     "termination_reason": null,
     "step_index": 361,
@@ -2020,7 +2020,7 @@
       }
     ],
     "final_snapshot": {
-      "run_id": "06801646c1d74d79b4767356de1403c9",
+      "run_id": "9621c1cf2004488ea4d7e304ea63d769",
       "step_index": 361,
       "time_s": 7.22,
       "active_positions": [],
@@ -2876,7 +2876,7 @@
       ]
     ],
     "schema_version": "2.1",
-    "program_version": "0.5.0-continuous",
+    "program_version": "0.5.1-continuous",
     "dependency_versions": [
       [
         "python",
@@ -2984,8 +2984,8 @@
         "blocked_wait_s": 0.0
       }
     ],
-    "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3"
+    "source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b"
   },
-  "arrays": "0966c002099e4c9d9899f7a3d59c92d2.npz",
+  "arrays": "c50f2aaf5c1744eab979b6729a4eb260.npz",
   "arrays_sha256": "5bfd55fb546a614cfa209fb52cbd94eaef4032c2cf4095dda600e234fbba3c1b"
 }

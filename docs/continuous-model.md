@@ -1,6 +1,6 @@
 # 连续空间引擎交接说明
 
-运动模型标识 continuous-v3，场景协议 2.0，当前快照和结果协议 2.1，计算后端 JuPedSim 1.4.2 CollisionFreeSpeedModelV2。策略修订由 exit_policy 单独记录。
+实现版本为 0.5.1-continuous。运动模型标识 continuous-v3，场景协议 2.0，当前快照和结果协议 2.1，计算后端 JuPedSim 1.4.2 CollisionFreeSpeedModelV2。策略修订由 exit_policy 单独记录。
 
 continuous-v2 增加了可复现的局部退让行为。历史 continuous-v1 的验证记录、失败样本及源代码归档位于 experiments/continuous-v1。
 
@@ -171,3 +171,7 @@ JuPedSim 发行版的元数据另声明 PySide6 与 VTK 可视化依赖。本计
 ## 第三方来源
 
 JuPedSim 1.4.2 的相关源文件标识为 LGPL-3.0-or-later，发行时应保留第三方来源与许可证。依赖版本见 requirements-continuous.lock。[JuPedSim 源码](https://github.com/PedestrianDynamics/jupedsim)、[官方发行包](https://pypi.org/project/jupedsim/1.4.2/)
+
+## 0.5.1 实现修订
+
+运行期守恒、穿墙与重叠检查在优化模式下继续执行。服务率签名包含导航更新间隔，旧结果可读取，当前运行要求完整匹配的标定。原始 H1 评价组合策略，补充在线增量分析与实现验证见 strategy-v2/decision-log.md。

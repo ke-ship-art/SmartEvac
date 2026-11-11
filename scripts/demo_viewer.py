@@ -31,7 +31,7 @@ SCENARIOS = {
     "原滞留回归 · 3 人": "narrow-three-regression.json",
     "快速联调 · 6 人": "interface-check/scenario.json",
 }
-POLICIES = {"新版拥堵策略 B-v2": "B-v2", "最近出口 A": "nearest"}
+POLICIES = {"容量分流与在线调节 B-v2": "B-v2", "最近出口 A": "nearest"}
 COLORS = ("#2563eb", "#d97706", "#059669", "#9333ea")
 
 

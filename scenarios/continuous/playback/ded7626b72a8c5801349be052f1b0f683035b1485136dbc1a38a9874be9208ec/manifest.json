@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "key": "f5e0fa3f83a791e1c2db9aef614b8784f135fd31d32e198d4c3ed6a1836a597f",
+  "key": "ded7626b72a8c5801349be052f1b0f683035b1485136dbc1a38a9874be9208ec",
   "result": {
-    "run_id": "a1bb660333f24f90a1876d93a796e584",
+    "run_id": "9e42b8c5d6294e73af267a73e9548ebf",
     "scenario": {
       "scenario_id": "narrow-three-regression",
       "name": "窄通道入口三人互让回归",
@@ -92,7 +92,7 @@
       "source_grid_cell_size_m": 0.5
     },
     "config": {
-      "exit_policy": "B-v2",
+      "exit_policy": "nearest",
       "dt_s": 0.02,
       "max_steps": 30000,
       "backend": "jupedsim-cfsm-v2",
@@ -108,29 +108,10 @@
       "stall_window_s": 25.0,
       "event_max_delay_s": 5.0,
       "movement_rule_version": "continuous-v3",
-      "strategy_params": {
-        "beta": 1.0,
-        "evaluation_interval_s": 1.0,
-        "cohorts": 4,
-        "cooldown_s": 5.0,
-        "min_improvement_s": 1.0,
-        "min_improvement_fraction": 0.1,
-        "near_distance_m": 3.0,
-        "blocked_window_s": 2.0,
-        "max_congestion_switches": 2,
-        "service_rates": [
-          {
-            "exit_id": "e1",
-            "width_m": 1.0,
-            "rate_per_s": 1.5,
-            "calibration_id": "e261f1832709baa362c8",
-            "motion_signature": "ee2f0c479a1fec53de7c5f51fd8ea4b81208df65d7003cacbab21cba52b03898"
-          }
-        ]
-      }
+      "strategy_params": null
     },
-    "input_hash": "28bca20cd5f16ce70a71348af782178c8619e9c2d257d1966c971f9dcbbbc880",
-    "logical_digest": "56cb6deef111a1640718eb9b424ce3415da7ba066d8e8b06095dad566a808f15",
+    "input_hash": "c5412e5b6fddb6fddacedbd824a1cac2b9c98056ec4b3cb431e0fb65bdb9f281",
+    "logical_digest": "a6487809adc7c55e2e1fcafe319f4a0337f0ae609654b60f06ef6c46f775794f",
     "status": "completed",
     "termination_reason": null,
     "step_index": 1105,
@@ -5715,7 +5696,7 @@
       }
     ],
     "final_snapshot": {
-      "run_id": "a1bb660333f24f90a1876d93a796e584",
+      "run_id": "9e42b8c5d6294e73af267a73e9548ebf",
       "step_index": 1105,
       "time_s": 22.1,
       "active_positions": [],
@@ -7751,7 +7732,7 @@
       ]
     ],
     "schema_version": "2.1",
-    "program_version": "0.5.0-continuous",
+    "program_version": "0.5.1-continuous",
     "dependency_versions": [
       [
         "python",
@@ -7817,8 +7798,8 @@
         "blocked_wait_s": 0.02
       }
     ],
-    "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3"
+    "source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b"
   },
-  "arrays": "258dabb0c11c4082800403a7b4a28fb2.npz",
+  "arrays": "18979dbf2c784696a5c7da0b531b11ed.npz",
   "arrays_sha256": "6af5380f4456ac818731e12ecbcf0255727b8e99566d90dc177c008730fa6186"
 }

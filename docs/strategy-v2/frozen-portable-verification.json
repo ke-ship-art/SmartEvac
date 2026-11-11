@@ -1,0 +1,155 @@
+{
+  "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+  "python": "3.14.5",
+  "source_root": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-v3-local-crt\\SmartEvacEngine",
+  "executable": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-v3-local-crt\\SmartEvacEngine\\runtime\\python.exe",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "workers": 2,
+  "cases": [
+    {
+      "case": "runs/bottleneck-100-seed-1.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 194.87760469992645,
+      "reference_digest": "d2066a49f2c41ac25025ab787f599087d82655c08d3b69c1f3c50eaa08442c61",
+      "actual_digest": "d2066a49f2c41ac25025ab787f599087d82655c08d3b69c1f3c50eaa08442c61"
+    },
+    {
+      "case": "runs/bottleneck-100-seed-2.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 266.11334319994785,
+      "reference_digest": "6787880fc964a982f772bc75fe3ae6098f5cc601950058b5d7aee6fc18c706cf",
+      "actual_digest": "6787880fc964a982f772bc75fe3ae6098f5cc601950058b5d7aee6fc18c706cf"
+    },
+    {
+      "case": "runs/bottleneck-100.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 199.85486940003466,
+      "reference_digest": "770e0f7dfd616e791680bceb80a89c66b14354bba62a86d8d3593f67e4f2c189",
+      "actual_digest": "770e0f7dfd616e791680bceb80a89c66b14354bba62a86d8d3593f67e4f2c189"
+    },
+    {
+      "case": "runs/classroom-200.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 258.05515130003914,
+      "reference_digest": "92ba81e3f00ca6bd4c8c9df5e0838b01d844dce3acc110c96fe0c9596885f809",
+      "actual_digest": "92ba81e3f00ca6bd4c8c9df5e0838b01d844dce3acc110c96fe0c9596885f809"
+    },
+    {
+      "case": "runs/corner-left-200.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 302.0178294000216,
+      "reference_digest": "a87e4a9c344e359db670f9e476f70c4cb4cb31f85e307fd6efefedf346580ee5",
+      "actual_digest": "a87e4a9c344e359db670f9e476f70c4cb4cb31f85e307fd6efefedf346580ee5"
+    },
+    {
+      "case": "runs/corner-left-regression.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 0.20828020002227277,
+      "reference_digest": "0b6e5b13eef4ddb5a1f57f24926175802dd2d845d8a801b684c90c97dd3ca7a0",
+      "actual_digest": "0b6e5b13eef4ddb5a1f57f24926175802dd2d845d8a801b684c90c97dd3ca7a0"
+    },
+    {
+      "case": "runs/corner-right-200.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 139.99818959995173,
+      "reference_digest": "3bad4374588a27aca5f2de7641c28de4b0d0a84b96a63b7c08687387d0dda1d7",
+      "actual_digest": "3bad4374588a27aca5f2de7641c28de4b0d0a84b96a63b7c08687387d0dda1d7"
+    },
+    {
+      "case": "runs/corner-right-regression.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 0.3317448999732733,
+      "reference_digest": "21da974f37e3f3663bfdffa3981e03d15df89def2d968ae6ce56bb5cf8890af7",
+      "actual_digest": "21da974f37e3f3663bfdffa3981e03d15df89def2d968ae6ce56bb5cf8890af7"
+    },
+    {
+      "case": "runs/event-100.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 65.1116980999941,
+      "reference_digest": "5e62ac6b222dd9c9e976daebdac979a68c27fb93e7dd62c836e7339192cf4b84",
+      "actual_digest": "5e62ac6b222dd9c9e976daebdac979a68c27fb93e7dd62c836e7339192cf4b84"
+    },
+    {
+      "case": "runs/narrow-three-regression.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 0.9250738999107853,
+      "reference_digest": "d1b7e6f96a17c376e1499d1105deb2089ea56d216830bc654840423f57c6b983",
+      "actual_digest": "d1b7e6f96a17c376e1499d1105deb2089ea56d216830bc654840423f57c6b983"
+    },
+    {
+      "case": "runs/repeat-100.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 34.24525229993742,
+      "reference_digest": "0070649400abdfb6aef18fc1a3a713a15d77971665ebe043c092672bdcfd7404",
+      "actual_digest": "0070649400abdfb6aef18fc1a3a713a15d77971665ebe043c092672bdcfd7404"
+    },
+    {
+      "case": "runs/room-100-seed-1.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 33.92981800006237,
+      "reference_digest": "cb0dfa525ca086060681870d454d9ae78c2666dce92676af4d0520bd6bb29a59",
+      "actual_digest": "cb0dfa525ca086060681870d454d9ae78c2666dce92676af4d0520bd6bb29a59"
+    },
+    {
+      "case": "runs/room-100-seed-2.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 33.88794190005865,
+      "reference_digest": "2e8d4567d0f6975248dd6bb0585dbe0314111bd71849b1c6cc4cbd668ced7288",
+      "actual_digest": "2e8d4567d0f6975248dd6bb0585dbe0314111bd71849b1c6cc4cbd668ced7288"
+    },
+    {
+      "case": "runs/room-100.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 34.62105010007508,
+      "reference_digest": "0070649400abdfb6aef18fc1a3a713a15d77971665ebe043c092672bdcfd7404",
+      "actual_digest": "0070649400abdfb6aef18fc1a3a713a15d77971665ebe043c092672bdcfd7404"
+    },
+    {
+      "case": "runs/room-200.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 136.323232499999,
+      "reference_digest": "0e80f9c79319789a1ea1d9ae65b1c89a743056be818811fc5fa116b93710c662",
+      "actual_digest": "0e80f9c79319789a1ea1d9ae65b1c89a743056be818811fc5fa116b93710c662"
+    },
+    {
+      "case": "runs/room-300.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 326.9580741999671,
+      "reference_digest": "f3d617c24590369b0d44bcf7d666fba9ba0df3311991004e2deb478f68221f93",
+      "actual_digest": "f3d617c24590369b0d44bcf7d666fba9ba0df3311991004e2deb478f68221f93"
+    }
+  ],
+  "passed": true
+}

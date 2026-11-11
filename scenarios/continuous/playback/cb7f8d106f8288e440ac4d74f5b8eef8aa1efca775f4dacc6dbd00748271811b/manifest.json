@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "key": "747f6e596216815862c9ae268ebd93b0f1dc41d4578eef4d5cd37dbb15bed630",
+  "key": "cb7f8d106f8288e440ac4d74f5b8eef8aa1efca775f4dacc6dbd00748271811b",
   "result": {
-    "run_id": "647bd1f582de403daa72155f7debbb53",
+    "run_id": "f8b5904a85254e7795eeec438ffb5dac",
     "scenario": {
       "scenario_id": "room-300",
       "name": "报告厅",
@@ -2488,7 +2488,7 @@
       "strategy_params": null
     },
     "input_hash": "9f9fed26585849d2036a2b0246eb8d2dbfb26c347c740fcae9fa6181cb4b8df2",
-    "logical_digest": "f3d617c24590369b0d44bcf7d666fba9ba0df3311991004e2deb478f68221f93",
+    "logical_digest": "65755ab78bab0eed15cbc3bd925fab405dc07c41c0571608094b5a1536185412",
     "status": "completed",
     "termination_reason": null,
     "step_index": 5342,
@@ -32228,7 +32228,7 @@
       }
     ],
     "final_snapshot": {
-      "run_id": "647bd1f582de403daa72155f7debbb53",
+      "run_id": "f8b5904a85254e7795eeec438ffb5dac",
       "step_index": 5342,
       "time_s": 106.84,
       "active_positions": [],
@@ -34892,7 +34892,7 @@
       ]
     ],
     "schema_version": "2.1",
-    "program_version": "0.5.0-continuous",
+    "program_version": "0.5.1-continuous",
     "dependency_versions": [
       [
         "python",
@@ -39116,8 +39116,8 @@
         "blocked_wait_s": 0.5000000000000001
       }
     ],
-    "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3"
+    "source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b"
   },
-  "arrays": "85413e22e28e426883bb2ed55de46360.npz",
+  "arrays": "d1abfd80b0644190ba9eea335687fc01.npz",
   "arrays_sha256": "577854d11545ae325f36cdeaecc08bb76be933ebc566c792e861998cfc67483e"
 }

@@ -2,7 +2,7 @@
 
 ## 使用交付包
 
-运行包与完整研究原始数据在仓库的版本附件中。下载 `SmartEvacEngine-Windows-x64.zip` 后，按以下步骤启动。源码检出后需要单独复核研究原始数据时，将附件 `raw-results.zip` 保存到项目的 `experiments/engine-optimization/raw-results.zip`。[continuous-v3 版本附件](https://github.com/ke-ship-art/SmartEvac/releases/tag/engine-v0.5.0-continuous-v3)
+运行包与完整研究原始数据在仓库的版本附件中。下载 `SmartEvacEngine-Windows-x64.zip` 后，按以下步骤启动。源码检出后需要单独复核研究原始数据时，将附件 `raw-results.zip` 保存到项目的 `experiments/engine-optimization/raw-results.zip`。[continuous-v3 版本附件](https://github.com/ke-ship-art/SmartEvac/releases/tag/engine-v0.5.1-continuous-v3)
 
 1. 在资源管理器找到 `SmartEvacEngine-Windows-x64.zip`，右键点击“全部解压缩”，选择保存文件夹，再点击“提取”。
 2. 打开解压后的 `SmartEvacEngine` 文件夹，双击 `启动演示.cmd`。动态窗口以“流畅回放”载入 200 人教室场景，点击“开始 / 继续”观察人物移动。
@@ -56,7 +56,7 @@
    .\runtime\python.exe -m safeflow continuous scenarios/continuous/classroom-200.json --output experiments/output/manual/classroom.json --diagnostics experiments/output/manual/classroom-diagnostics
    ```
 
-4. 指定策略时，在上述命令后添加 `--config` 和配置文件路径。与冻结研究对应的策略配置在实验原始包中的各次 `result.config` 字段，包含完整服务率来源。修改速度、身体半径或运动参数后应重新标定。初始化校验器检查模型版本、后端、步长、跟随与避让参数、速度、半径和出口宽度。导航更新间隔 `tactical_interval_s` 由调用方对照完整标定配置核对，本次固定为 0.2 秒。
+4. 指定策略时，在上述命令后添加 `--config` 和配置文件路径。与冻结研究对应的策略配置在实验原始包中的各次 `result.config` 字段，包含完整服务率来源。修改速度、身体半径或运动参数后应重新标定。初始化校验器检查模型版本、后端、步长、跟随与避让参数、速度、半径和出口宽度。标定签名包含导航更新间隔 `tactical_interval_s`，运行时自动检查匹配。历史结果可导入，旧标定配置执行前需要重新标定。
 
 ## 连续接口
 
@@ -140,8 +140,8 @@ D2 的 A/B-v1 参考结果可由 `experiments/precompute_development.py` 与参�
 <!-- release-status -->
 ## 本轮交付状态
 
-当前运动版本为 continuous-v3，候选验收通过，演示策略为 `B-v2`。自动测试 151 项及 31 个参数子用例通过。15 个压力与回归场景全部离场，16 份便携完整回归摘要与源码一致。
+实现版本为 0.5.1-continuous，运动规则为 continuous-v3。160 项自动测试及 31 个参数子用例通过。十组完整轨迹及百人、两个墙角用例的物理结果与冻结版一致，当前参考结果供便携包独立复核。
 
-H1 已按冻结门槛完成，逐条件结论见 `engine-optimization-analysis.md`。
+B-v2 作为容量初始分配与在线调节的组合策略通过原冻结 H1 门槛。相对最近出口的改善以初始分配贡献为主，在线增量具有场景差异。本次新增 45 个静态配对对照，各条件五对，属于回顾性探索。完整结果和范围见 strategy-v2/decision-log.md。
 
-开发扫描采用 12 组参数，独立验证矩阵采用 13 个唯一条件和每条件 30 个种子。成员 B 的界面联调、另一台 Windows 电脑和现场人群标定继续按交接记录验收。
+冻结 0.5.0 的 15 个压力场景、16 份便携核验与完整 H1 单独登记。当前源码、所测提交、时间、环境和证据目录见 engine-release-status.json。成员 B 联调、另一台 Windows 电脑和真实人群标定仍待联合完成。

@@ -5,6 +5,8 @@ A multi-agent crowd evacuation simulation and intelligent decision-support syste
 
 提供 Qt 独立仿真引擎、冻结数据协议、静态与拥堵策略、出口关闭事件、指标、配对实验和验证场景。
 
+当前实现为 0.5.1-continuous，运动规则为 continuous-v3。B-v2 由容量初始分配与在线调节组成，原 H1 评价整个组合，在线增量按场景单独分析。当前 160 项测试及 31 个参数子用例通过。[修订与证据入口](docs/strategy-v2/decision-log.md)
+
 ### 双击运行引擎示例
 
 1. 在项目文件夹找到 `启动演示.cmd`，双击打开动态演示窗口。默认载入 continuous-v3 的 200 人教室场景。
@@ -20,7 +22,7 @@ A multi-agent crowd evacuation simulation and intelligent decision-support syste
 
 Windows x64 便携交付包包含 Python 3.14.5 运行时和锁定计算依赖，解压后可双击 `启动演示.cmd`。`自检引擎.cmd` 核对便携运行结果与源码参考结果。完整源码、实验原始数据、第三方许可证和对应源码一同交付。
 
-便携运行包 `SmartEvacEngine-Windows-x64.zip`、完整策略研究原始数据 `raw-results.zip` 及 SHA-256 校验文件位于版本附件。下载运行包后，右键点击“全部解压缩”，打开 `SmartEvacEngine` 文件夹，双击 `启动演示.cmd`。[下载 continuous-v3 交付版本](https://github.com/ke-ship-art/SmartEvac/releases/tag/engine-v0.5.0-continuous-v3)
+便携运行包 `SmartEvacEngine-Windows-x64.zip`、完整策略研究原始数据 `raw-results.zip` 及 SHA-256 校验文件位于版本附件。下载运行包后，右键点击“全部解压缩”，打开 `SmartEvacEngine` 文件夹，双击 `启动演示.cmd`。[下载 continuous-v3 交付版本](https://github.com/ke-ship-art/SmartEvac/releases/tag/engine-v0.5.1-continuous-v3)
 
 源码仓库包含引擎、测试、实验索引和内置演示轨迹。复核完整策略研究时，将版本附件中的 `raw-results.zip` 保存到 `experiments/engine-optimization/raw-results.zip`。该压缩包超过 GitHub 单文件限制，通过版本附件分发。
 

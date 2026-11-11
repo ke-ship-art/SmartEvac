@@ -1,0 +1,31 @@
+{
+  "generated_at_utc": "2026-11-11T06:37:03.010801+00:00",
+  "baseline_source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+  "current_source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b",
+  "frozen_H1": {
+    "conditions": 13,
+    "seeds_per_condition": 30,
+    "baseline_policy": "nearest",
+    "Q3_mean_ci_upper": 0.05,
+    "Q3_max_pair_degradation": 0.2,
+    "Q4_min_bias_benefit": 0.05,
+    "Q5_mean_switches": 2,
+    "Q5_person_p95": 4,
+    "scope": "combined strategy"
+  },
+  "current_revision": {
+    "runtime_checks_under_optimized_python": true,
+    "navigation_interval_calibration_check": true,
+    "historical_results_import": true,
+    "physical_equivalence_checks": 13,
+    "tests": 160,
+    "parameter_subtests": 31
+  },
+  "supplement": {
+    "protocol": "experiments/strategy-v2/attribution/protocol.json",
+    "pairs": 45,
+    "new_independent_holdout": false,
+    "scope": "exploratory online versus safe capacity assignment"
+  },
+  "Q5_interpretation": "bounded execution contract; observed decisions and time benefits reported separately"
+}
