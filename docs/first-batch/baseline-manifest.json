@@ -1,0 +1,14 @@
+{
+  "baseline_commit": "3a298fc7001fe93cd8bfe892cf833a5960f1defb",
+  "source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b",
+  "program_version": "0.5.1-continuous",
+  "saved_at_utc": "2026-11-11T07:41:50.499838+00:00",
+  "baseline_release": "engine-v0.5.1-continuous-v3",
+  "scope": [
+    "optimized-python checks",
+    "reaction-aware arrivals",
+    "constrained closure reallocation",
+    "serial whole-run benchmark",
+    "delivery regression"
+  ]
+}

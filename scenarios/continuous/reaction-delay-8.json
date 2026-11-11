@@ -1,0 +1,99 @@
+{
+  "width_m": 20.0,
+  "height_m": 12.0,
+  "walls": [],
+  "exits": [
+    {
+      "exit_id": "l",
+      "side": "left",
+      "start_m": 5.5,
+      "end_m": 6.5,
+      "depth_m": 0.1
+    },
+    {
+      "exit_id": "r",
+      "side": "right",
+      "start_m": 5.5,
+      "end_m": 6.5,
+      "depth_m": 0.1
+    },
+    {
+      "exit_id": "t",
+      "side": "top",
+      "start_m": 9.5,
+      "end_m": 10.5,
+      "depth_m": 0.1
+    }
+  ],
+  "schema_version": "2.0",
+  "source_grid_cell_size_m": null,
+  "scenario_id": "first-batch-reaction-delays",
+  "name": "反应延迟与到达次序",
+  "agents": [
+    {
+      "agent_id": "a0",
+      "x_m": 10.0,
+      "y_m": 4.0,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 0.0
+    },
+    {
+      "agent_id": "a1",
+      "x_m": 10.0,
+      "y_m": 4.5,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 0.0
+    },
+    {
+      "agent_id": "a2",
+      "x_m": 10.0,
+      "y_m": 5.0,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 8.0
+    },
+    {
+      "agent_id": "a3",
+      "x_m": 10.0,
+      "y_m": 5.5,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 8.0
+    },
+    {
+      "agent_id": "a4",
+      "x_m": 10.0,
+      "y_m": 6.0,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 0.0
+    },
+    {
+      "agent_id": "a5",
+      "x_m": 10.0,
+      "y_m": 6.5,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 12.0
+    },
+    {
+      "agent_id": "a6",
+      "x_m": 10.0,
+      "y_m": 7.0,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 0.0
+    },
+    {
+      "agent_id": "a7",
+      "x_m": 10.0,
+      "y_m": 7.5,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 0.0
+    }
+  ],
+  "events": []
+}

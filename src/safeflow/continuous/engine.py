@@ -197,9 +197,10 @@ class ContinuousEngine:
         if self.diagnostics is not None:
             self.diagnostics.sample(self, phase="terminal")
 
-    def _set_targets(self):
+    def _set_targets(self, *, rebalance=False):
         previous = {key: agent.target for key, agent in self.agents.items()}
-        for agent in self.agents.values():
+        unreachable = set()
+        for key, agent in self.agents.items():
             agent.best_remaining_m = math.inf
             agent.progress_time_s = self.step_index * self.config.dt_s
             agent.yield_waypoint = None
@@ -209,6 +210,7 @@ class ContinuousEngine:
                 if waypoint is not None:
                     agent.waypoint = waypoint
                     continue
+            unreachable.add(key)
             choices = []
             for exit_ in self.scenario.exits:
                 radius = agent.init.radius_m + 1e-6
@@ -221,12 +223,16 @@ class ContinuousEngine:
                 _, agent.target, agent.waypoint = min(choices, key=lambda item: item[:2])
             else:
                 agent.target, agent.waypoint = None, None
+        if rebalance:
+            self.policy.initialize(after_closure=True)
         if self.initial_targets:
             time_s = self.step_index * self.config.dt_s
             for key, agent in self.agents.items():
                 if previous[key] != agent.target:
-                    self.target_changes.append(TargetChange(key, time_s, previous[key], agent.target, "unreachable"))
-                    self.forced_reselections[key] += 1
+                    reason = "unreachable" if key in unreachable else "event_capacity"
+                    self.target_changes.append(TargetChange(key, time_s, previous[key], agent.target, reason))
+                    if key in unreachable:
+                        self.forced_reselections[key] += 1
                     self.policy.last_switch[key] = time_s
 
     def _distance_lower_bound(self, agent):
@@ -293,7 +299,7 @@ class ContinuousEngine:
         self.pending = pending
         if changed:
             self.geometry = Geometry(self.scenario, self.open_ids)
-            self._set_targets()
+            self._set_targets(rebalance=True)
             self._build_backend()
             self._build_density_areas()
             self.heat_valid |= self.density_valid

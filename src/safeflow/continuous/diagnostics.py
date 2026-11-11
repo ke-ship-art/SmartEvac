@@ -24,7 +24,8 @@ class Diagnostics:
     def sample(self, engine, phase="step_end"):
         time_s = engine.step_index * engine.config.dt_s
         counts = Counter(agent.target for agent in engine.agents.values())
-        assert sum(counts.values()) == len(engine.agents)
+        if sum(counts.values()) != len(engine.agents):
+            raise RuntimeError("diagnostic_population_conservation")
         for exit_id in sorted(engine.exit_counts):
             self.assignments.append({"step": engine.step_index, "time_s": time_s, "phase": phase, "exit_id": exit_id,
                                      "assigned": counts[exit_id], "unassigned": counts[None],

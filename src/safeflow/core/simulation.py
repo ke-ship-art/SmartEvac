@@ -217,14 +217,19 @@ class Engine:
         return tuple(sorted(moved)), tuple(departures)
 
     def _assert_invariants(self):
-        assert len(self._agents) + len(self._metrics.exit_events) == len(self.scenario.agents), "population_conservation"
+        if len(self._agents) + len(self._metrics.exit_events) != len(self.scenario.agents):
+            raise RuntimeError("population_conservation")
         cells = [(agent.x, agent.y) for agent in self._agents.values()]
-        assert len(set(cells)) == len(cells), "overlapping_agents"
-        assert len({event.agent_id for event in self._metrics.exit_events}) == len(self._metrics.exit_events), "duplicate_departure"
+        if len(set(cells)) != len(cells):
+            raise RuntimeError("overlapping_agents")
+        if len({event.agent_id for event in self._metrics.exit_events}) != len(self._metrics.exit_events):
+            raise RuntimeError("duplicate_departure")
         for cell in cells:
             x, y = cell
-            assert self.scenario.grid[y][x] != Cell.WALL, "agent_in_wall"
-            assert cell not in self._exit_cells or self._exit_cells[cell] in self._open, "agent_in_closed_exit"
+            if self.scenario.grid[y][x] == Cell.WALL:
+                raise RuntimeError("agent_in_wall")
+            if cell in self._exit_cells and self._exit_cells[cell] not in self._open:
+                raise RuntimeError("agent_in_closed_exit")
 
     def _check_termination(self):
         if not self._agents:
@@ -263,7 +268,7 @@ class Engine:
             self._assert_invariants()
             self._check_termination()
             return StepResult(self.step_index, self.status, moved, evacuated, self.termination_reason)
-        except (AssertionError, ArithmeticError, KeyError, IndexError) as error:
+        except (AssertionError, RuntimeError, ArithmeticError, KeyError, IndexError) as error:
             self._finish("error", f"{type(error).__name__}: {error}")
             return StepResult(self.step_index, self.status, termination_reason=self.termination_reason)
 

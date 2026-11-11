@@ -1,0 +1,73 @@
+{
+  "source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b",
+  "started_at_utc": "2026-11-11T07:41:52.363338+00:00",
+  "python": "3.14.5",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "timing_scope": "initialization and all steps, input parsing and result serialization excluded",
+  "execution": "serial full runs; no other simulation batch scheduled",
+  "cases": [
+    {
+      "case": "runs/room-100.json",
+      "repeat": 1,
+      "population": 100,
+      "wall_seconds": 14.984006499988027,
+      "simulation_seconds": 42.32,
+      "real_time_factor": 2.8243447438463014,
+      "logical_digest": "524c44867ae78b538edd21e204dbc71fc8c301493b2b82f696cf1e93d7028081",
+      "status": "completed"
+    },
+    {
+      "case": "runs/classroom-200-B-v2.json",
+      "repeat": 1,
+      "population": 200,
+      "wall_seconds": 142.22014069999568,
+      "simulation_seconds": 75.08,
+      "real_time_factor": 0.52791397639225,
+      "logical_digest": "89ee5d78e3eef4a0f170c3d3563f86eee1ce937806970936f79e5bd16215d398",
+      "status": "completed"
+    },
+    {
+      "case": "runs/auditorium-300-nearest.json",
+      "repeat": 1,
+      "population": 300,
+      "wall_seconds": 145.41319340001792,
+      "simulation_seconds": 106.84,
+      "real_time_factor": 0.7347338814442599,
+      "logical_digest": "65755ab78bab0eed15cbc3bd925fab405dc07c41c0571608094b5a1536185412",
+      "status": "completed"
+    },
+    {
+      "case": "runs/room-100.json",
+      "repeat": 2,
+      "population": 100,
+      "wall_seconds": 14.85988110001199,
+      "simulation_seconds": 42.32,
+      "real_time_factor": 2.847936650042634,
+      "logical_digest": "524c44867ae78b538edd21e204dbc71fc8c301493b2b82f696cf1e93d7028081",
+      "status": "completed"
+    },
+    {
+      "case": "runs/classroom-200-B-v2.json",
+      "repeat": 2,
+      "population": 200,
+      "wall_seconds": 158.99444430007134,
+      "simulation_seconds": 75.08,
+      "real_time_factor": 0.47221775786266457,
+      "logical_digest": "89ee5d78e3eef4a0f170c3d3563f86eee1ce937806970936f79e5bd16215d398",
+      "status": "completed"
+    },
+    {
+      "case": "runs/auditorium-300-nearest.json",
+      "repeat": 2,
+      "population": 300,
+      "wall_seconds": 134.2909243000904,
+      "simulation_seconds": 106.84,
+      "real_time_factor": 0.7955861541413791,
+      "logical_digest": "65755ab78bab0eed15cbc3bd925fab405dc07c41c0571608094b5a1536185412",
+      "status": "completed"
+    }
+  ],
+  "complete": true,
+  "profile_steps": 500,
+  "ended_at_utc": "2026-11-11T07:52:42.143865+00:00"
+}
