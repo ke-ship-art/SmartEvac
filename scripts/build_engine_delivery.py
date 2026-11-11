@@ -83,7 +83,7 @@ def copy_source(stage):
                 continue
             if relative.parts[:2] == ("experiments", "output"):
                 continue
-            if path.suffix not in (".py", ".json", ".md", ".csv", ".zip", ".txt", ".gz", ".bz2", ".npz"):
+            if path.suffix not in (".py", ".json", ".md", ".csv", ".zip", ".txt", ".gz", ".bz2", ".npz", ".dll", ".cpp"):
                 continue
             target = stage / relative
             target.parent.mkdir(parents=True, exist_ok=True)

@@ -16,6 +16,7 @@ from safeflow.application.experiment import atomic_write, implementation_hash
 from safeflow.continuous import initialize_continuous
 from safeflow.continuous.codec import result_from_dict
 from safeflow.continuous.engine import input_payload
+from safeflow.continuous.native_backend import build_dependency
 from safeflow.continuous.models import ContinuousConfig, ContinuousScenario, Position, Snapshot
 from safeflow.core.simulation import canonical_hash
 from safeflow.storage.codec import decode, dumps, loads
@@ -99,6 +100,7 @@ def load_trajectory(folder, scenario, config):
             return None
         versions = {"python": platform.python_version(),
                     **{name: importlib.metadata.version(name) for name in ("numpy", "jupedsim", "shapely")}}
+        versions.update((build_dependency(),))
         if dict(result.dependency_versions) != versions:
             return None
         with np.load(path, allow_pickle=False) as archive:
@@ -116,7 +118,7 @@ def load_trajectory(folder, scenario, config):
                 or len(arrays["densities"]) != len(arrays["density_steps"])):
             return None
         return Trajectory(result, arrays)
-    except (OSError, ValueError, KeyError, TypeError, EOFError, zipfile.BadZipFile):
+    except (OSError, ValueError, KeyError, TypeError, EOFError, RuntimeError, zipfile.BadZipFile):
         return None
 
 

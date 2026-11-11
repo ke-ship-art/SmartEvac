@@ -194,8 +194,13 @@ class ContinuousEngine:
 
     def _finish(self, status, reason=None):
         self.status, self.termination_reason = status, reason
-        if self.diagnostics is not None:
-            self.diagnostics.sample(self, phase="terminal")
+        try:
+            if self.diagnostics is not None:
+                self.diagnostics.sample(self, phase="terminal")
+        finally:
+            close = getattr(self.backend, "close", None)
+            if close is not None:
+                close()
 
     def _set_targets(self, *, rebalance=False):
         previous = {key: agent.target for key, agent in self.agents.items()}
@@ -308,8 +313,12 @@ class ContinuousEngine:
             self._finish("error", "invalid_event")
 
     def _build_backend(self):
+        previous = getattr(self, "backend", None)
         self.backend = Backend(self.geometry, list(self.agents.values()), self.config,
                                self.step_index * self.config.dt_s)
+        close = getattr(previous, "close", None)
+        if close is not None:
+            close()
 
     def _departed_exit(self, agent):
         x, y = agent.position
@@ -349,7 +358,10 @@ class ContinuousEngine:
     def step(self):
         if self.finished:
             return self._step_result()
-        self._process_events()
+        try:
+            self._process_events()
+        except (RuntimeError, ValueError) as error:
+            self._finish("error", f"event: {error}")
         if self.finished:
             return self._step_result()
         if all(a.target is None for a in self.agents.values()):
@@ -482,7 +494,8 @@ class ContinuousEngine:
             self.termination_reason, self.step_index, metrics, tuple(self.exit_events),
             tuple(events), tuple(self.series), self.snapshot(), self._matrix(heat, self.heat_valid),
             dependency_versions=(("python", platform.python_version()), ("numpy", np.__version__),
-                                 ("jupedsim", jupedsim.__version__), ("shapely", shapely.__version__)),
+                                 ("jupedsim", jupedsim.__version__), ("shapely", shapely.__version__))
+                                + getattr(self.backend, "dependency_versions", ()),
             initial_targets=tuple(self.initial_targets.items()), target_changes=tuple(self.target_changes),
             agent_summaries=tuple(AgentSummary(
                 agent.agent_id, self.initial_targets[agent.agent_id],
@@ -535,6 +548,7 @@ def initialize_continuous(scenario, config=None, *, diagnostics=None):
                 raise ValueError("初始人员身体重叠或未留出数值间隙")
     engine = ContinuousEngine(scenario, config, diagnostics)
     if any(a.target is None for a in engine.agents.values()):
+        engine.backend.close()
         raise ValueError("初始人员无法以当前身体半径通过任何开放出口")
     return engine
 

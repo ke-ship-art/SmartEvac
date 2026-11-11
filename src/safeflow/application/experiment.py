@@ -163,7 +163,8 @@ def implementation_hash():
     """Changes to executable source invalidate reuse of old checkpoints."""
     root = Path(__file__).resolve().parents[1]
     digest = hashlib.sha256()
-    for path in sorted(root.rglob("*.py")):
+    paths = [*root.rglob("*.py"), *root.glob("continuous/native/library.json")]
+    for path in sorted(paths):
         digest.update(path.relative_to(root).as_posix().encode("utf-8"))
         digest.update(b"\0")
         digest.update(path.read_bytes())

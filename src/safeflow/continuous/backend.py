@@ -6,6 +6,7 @@ from shapely.geometry import Point
 
 from .contact import constrain_motion
 from .navigation import yield_point
+from .native_backend import NativeSimulation, build_dependency
 
 
 class Backend:
@@ -16,15 +17,16 @@ class Backend:
         self.simulations = []
         self.handles = {}
         self.parameters = {}
+        self.dependency_versions = (build_dependency(),)
         walkable = geometry.walkable
         components = [walkable] if walkable.geom_type == "Polygon" else list(walkable.geoms)
         for component in components:
             occupants = [a for a in agents if component.covers(Point(a.position))]
             if not occupants:
                 continue
-            simulation = jps.Simulation(model=jps.CollisionFreeSpeedModelV2(), geometry=component, dt=config.dt_s)
+            simulation = NativeSimulation(component, config.dt_s)
             stage = simulation.add_direct_steering_stage()
-            journey = simulation.add_journey(jps.JourneyDescription([stage]))
+            journey = simulation.add_direct_journey(stage)
             self._add_agents(simulation, occupants, stage, journey, time_s)
             self.simulations.append((component, simulation, stage, journey))
         if len(self.handles) != len(agents):
@@ -111,21 +113,11 @@ class Backend:
         ])
         accepted, corrections = constrain_motion(self.geometry, agents, proposed, limits)
         if corrections:
-            positions = {agent.init.agent_id: position for agent, position in zip(agents, accepted)}
-            # Swept-disc constraints keep a body in its original connected
-            # component. Reuse that membership instead of rebuilding dataclasses
-            # and repeating point-in-polygon queries for every corrected step.
-            groups = {simulation: [] for _, simulation, _, _ in self.simulations}
-            for agent in agents:
-                groups[self.handles[agent.init.agent_id][0]].append(agent)
-            for simulation, native_id in self.handles.values():
-                simulation.mark_agent_for_removal(native_id)
-            self.handles.clear()
-            for component, simulation, stage, journey in self.simulations:
-                # Flush removals with no agents present. The native counter is
-                # internal. Logical time is owned by ContinuousEngine.
-                simulation.iterate()
-                self._add_agents(simulation, groups[simulation], stage, journey, time_s + self.config.dt_s, positions)
+            for _, simulation, _, _ in self.simulations:
+                pairs = [(self.handles[agent.init.agent_id][1], position)
+                         for agent, position in zip(agents, accepted)
+                         if self.handles[agent.init.agent_id][0] is simulation]
+                simulation.sync([key for key, _ in pairs], [position for _, position in pairs])
         self.last_corrections = corrections
         return {agent.init.agent_id: position for agent, position in zip(agents, accepted)}
 
@@ -133,3 +125,7 @@ class Backend:
         simulation, native_id = self.handles.pop(agent_id)
         simulation.mark_agent_for_removal(native_id)
         self.parameters.pop(agent_id)
+
+    def close(self):
+        for _, simulation, _, _ in self.simulations:
+            simulation.close()

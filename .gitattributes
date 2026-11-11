@@ -1,4 +1,6 @@
 # Preserve the exact bytes used by frozen source and recipe hashes.
 *.py -text
+src/safeflow/continuous/native/library.json -text
+third-party/safeflow-jupedsim-sync/sync_api.cpp -text
 experiments/matrix.json -text
 *.cmd text eol=crlf

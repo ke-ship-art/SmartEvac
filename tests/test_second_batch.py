@@ -17,6 +17,7 @@ from safeflow.continuous import initialize_continuous, run_continuous_headless
 from safeflow.continuous.geometry import Geometry
 from safeflow.continuous.contact import constrain_motion
 from test_exit_policies import config_for
+from safeflow.continuous.engine import logical_digest
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -99,7 +100,7 @@ def test_complete_runs_match_frozen_navigation_and_rebuild_with_a_closure(frozen
          patch('safeflow.continuous.engine.Backend',frozen['backend'].Backend):
         expected=run_continuous_headless(scenario,config)
     assert actual.status=='completed'
-    assert actual.logical_digest==expected.logical_digest
+    assert actual.logical_digest==logical_digest(replace(expected,dependency_versions=actual.dependency_versions))
 
 
 def test_rebuild_preserves_disconnected_component_membership_and_reaction_state(frozen):
@@ -124,7 +125,8 @@ def test_rebuild_preserves_disconnected_component_membership_and_reaction_state(
                     simulation,native_id=engine.backend.handles[agent_id]
                     np.testing.assert_array_equal(simulation.agent(native_id).position,agent.position)
         engine.cancel()
-    assert actual.result().logical_digest==expected.result().logical_digest
+    result=actual.result()
+    assert result.logical_digest==logical_digest(replace(expected.result(),dependency_versions=result.dependency_versions))
     assert len(actual.backend.parameters)==2
 
 

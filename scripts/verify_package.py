@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from safeflow.application.experiment import atomic_write, implementation_hash
 from safeflow.continuous import run_continuous_headless
 from safeflow.continuous.codec import result_from_dict
+from safeflow.continuous.native_backend import runtime_info
 from safeflow.storage.codec import dumps, loads
 
 
@@ -48,7 +49,8 @@ def verify_case(payload):
     return {"case": name, "matches": actual.logical_digest == reference.logical_digest,
             "status": actual.status, "remaining": actual.metrics.remaining_count,
             "wall_seconds": time.perf_counter() - start,
-            "reference_digest": reference.logical_digest, "actual_digest": actual.logical_digest}
+            "reference_digest": reference.logical_digest, "actual_digest": actual.logical_digest,
+            "native_library": runtime_info()}
 
 
 def main():

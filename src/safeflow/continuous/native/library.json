@@ -1,0 +1,11 @@
+{
+  "abi_version": 1,
+  "upstream_version": "1.4.2",
+  "revision": "1.4.2+smartevac-sync1",
+  "sha256": "fb6cb15d7727c314835a5f9555d92189060102624c9405cc8976cc4c821d9029",
+  "source_patch_sha256": "948ed5e917aec7da24e3435159dc769decce36f9e21b1474e9723925350219f6",
+  "upstream_archive": "third-party/sources/jupedsim-1.4.2.tar.gz",
+  "upstream_archive_sha256": "a61ebf4f535474c0e9838bea98f0996f58d87bfc8a5ddb0ca60fb01816a7ec44",
+  "configuration": "MSVC 19.44, Release, C++20, IPO, no GMP; continuous-v3 direction-reset compatibility",
+  "license": "LGPL-3.0-or-later; upstream bundled dependency notices retained"
+}
