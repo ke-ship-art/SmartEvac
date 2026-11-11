@@ -1,13 +1,13 @@
 {
   "A": {
-    "logical_digest": "2e0146709bf85dbb472d5bcac9168bd88b80886ab8b6a5cd8c1e539e98c85035",
+    "logical_digest": "0c2205560a56ddaac068027d6d5789de8ebcfcc31f419edb2135f4bc28b09a69",
     "status": "completed",
     "t95_s": 8.16,
     "t100_s": 8.16,
     "remaining": 0
   },
   "B2": {
-    "logical_digest": "1cd47f70ce3b569d7f7fc4d65653086fcbb1c0fc5cef2b48a121411da5ecf72a",
+    "logical_digest": "b1ffc41d3d81bda74aae4715528d5dbbd7016ac64eb18ab3108a010b1a7206a2",
     "status": "completed",
     "t95_s": 7.22,
     "t100_s": 7.22,

@@ -1,0 +1,9 @@
+{
+  "implementation_hash": "f905c84d3554a84efafffb23a5cb3e5c1f5c7d2aa69176d7ed18f5fd056bb76e",
+  "archive_sha256": "9f60d32e922638fa398bb3bbc6eeb000848423ce1c6a3afaae35f1bb638de04d",
+  "fast_cases": [
+    "runs/narrow-three-regression-nearest.json",
+    "runs/room-100.json"
+  ],
+  "reference_count": 17
+}

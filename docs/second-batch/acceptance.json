@@ -1,0 +1,15 @@
+{
+  "program_version": "0.6.1-continuous",
+  "source_hash": "f905c84d3554a84efafffb23a5cb3e5c1f5c7d2aa69176d7ed18f5fd056bb76e",
+  "tested_commit": "370ebd4773242290be42add887db06c43303944d",
+  "generated_at_utc": "2026-11-11T09:45:16.128814+00:00",
+  "engineering_checks_passed": true,
+  "tests": 193,
+  "parameter_subtests": 31,
+  "new_regression_cases": 9,
+  "recorded_trajectory_pairs_equal": 14,
+  "additional_physical_results_equal": 3,
+  "movement_rule_version": "continuous-v3",
+  "native_full_rebuild_retained": true,
+  "research_acceptance": "not reassessed; decision revision unchanged"
+}

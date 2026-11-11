@@ -42,15 +42,27 @@ def main():
     for repeat in range(args.repeats):
         for name, reference in cases:
             start = time.perf_counter()
+            cpu_start = time.process_time()
+            maximum_step_s = 0.0
+            notice = start
             engine = initialize_continuous(reference.scenario, reference.config)
             while not engine.finished:
+                step_start = time.perf_counter()
                 engine.step()
+                maximum_step_s = max(maximum_step_s, time.perf_counter() - step_start)
+                if time.perf_counter() - notice >= 20:
+                    print(json.dumps({"progress": name, "repeat": repeat + 1,
+                          "step": engine.step_index, "remaining": len(engine.agents),
+                          "wall_seconds": time.perf_counter() - start,
+                          "cpu_seconds": time.process_time() - cpu_start}), flush=True)
+                    notice = time.perf_counter()
             elapsed = time.perf_counter() - start
             result = engine.result()
             if result.status != "completed" or implementation_hash() != code_hash:
                 raise RuntimeError("基准未完成或源码在测量中发生变化")
             row = {"case": name, "repeat": repeat + 1, "population": len(result.scenario.agents),
                    "wall_seconds": elapsed, "simulation_seconds": result.step_index * result.config.dt_s,
+                   "cpu_seconds": time.process_time() - cpu_start, "maximum_step_s": maximum_step_s,
                    "real_time_factor": result.step_index * result.config.dt_s / elapsed,
                    "logical_digest": result.logical_digest, "status": result.status}
             report["cases"].append(row)

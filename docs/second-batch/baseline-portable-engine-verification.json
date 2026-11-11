@@ -1,0 +1,36 @@
+{
+  "source_hash": "9d194fcc4e5132e06e9e9e3ee10c9f8d61786722d26aceb462caf28fe369ff4c",
+  "python": "3.14.5",
+  "source_root": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-first-batch-preflight\\SmartEvacEngine",
+  "executable": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-first-batch-preflight\\SmartEvacEngine\\runtime\\python.exe",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "workers": 2,
+  "cases": [
+    {
+      "case": "runs/room-100.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 14.033884400036186,
+      "reference_digest": "ed706c09a5920d5f397abe7be046f26437ef13b307f753a634abe14ebb7e676a",
+      "actual_digest": "ed706c09a5920d5f397abe7be046f26437ef13b307f753a634abe14ebb7e676a"
+    },
+    {
+      "case": "runs/three-exit-closure-B-v2.json",
+      "matches": true,
+      "status": "completed",
+      "remaining": 0,
+      "wall_seconds": 0.723376200068742,
+      "reference_digest": "13ed9fb8e96a59d3db7ef24f546b4e9553680077cff563d0ee9cb06ab8f2da31",
+      "actual_digest": "13ed9fb8e96a59d3db7ef24f546b4e9553680077cff563d0ee9cb06ab8f2da31"
+    }
+  ],
+  "passed": true,
+  "local_runtime": [
+    {
+      "filename": "MSVCP140.dll",
+      "loaded_from": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-first-batch-preflight\\SmartEvacEngine\\runtime\\MSVCP140.dll",
+      "sha256": "0fa7eb792d3fbcf2233e4ea47e9144b9b1309ba8ed5d4731a72fffa8f4f556d6"
+    }
+  ]
+}

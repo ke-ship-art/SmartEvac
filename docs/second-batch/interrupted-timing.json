@@ -1,0 +1,45 @@
+{
+  "attempt": {
+    "source_hash": "f905c84d3554a84efafffb23a5cb3e5c1f5c7d2aa69176d7ed18f5fd056bb76e",
+    "started_at_utc": "2026-11-11T08:54:39.356880+00:00",
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "timing_scope": "initialization and all steps, input parsing and result serialization excluded",
+    "execution": "serial full runs; no other simulation batch scheduled",
+    "cases": [
+      {
+        "case": "runs/room-100.json",
+        "repeat": 1,
+        "population": 100,
+        "wall_seconds": 11.08069989993237,
+        "simulation_seconds": 42.32,
+        "real_time_factor": 3.8192533307628245,
+        "logical_digest": "20cadd1b063fa9122486cf82aca689fd64ae1bcd9f4bec42c7b14f2ae5cef2df",
+        "status": "completed"
+      },
+      {
+        "case": "runs/classroom-200-B-v2.json",
+        "repeat": 1,
+        "population": 200,
+        "wall_seconds": 1482.6728275999194,
+        "simulation_seconds": 75.08,
+        "real_time_factor": 0.05063827879110454,
+        "logical_digest": "5a7b18f44e5c10e818c9c12c92c587dd2c1537b40573b0f68f9542fa382cc0e1",
+        "status": "completed"
+      },
+      {
+        "case": "runs/auditorium-300-nearest.json",
+        "repeat": 1,
+        "population": 300,
+        "wall_seconds": 99.33168040006422,
+        "simulation_seconds": 106.84,
+        "real_time_factor": 1.0755883678771525,
+        "logical_digest": "40dff7375cf457b8573949cc15a038bbb94c07b9b9cc891a0619f341e859086d",
+        "status": "completed"
+      }
+    ],
+    "complete": false
+  },
+  "included_in_performance_summary": false,
+  "reason": "Unexpected 1482.67 second classroom wall time without CPU/gap data; attempt interrupted and replaced by instrumented measurements. Cause not established."
+}

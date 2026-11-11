@@ -1,6 +1,6 @@
 # 连续空间引擎交接说明
 
-实现版本为 0.6.0-continuous。运动模型标识 continuous-v3，场景协议 2.0，当前快照和结果协议 2.1，计算后端 JuPedSim 1.4.2 CollisionFreeSpeedModelV2。策略修订由 exit_policy 单独记录。
+实现版本为 0.6.1-continuous。运动模型标识 continuous-v3，场景协议 2.0，当前快照和结果协议 2.1，计算后端 JuPedSim 1.4.2 CollisionFreeSpeedModelV2。策略修订由 exit_policy 单独记录。
 
 continuous-v2 增加了可复现的局部退让行为。历史 continuous-v1 的验证记录、失败样本及源代码归档位于 experiments/continuous-v1。
 
@@ -179,3 +179,7 @@ JuPedSim 1.4.2 的相关源文件标识为 LGPL-3.0-or-later，发行时应保�
 ## 0.6.0 首批决策修订
 
 初始容量分配和 B-v2 在线排队包含剩余反应时间，几何近区判断继续使用纯路线距离。关闭生效后对容量策略执行受约束重评估，目标变化分别记录 unreachable、event_capacity 和 congestion。当前工程验收、实测性能与研究边界见 first-batch/decision-log.md。
+
+## 0.6.1 性能修订
+
+静态导航信息与完全相同坐标的查询采用缓存，直达路径通过下界检验后减少可见性查询。接触修正重建复用参数与连通区域归属，原生人员重建仍保留。十四组逐步轨迹与 0.6.0 一致。实测性能和边界见 second-batch/decision-log.md。

@@ -1,15 +1,15 @@
 {
-  "command": ".venv/Scripts/python.exe -m pytest -q --basetemp .cache/pytest-first-batch-full",
-  "passed": 184,
+  "command": ".venv/Scripts/python.exe -m pytest -q --basetemp .cache/pytest-second-batch-full",
+  "passed": 193,
   "parameter_subtests_passed": 31,
   "failures": 0,
   "errors": 0,
-  "engine_source_hash": "9d194fcc4e5132e06e9e9e3ee10c9f8d61786722d26aceb462caf28fe369ff4c",
-  "tested_commit": "240a3c583ae051ad6a9966a74627a4d6163fd60c",
-  "generated_at_utc": "2026-11-11T08:18:07.854852+00:00",
+  "engine_source_hash": "f905c84d3554a84efafffb23a5cb3e5c1f5c7d2aa69176d7ed18f5fd056bb76e",
+  "tested_commit": "370ebd4773242290be42add887db06c43303944d",
+  "generated_at_utc": "2026-11-11T09:45:16.128814+00:00",
   "environment": {
     "python": "3.14.5",
     "dependencies": "requirements-continuous.lock"
   },
-  "log_summary": "184 passed, 31 subtests passed in 38.37s"
+  "log_summary": "193 passed, 31 subtests passed in 33.43s"
 }

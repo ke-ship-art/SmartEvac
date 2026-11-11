@@ -1,0 +1,36 @@
+{
+  "source_hash": "9d194fcc4e5132e06e9e9e3ee10c9f8d61786722d26aceb462caf28fe369ff4c",
+  "package_root": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-first-batch-preflight\\SmartEvacEngine",
+  "tcl": "8.6.15",
+  "tk": "8.6.15",
+  "expected_digest": "22d100f59e58049cbe74c649d982be0b391011d25e73bb761485a64e6d73ae01",
+  "runtime_libraries": {
+    "_tkinter.pyd": {
+      "path": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-first-batch-preflight\\SmartEvacEngine\\runtime\\_tkinter.pyd",
+      "sha256": "14f0b750f800ed529a06052369428f75f204005be1633400c9fe0ca544d82f85"
+    },
+    "tcl86t.dll": {
+      "path": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-first-batch-preflight\\SmartEvacEngine\\runtime\\tcl86t.dll",
+      "sha256": "a308beae8555cff5ac2aff7eaf0aef40b5fe173f047e246dc49da9a4d3ef62f9"
+    },
+    "tk86t.dll": {
+      "path": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-first-batch-preflight\\SmartEvacEngine\\runtime\\tk86t.dll",
+      "sha256": "20f4876506bce7f89e53570e64fd1dce30a64548326b45f372871c7019560df4"
+    },
+    "zlib1.dll": {
+      "path": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-first-batch-preflight\\SmartEvacEngine\\runtime\\zlib1.dll",
+      "sha256": "1dd27f0411ebb31bd148a61589cee254410915f1e6c37aa3ffa52fac71a5426c"
+    }
+  },
+  "single_step_passed": true,
+  "pause_passed": true,
+  "actual_digest": "22d100f59e58049cbe74c649d982be0b391011d25e73bb761485a64e6d73ae01",
+  "play_and_speed_passed": true,
+  "completed_count": 6,
+  "reset_passed": true,
+  "live_mode_step_passed": true,
+  "mode_switch_passed": true,
+  "worker_stopped": true,
+  "passed": true,
+  "errors": []
+}

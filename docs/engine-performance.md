@@ -40,3 +40,7 @@ Windows 11 x64，Intel Core Ultra 5 225H，Python 3.14.5。计算依赖采用 `r
 ## 0.5.1 出口评估测量
 
 200 人固定状态下，交替测量完整路线查询和按需查询各五次，初始化不计入。改道决定一致，路线调用由 432 次减少到 286 次，减少 33.8%。单次评估中位耗时由 0.4447 秒降为 0.2974 秒。测量范围为策略评估，整段计算仍有原生人员重建等开销。原始数据见 strategy-v2/route-benchmark.json，重现入口为 experiments/benchmark_policy_routes.py。
+
+## 0.6.1 整段性能修订
+
+第二批静态导航缓存、直达路径下界与重建准备复用的两轮串行整段测量见 second-batch/performance.md。包含 CPU 与单步耗时记录，异常尝试单列。原生全量重建仍保留，当前源码和验证范围见 second-batch/decision-log.md。

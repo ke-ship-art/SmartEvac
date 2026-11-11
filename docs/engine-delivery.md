@@ -2,7 +2,7 @@
 
 ## 使用交付包
 
-运行包与完整研究原始数据在仓库的版本附件中。下载 `SmartEvacEngine-Windows-x64.zip` 后，按以下步骤启动。源码检出后需要单独复核研究原始数据时，将附件 `raw-results.zip` 保存到项目的 `experiments/engine-optimization/raw-results.zip`。[continuous-v3 版本附件](https://github.com/ke-ship-art/SmartEvac/releases/tag/engine-v0.6.0-continuous-v3)
+运行包与完整研究原始数据在仓库的版本附件中。下载 `SmartEvacEngine-Windows-x64.zip` 后，按以下步骤启动。源码检出后需要单独复核历史研究原始数据时，将 [0.6.0 的 raw-results.zip](https://github.com/ke-ship-art/SmartEvac/releases/download/engine-v0.6.0-continuous-v3/raw-results.zip) 保存到项目的 `experiments/engine-optimization/raw-results.zip`。[continuous-v3 版本附件](https://github.com/ke-ship-art/SmartEvac/releases/tag/engine-v0.6.1-continuous-v3)
 
 1. 在资源管理器找到 `SmartEvacEngine-Windows-x64.zip`，右键点击“全部解压缩”，选择保存文件夹，再点击“提取”。
 2. 打开解压后的 `SmartEvacEngine` 文件夹，双击 `启动演示.cmd`。动态窗口以“流畅回放”载入 200 人教室场景，点击“开始 / 继续”观察人物移动。
@@ -142,8 +142,6 @@ D2 的 A/B-v1 参考结果可由 `experiments/precompute_development.py` 与参�
 <!-- release-status -->
 ## 本轮交付状态
 
-当前实现为 0.6.0-continuous，184 项测试及 31 个参数子用例通过。新增反应时间到达预测及关闭后容量重评估，B-v2 标为修订试验，研究验收状态待评估。原 H1 与补充归因按各自冻结版本保存。
+当前实现为 0.6.1-continuous，193 项测试及 31 个子用例通过。减少重复寻路和人员重建的准备开销，保持首批反应时间及关闭后容量决策。十四组完整逐步轨迹及三个完整回归与 0.6.0 的物理结果一致，当前参考结果供便携包独立核对。
 
-十组既有完整轨迹与三个完整回归的物理结果与 0.5.1 一致，四份新增场景轨迹通过工程验证。当前参考结果供便携包独立核对。所测提交、环境、源码与时间记录在 engine-release-status.json。
-
-首批功能、事件计数语义、实测整段性能和查看步骤见 first-batch/decision-log.md。原生人员重建优化属于第二批，正式桌面、独立 Windows 电脑和真实人群标定继续联合验收。
+整段实测性能见 second-batch/performance.md，源码、环境和所测提交见 engine-release-status.json。原生人员重建仍保留，不能据本轮认定其内部状态重置问题已解决。B-v2 仍为修订试验，研究验收待评估，原研究记录按各自冻结版本保存。异质人群、出口重开与复杂几何扩展继续按后续范围推进。
