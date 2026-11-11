@@ -1,0 +1,199 @@
+{
+  "implementation_hash": "96aa4498bce0ade0c164ceccb07a23ef823b9493e8c4f8fa089c1c1fe837b080",
+  "program_version": "0.7.0-continuous",
+  "complete": true,
+  "baseline_commit": "11fea9a572315067aa8799627b0477424aae1810",
+  "baseline_source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
+  "legacy_exact_trajectory_pairs": 14,
+  "new_demo_trajectories": 6,
+  "reference_count": 20,
+  "fast_cases": [
+    "runs/interface-check-nearest.json",
+    "runs/interface-check-B-v2.json",
+    "runs/mixed-population-12-B-v2.json",
+    "runs/exit-cycles-12-nearest.json",
+    "runs/mixed-stationary-13-B-v2.json"
+  ],
+  "cases": [
+    {
+      "case": "classroom-200-B-v2",
+      "population": 200,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 75.08,
+      "legacy_full_trajectory_equal": true,
+      "logical_digest": "18c3cf44c2acbbe884f782fcda209af3bc907fae158383c95e5a10a78850406f"
+    },
+    {
+      "case": "classroom-200-nearest",
+      "population": 200,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 76.0,
+      "legacy_full_trajectory_equal": true,
+      "logical_digest": "61f9ee482b1f3d3611485dbf0f1fb1ddc124e578c1df33e517bb6f71b55fb248"
+    },
+    {
+      "case": "interface-check-B-v2",
+      "population": 6,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 7.22,
+      "legacy_full_trajectory_equal": true,
+      "logical_digest": "f39b3c6f40d3c5e5b150f6ed97a38360300e4d9cea9a9923947283c86a97c84a"
+    },
+    {
+      "case": "interface-check-nearest",
+      "population": 6,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 8.16,
+      "legacy_full_trajectory_equal": true,
+      "logical_digest": "27da5c9372de10070a24789d5741faf0e4f3758697bd722bda6117f5f20e422a"
+    },
+    {
+      "case": "narrow-three-regression-B-v2",
+      "population": 3,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 22.1,
+      "legacy_full_trajectory_equal": true,
+      "logical_digest": "e317c8f2b591ecb5370e611d66e2dc24b84392552380479e1c5c8aa1ad54c127"
+    },
+    {
+      "case": "narrow-three-regression-nearest",
+      "population": 3,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 22.1,
+      "legacy_full_trajectory_equal": true,
+      "logical_digest": "9812ecae9d69ce65c9898db061c838c0e21b381d8436872386ebf30ee684c525"
+    },
+    {
+      "case": "bottleneck-100-B-v2",
+      "population": 100,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 228.9,
+      "legacy_full_trajectory_equal": true,
+      "logical_digest": "4c642c3b226081ce656ef84f73b8414c6e6769218abf0ee1749bac1b4ee0bdcf"
+    },
+    {
+      "case": "bottleneck-100-nearest",
+      "population": 100,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 228.9,
+      "legacy_full_trajectory_equal": true,
+      "logical_digest": "e2ea33e11ff25d4a7aef93af065d91e5fa52444901fc9f6e7206e0e874b39a92"
+    },
+    {
+      "case": "auditorium-300-B-v2",
+      "population": 300,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 110.5,
+      "legacy_full_trajectory_equal": true,
+      "logical_digest": "e9a8b2b74596349d9f7b1f8ea795ce3ac78c491065938ee1bd1bb352bc50dd08"
+    },
+    {
+      "case": "auditorium-300-nearest",
+      "population": 300,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 106.84,
+      "legacy_full_trajectory_equal": true,
+      "logical_digest": "72a3b03ff7535ee98a3af70b20ea2ef96d85d8a01447dddf5c167ad0536d06bd"
+    },
+    {
+      "case": "three-exit-closure-B-v2",
+      "population": 8,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 14.02,
+      "legacy_full_trajectory_equal": true,
+      "logical_digest": "92c0246e63f0579692c357a3d367716134d6f488d072519321561ecf7034c83b"
+    },
+    {
+      "case": "three-exit-closure-nearest",
+      "population": 8,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 15.44,
+      "legacy_full_trajectory_equal": true,
+      "logical_digest": "501f488f8ff72f24f35c00b9b8ef1a95d224154e6dfa32a2400e56abe72d5643"
+    },
+    {
+      "case": "reaction-delay-8-B-v2",
+      "population": 8,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 18.740000000000002,
+      "legacy_full_trajectory_equal": true,
+      "logical_digest": "11a8e7e26c16aab5d662c12e9f7f0a13bfaf8ff12ce8ccdfa622f9a383dd5011"
+    },
+    {
+      "case": "reaction-delay-8-nearest",
+      "population": 8,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 18.740000000000002,
+      "legacy_full_trajectory_equal": true,
+      "logical_digest": "16381a47aa70e0c68e4d780a7d0a75d9ae7446cd5d6f8448d8c06387ef712b9e"
+    },
+    {
+      "case": "mixed-population-12-B-v2",
+      "population": 12,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 12.38,
+      "legacy_full_trajectory_equal": null,
+      "logical_digest": "71acce11f9cb1fd0dd626071fbce3103556100ad7d244e43b184262752117dfd"
+    },
+    {
+      "case": "mixed-population-12-nearest",
+      "population": 12,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 11.16,
+      "legacy_full_trajectory_equal": null,
+      "logical_digest": "0980c063c68fd372b255c957760e2df964cb2335a5498c0bd84274cf12df065d"
+    },
+    {
+      "case": "exit-cycles-12-B-v2",
+      "population": 12,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 14.94,
+      "legacy_full_trajectory_equal": null,
+      "logical_digest": "0f7e847b1bb6c4bd7351facc05682570a7903492b920fd298e2078c3d397db50"
+    },
+    {
+      "case": "exit-cycles-12-nearest",
+      "population": 12,
+      "status": "completed",
+      "remaining": 0,
+      "t100_s": 13.9,
+      "legacy_full_trajectory_equal": null,
+      "logical_digest": "5446703afb5495f42bce506000113a9f2df5239ec002a3132e156800488fcdc0"
+    },
+    {
+      "case": "mixed-stationary-13-B-v2",
+      "population": 13,
+      "status": "stalled",
+      "remaining": 1,
+      "t100_s": null,
+      "legacy_full_trajectory_equal": null,
+      "logical_digest": "ece35dea41934e2af64fb84d3c2418d1aaf879dc01bde531e1c8c554d2315dc9"
+    },
+    {
+      "case": "mixed-stationary-13-nearest",
+      "population": 13,
+      "status": "stalled",
+      "remaining": 1,
+      "t100_s": null,
+      "legacy_full_trajectory_equal": null,
+      "logical_digest": "d3e089b6eb5936d6340ea6e60ff8b864139b7b3634e3ae5ce210b9ce085d5fa5"
+    }
+  ]
+}

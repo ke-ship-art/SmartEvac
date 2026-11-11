@@ -1,0 +1,15 @@
+{
+  "command": ".venv/Scripts/python.exe -m pytest -q --basetemp .cache/pytest-native-full",
+  "passed": 206,
+  "parameter_subtests_passed": 31,
+  "failures": 0,
+  "errors": 0,
+  "engine_source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
+  "tested_commit": "61a509662417b55e2eb4c1b2d2c3aa102eecf035",
+  "generated_at_utc": "2026-11-11T13:17:35.174594+00:00",
+  "environment": {
+    "python": "3.14.5",
+    "dependencies": "requirements-continuous.lock"
+  },
+  "log_summary": "206 passed, 31 subtests passed in 33.14s"
+}

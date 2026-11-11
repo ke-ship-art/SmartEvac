@@ -1,15 +1,15 @@
 {
-  "command": ".venv/Scripts/python.exe -m pytest -q --basetemp .cache/pytest-native-full",
-  "passed": 206,
+  "command": ".venv/Scripts/python.exe -m pytest -q --basetemp .cache/pytest-pop-events-admission",
+  "passed": 240,
   "parameter_subtests_passed": 31,
   "failures": 0,
   "errors": 0,
-  "engine_source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
-  "tested_commit": "61a509662417b55e2eb4c1b2d2c3aa102eecf035",
-  "generated_at_utc": "2026-11-11T13:17:35.174594+00:00",
+  "engine_source_hash": "96aa4498bce0ade0c164ceccb07a23ef823b9493e8c4f8fa089c1c1fe837b080",
+  "tested_commit": "26510ddb071a3d81cb3f351df95c617708fca54b",
+  "generated_at_utc": "2026-11-11T15:03:50.621698+00:00",
   "environment": {
     "python": "3.14.5",
     "dependencies": "requirements-continuous.lock"
   },
-  "log_summary": "206 passed, 31 subtests passed in 33.14s"
+  "log_summary": "240 passed, 31 subtests passed in 48.36s"
 }

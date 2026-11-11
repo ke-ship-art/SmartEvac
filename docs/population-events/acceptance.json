@@ -1,0 +1,13 @@
+{
+  "source_hash": "96aa4498bce0ade0c164ceccb07a23ef823b9493e8c4f8fa089c1c1fe837b080",
+  "tested_commit": "26510ddb071a3d81cb3f351df95c617708fca54b",
+  "generated_at_utc": "2026-11-11T15:03:50.621698+00:00",
+  "program_version": "0.7.0-continuous",
+  "tests": 240,
+  "parameter_subtests": 31,
+  "legacy_exact_trajectory_pairs": 14,
+  "new_demo_trajectories": 6,
+  "engineering_checks_passed": true,
+  "strategy_efficacy": "not established; three-seed smoke only",
+  "independent_holdout_executed": false
+}

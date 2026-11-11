@@ -1,13 +1,13 @@
 {
   "movement_rule_version": "continuous-v3",
-  "program_version": "0.6.2-continuous",
-  "source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
-  "tested_commit": "61a509662417b55e2eb4c1b2d2c3aa102eecf035",
-  "generated_at_utc": "2026-11-11T13:17:35.174594+00:00",
-  "decision_rule_revision": "reaction-arrivals-and-event-capacity-v1",
+  "program_version": "0.7.0-continuous",
+  "source_hash": "96aa4498bce0ade0c164ceccb07a23ef823b9493e8c4f8fa089c1c1fe837b080",
+  "tested_commit": "26510ddb071a3d81cb3f351df95c617708fca54b",
+  "generated_at_utc": "2026-11-11T15:03:50.621698+00:00",
+  "decision_rule_revision": "mixed-population-and-reversible-events-v1",
   "recommended_policy": "nearest",
   "demonstration_policy": "B-v2",
-  "policy_description": "反应时间到达预测及关闭后容量重评估的 B-v2 修订试验",
+  "policy_description": "混合组成服务率、反应到达预测及完整出口事件后的容量重评估；B-v2 为试验策略",
   "candidate_passed": null,
   "candidate_passed_scope": "current decision revision has engineering checks; research acceptance is not assessed",
   "engineering_checks_passed": true,
@@ -20,39 +20,39 @@
     "acceptance": "experiments/engine-optimization/acceptance-result.json"
   },
   "tests": {
-    "command": ".venv/Scripts/python.exe -m pytest -q --basetemp .cache/pytest-native-full",
-    "passed": 206,
+    "command": ".venv/Scripts/python.exe -m pytest -q --basetemp .cache/pytest-pop-events-admission",
+    "passed": 240,
     "parameter_subtests_passed": 31,
     "failures": 0,
     "errors": 0,
-    "engine_source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
-    "tested_commit": "61a509662417b55e2eb4c1b2d2c3aa102eecf035",
-    "generated_at_utc": "2026-11-11T13:17:35.174594+00:00",
+    "engine_source_hash": "96aa4498bce0ade0c164ceccb07a23ef823b9493e8c4f8fa089c1c1fe837b080",
+    "tested_commit": "26510ddb071a3d81cb3f351df95c617708fca54b",
+    "generated_at_utc": "2026-11-11T15:03:50.621698+00:00",
     "environment": {
       "python": "3.14.5",
       "dependencies": "requirements-continuous.lock"
     },
-    "log_summary": "206 passed, 31 subtests passed in 33.14s"
+    "log_summary": "240 passed, 31 subtests passed in 48.36s"
   },
-  "verification_directory": "experiments/native-release",
+  "verification_directory": "experiments/population-events/verification",
   "physical_equivalence": {
-    "baseline_program_version": "0.6.1-continuous",
-    "recorded_trajectory_pairs": 14,
-    "additional_complete_cases": 3
+    "baseline_program_version": "0.6.2-continuous",
+    "recorded_trajectory_pairs": 14
   },
   "remaining_joint_checks": [
-    "Current decision revision independent strategy study",
+    "Independent strategy efficacy study",
     "Member B desktop integration",
     "Independent Windows computer",
-    "Empirical human calibration"
+    "Empirical human calibration",
+    "Multiple-route and complex geometry extensions"
   ],
   "recommended_demo": {
     "status": "completed",
     "remaining": 0,
     "t100_s": 75.08,
-    "logical_digest": "a1ffe3d32b573550c60cf8f72db0312aa0e408bf530df66aafb938e365b01dbf"
+    "logical_digest": "18c3cf44c2acbbe884f782fcda209af3bc907fae158383c95e5a10a78850406f"
   },
-  "presentation_version": "demo-tk-3-native-sync",
+  "presentation_version": "demo-tk-4-population-events",
   "launch": "启动演示.cmd",
   "console_option": "--console",
   "default_mode": "流畅回放",
@@ -69,8 +69,30 @@
     "license": "LGPL-3.0-or-later; upstream bundled dependency notices retained"
   },
   "calibration": {
-    "record": "scenarios/continuous/calibration-width-1.json",
-    "rate_per_s": 1.5,
-    "remeasured": true
+    "mixed_record": "experiments/population-events/calibration.json",
+    "rate_per_s": 0.6,
+    "remeasured_mixed": true,
+    "homogeneous_record": "scenarios/continuous/calibration-width-1.json",
+    "homogeneous_scope": "0.6.2 calibration reused; continuous-v3 unchanged and 14 full trajectories equal"
+  },
+  "scene_schema_version": "2.1",
+  "result_schema_version": "2.2",
+  "capabilities": {
+    "heterogeneous_all_exit_policies": true,
+    "stationary_obstacles": true,
+    "exit_reopen": true,
+    "repeated_exit_events": true,
+    "superseded_delayed_closure": true
+  },
+  "mechanism_smoke": {
+    "runs": 36,
+    "conditions": 4,
+    "seeds": [
+      41,
+      73,
+      109
+    ],
+    "independent_validation": false,
+    "conclusion": "No general advantage in these small scenes; nearest remains default"
   }
 }

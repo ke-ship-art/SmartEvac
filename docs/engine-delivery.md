@@ -2,12 +2,12 @@
 
 ## 使用交付包
 
-运行包与完整研究原始数据在仓库的版本附件中。下载 `SmartEvacEngine-Windows-x64.zip` 后，按以下步骤启动。源码检出后需要单独复核历史研究原始数据时，将 [0.6.0 的 raw-results.zip](https://github.com/ke-ship-art/SmartEvac/releases/download/engine-v0.6.0-continuous-v3/raw-results.zip) 保存到项目的 `experiments/engine-optimization/raw-results.zip`。[continuous-v3 版本附件](https://github.com/ke-ship-art/SmartEvac/releases/tag/engine-v0.6.2-continuous-v3)
+运行包与完整研究原始数据在仓库的版本附件中。下载 `SmartEvacEngine-Windows-x64.zip` 后，按以下步骤启动。源码检出后需要单独复核历史研究原始数据时，将 [0.6.0 的 raw-results.zip](https://github.com/ke-ship-art/SmartEvac/releases/download/engine-v0.6.0-continuous-v3/raw-results.zip) 保存到项目的 `experiments/engine-optimization/raw-results.zip`。[continuous-v3 版本附件](https://github.com/ke-ship-art/SmartEvac/releases/tag/engine-v0.7.0-continuous-v3)
 
 1. 在资源管理器找到 `SmartEvacEngine-Windows-x64.zip`，右键点击“全部解压缩”，选择保存文件夹，再点击“提取”。
 2. 打开解压后的 `SmartEvacEngine` 文件夹，双击 `启动演示.cmd`。动态窗口以“流畅回放”载入 200 人教室场景，点击“开始 / 继续”观察人物移动。
 3. 使用“暂停”“单步”“重置”和播放速度下拉框控制演示。切换场景、策略或模式会重置为初始状态。回放结束后，窗口显示原始结果的终止状态、T95 和 T100，结果保存至 `experiments/output/dynamic-demo/result.json`。关闭窗口会停止后台准备，实时计算模式会保存已推进运行的取消结果。
-4. 双击 `自检引擎.cmd`，等待两个核对样例结束。窗口显示“交付包与源码的逻辑结果一致”即为通过，记录保存在 `experiments/output/package-verification/report.json`。检查同时核对交付文件摘要，以及 C++ 运行库是否从包内加载。
+4. 双击 `自检引擎.cmd`，等待五个核对样例结束。窗口显示“交付包与源码的逻辑结果一致”即为通过，记录保存在 `experiments/output/package-verification/report.json`。检查同时核对交付文件摘要，以及 C++ 运行库是否从包内加载。
 5. 如需执行全部压力核对，在解压后的文件夹空白处右键，点击“在终端中打开”，输入以下完整命令并回车。
 
    ```powershell
@@ -18,7 +18,7 @@
 
 ### 播放模式
 
-“流畅回放”使用真实引擎每个逻辑步的位置、速度、出口状态、离场计数及密度记录。显示在相邻真实时间步之间插值，倍速作用于播放时钟。内置七个场景的两种策略已准备缓存，200 人案例的 75.08 秒仿真可在约 7.5 秒内以 10 倍播放。
+“流畅回放”使用真实引擎每个逻辑步的位置、速度、出口状态、离场计数及密度记录。显示在相邻真实时间步之间插值，倍速作用于播放时钟。内置十个场景的两种策略已准备缓存，200 人案例的 75.08 秒仿真可在约 7.5 秒内以 10 倍播放。
 
 “实时计算”直接调用引擎逐步推进，倍速为调度目标，达到算力上限后推进速度受计算耗时约束。该模式可用于观察新参数的实时计算过程。
 
@@ -81,15 +81,15 @@ diagnostics.write("diagnostics", result)
 
 运行中的出口显示在计算线程每步结束后复制 `tuple(sorted(engine.open_ids))`，事件显示复制 `tuple(engine.event_log[key] for key in sorted(engine.event_log))`。这些副本连同快照发送给界面，采用实际生效时间刷新关闭状态。`EventRecord` 为冻结数据类。
 
-场景协议维持 2.0，当前快照和结果为 2.1。结果记录源代码摘要、输入摘要、逻辑摘要、依赖版本、初始目标、实际出口、每次改道、被迫重选、人员行走距离和阻塞时间。连续 2.0 的历史结果可校验导入，格网协议 1.0 保持独立入口。
+场景协议为 2.1，当前快照和结果为 2.2；场景 2.0、结果 2.0/2.1 保留兼容读取。结果记录源代码摘要、输入摘要、逻辑摘要、依赖版本、初始目标、实际出口、每次改道、被迫重选、人员行走距离和阻塞时间。连续 2.0 的历史结果可校验导入，格网协议 1.0 保持独立入口。
 
 ## 策略与机制
 
 | exit_policy | 初始分配 | 在线评估 |
 | --- | --- | --- |
-| nearest | 最近可达出口 | 出口失效时强制重选 |
-| capacity | 到达时间与标定服务率联合分配 | 出口关闭生效后受约束重分配 |
-| capacity-safe | 容量分配，狭窄位置保留最近目标 | 出口关闭生效后受约束重分配 |
+| nearest | 最近可达出口 | 出口失效时强制重选，重开后重新比较最近可达出口 |
+| capacity | 到达时间与标定服务率联合分配 | 出口开关生效后受约束重分配 |
+| capacity-safe | 容量分配，狭窄位置保留最近目标 | 出口开关生效后受约束重分配 |
 | B-v1 | 最近出口 | 同步评估，分配人数除以服务率 |
 | C1 | 与 B-v1 相同 | 对齐首次门槛的错峰评估 |
 | C1-natural | 与 B-v1 相同 | 自然错峰，可较早首次评估 |
@@ -101,9 +101,9 @@ diagnostics.write("diagnostics", result)
 
 默认参数采用 1 秒评估周期、4 组、2 秒冷却、3 米近区和 2 秒受阻窗口。对齐错峰的共同首次门槛为严格冷却后的首个周期，默认 3 秒。C1-natural 单独保留提前首切效应。所有同一时刻的提议读取相同人员与目标快照，再统一应用。B-v2 默认每人最多两次主动改道，拒绝的请求同样写入诊断，出口失效重选单独计数。
 
-当前带服务率的策略要求同一场景内采用统一正速度与统一身体半径，支持逐人的反应延迟。最近出口策略另支持零速度、不同速度与不同半径。容量分配及 B-v2 到达预测为剩余反应时间加当前几何路径的自由行走时间，服务率来自独立饱和队列。研究中的参数与真实人群预测精度需要现场数据进一步验证。
+所有策略支持逐人不同速度、半径和反应延迟。带标定的策略匹配可移动人群的速度/半径组成；静止人员保留为障碍物且不进入离场队列。混合服务率来自同组成的独立饱和队列，不能误用单一人群标定。[完整功能约定](population-events/implementation.md)。容量分配及 B-v2 到达预测为剩余反应时间加当前几何路径的自由行走时间，服务率来自独立饱和队列。研究中的参数与真实人群预测精度需要现场数据进一步验证。
 
-关闭事件的变更以同一批次的最终目标记录。`unreachable` 计入被迫重选，`congestion` 计入周期主动改道；`event_capacity` 表示原目标仍可达的事件容量调整，由 `result.target_changes` 单独汇总，不占周期改道预算。近出口、出口占用区域、狭窄位置和近期周期改道的目标受到保护。事件调整会更新周期冷却；出口重开仍不在本轮范围内。
+关闭事件的变更以同一批次的最终目标记录。`unreachable` 计入被迫重选，`congestion` 计入周期主动改道；`event_capacity` 表示原目标仍可达的事件容量调整，由 `result.target_changes` 单独汇总，不占周期改道预算。近出口、出口占用区域、狭窄位置和近期周期改道的目标受到保护。事件调整会更新周期冷却。出口重开后重新计算路线和容量，nearest 的事件重选记为 event_nearest。快照含 open_exit_ids；事件日志含 exit_id、action、superseded_by，状态可为 applied/noop/pending/failed/superseded。
 
 ## 诊断交接
 
@@ -142,6 +142,8 @@ D2 的 A/B-v1 参考结果可由 `experiments/precompute_development.py` 与参�
 <!-- release-status -->
 ## 本轮交付状态
 
-0.6.2-continuous 已正式接入原生位置同步。206 项测试及 31 个子用例通过，十四组逐步轨迹和三个完整回归与 0.6.1 的物理结果一致。原生运行库、来源校验、实际加载位置与公开接口均纳入交付核对。
+0.7.0-continuous 已补齐混合人群和出口重开、重复事件。240 项测试及 31 个子用例通过，十四组旧场景逐步轨迹与 0.6.2 一致，新增三类演示场景各准备两种策略轨迹。接口样例与便携自检参考同步更新。
 
-接触修正不再重建人员；出口几何变化仍建立新实例。方向归零规则保持 continuous-v3 兼容。性能和剩余边界见 native-release/decision-log.md 与 native-release/performance.md。B-v2 继续为修订试验，旧策略研究结论按对应冻结版本保存。
+36 次工程冒烟对照没有显示容量策略普遍更快，部分条件退化；nearest 保持默认，B-v2 保持试验标记。原始运行及未完成样本完整保留，详细数值见 population-events/comparison.md。历史 H1 不延伸到本次新功能。
+
+沿用 0.6.2 原生同步，不重复声明新的性能收益。本次并行准备轨迹的耗时不作为正式性能测量。复杂几何、多路线、实测标定、另一台电脑和成员 B 的正式桌面联调仍需后续推进。

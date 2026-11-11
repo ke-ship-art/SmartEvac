@@ -1,0 +1,76 @@
+{
+  "movement_rule_version": "continuous-v3",
+  "program_version": "0.6.2-continuous",
+  "source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
+  "tested_commit": "61a509662417b55e2eb4c1b2d2c3aa102eecf035",
+  "generated_at_utc": "2026-11-11T13:17:35.174594+00:00",
+  "decision_rule_revision": "reaction-arrivals-and-event-capacity-v1",
+  "recommended_policy": "nearest",
+  "demonstration_policy": "B-v2",
+  "policy_description": "反应时间到达预测及关闭后容量重评估的 B-v2 修订试验",
+  "candidate_passed": null,
+  "candidate_passed_scope": "current decision revision has engineering checks; research acceptance is not assessed",
+  "engineering_checks_passed": true,
+  "holdout_executed": false,
+  "historical_research": {
+    "source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+    "candidate_passed": true,
+    "holdout_conditions": 13,
+    "seeds_per_condition": 30,
+    "acceptance": "experiments/engine-optimization/acceptance-result.json"
+  },
+  "tests": {
+    "command": ".venv/Scripts/python.exe -m pytest -q --basetemp .cache/pytest-native-full",
+    "passed": 206,
+    "parameter_subtests_passed": 31,
+    "failures": 0,
+    "errors": 0,
+    "engine_source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
+    "tested_commit": "61a509662417b55e2eb4c1b2d2c3aa102eecf035",
+    "generated_at_utc": "2026-11-11T13:17:35.174594+00:00",
+    "environment": {
+      "python": "3.14.5",
+      "dependencies": "requirements-continuous.lock"
+    },
+    "log_summary": "206 passed, 31 subtests passed in 33.14s"
+  },
+  "verification_directory": "experiments/native-release",
+  "physical_equivalence": {
+    "baseline_program_version": "0.6.1-continuous",
+    "recorded_trajectory_pairs": 14,
+    "additional_complete_cases": 3
+  },
+  "remaining_joint_checks": [
+    "Current decision revision independent strategy study",
+    "Member B desktop integration",
+    "Independent Windows computer",
+    "Empirical human calibration"
+  ],
+  "recommended_demo": {
+    "status": "completed",
+    "remaining": 0,
+    "t100_s": 75.08,
+    "logical_digest": "a1ffe3d32b573550c60cf8f72db0312aa0e408bf530df66aafb938e365b01dbf"
+  },
+  "presentation_version": "demo-tk-3-native-sync",
+  "launch": "启动演示.cmd",
+  "console_option": "--console",
+  "default_mode": "流畅回放",
+  "performance_revision": "native-position-sync-v1",
+  "native_build": {
+    "abi_version": 1,
+    "upstream_version": "1.4.2",
+    "revision": "1.4.2+smartevac-sync1",
+    "sha256": "fb6cb15d7727c314835a5f9555d92189060102624c9405cc8976cc4c821d9029",
+    "source_patch_sha256": "948ed5e917aec7da24e3435159dc769decce36f9e21b1474e9723925350219f6",
+    "upstream_archive": "third-party/sources/jupedsim-1.4.2.tar.gz",
+    "upstream_archive_sha256": "a61ebf4f535474c0e9838bea98f0996f58d87bfc8a5ddb0ca60fb01816a7ec44",
+    "configuration": "MSVC 19.44, Release, C++20, IPO, no GMP; continuous-v3 direction-reset compatibility",
+    "license": "LGPL-3.0-or-later; upstream bundled dependency notices retained"
+  },
+  "calibration": {
+    "record": "scenarios/continuous/calibration-width-1.json",
+    "rate_per_s": 1.5,
+    "remeasured": true
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "source_hash": "96aa4498bce0ade0c164ceccb07a23ef823b9493e8c4f8fa089c1c1fe837b080",
+  "package_root": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-population-events-preflight\\SmartEvacEngine",
+  "cases": [
+    {
+      "scenario": "mixed-population-12.json",
+      "status": "completed",
+      "remaining": 0,
+      "logical_digest": "71acce11f9cb1fd0dd626071fbce3103556100ad7d244e43b184262752117dfd",
+      "observed_open_states": [
+        [
+          "l",
+          "r"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "scenario": "exit-cycles-12.json",
+      "status": "completed",
+      "remaining": 0,
+      "logical_digest": "0f7e847b1bb6c4bd7351facc05682570a7903492b920fd298e2078c3d397db50",
+      "observed_open_states": [
+        [
+          "l"
+        ],
+        [
+          "l",
+          "r"
+        ],
+        [
+          "r"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "scenario": "mixed-stationary-13.json",
+      "status": "stalled",
+      "remaining": 1,
+      "logical_digest": "ece35dea41934e2af64fb84d3c2418d1aaf879dc01bde531e1c8c554d2315dc9",
+      "observed_open_states": [
+        [
+          "l",
+          "r"
+        ]
+      ],
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "worker_stopped": true,
+  "passed": true
+}

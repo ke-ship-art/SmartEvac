@@ -1,0 +1,99 @@
+{
+  "source_hash": "96aa4498bce0ade0c164ceccb07a23ef823b9493e8c4f8fa089c1c1fe837b080",
+  "program_version": "0.7.0-continuous",
+  "generated_at_utc": "2026-11-11T14:59:00.352752+00:00",
+  "seeds": [
+    41,
+    73,
+    109
+  ],
+  "conditions": [
+    "mixed-open",
+    "mixed-cycles",
+    "mixed-stationary",
+    "mixed-reaction"
+  ],
+  "policies": [
+    "nearest",
+    "capacity-safe",
+    "B-v2"
+  ],
+  "run_count": 36,
+  "complete": true,
+  "wall_s": 12.576087099999995,
+  "comparisons": [
+    {
+      "condition": "mixed-open",
+      "baseline": "nearest",
+      "candidate": "capacity-safe",
+      "total_pairs": 3,
+      "completed_pairs": 3,
+      "unfinished_pairs": 0,
+      "mean_paired_relative_t100": 0.10083151269309974
+    },
+    {
+      "condition": "mixed-open",
+      "baseline": "capacity-safe",
+      "candidate": "B-v2",
+      "total_pairs": 3,
+      "completed_pairs": 3,
+      "unfinished_pairs": 0,
+      "mean_paired_relative_t100": 0.0
+    },
+    {
+      "condition": "mixed-cycles",
+      "baseline": "nearest",
+      "candidate": "capacity-safe",
+      "total_pairs": 3,
+      "completed_pairs": 3,
+      "unfinished_pairs": 0,
+      "mean_paired_relative_t100": 0.0728457352694919
+    },
+    {
+      "condition": "mixed-cycles",
+      "baseline": "capacity-safe",
+      "candidate": "B-v2",
+      "total_pairs": 3,
+      "completed_pairs": 3,
+      "unfinished_pairs": 0,
+      "mean_paired_relative_t100": 0.0
+    },
+    {
+      "condition": "mixed-stationary",
+      "baseline": "nearest",
+      "candidate": "capacity-safe",
+      "total_pairs": 3,
+      "completed_pairs": 0,
+      "unfinished_pairs": 3,
+      "mean_paired_relative_t100": null
+    },
+    {
+      "condition": "mixed-stationary",
+      "baseline": "capacity-safe",
+      "candidate": "B-v2",
+      "total_pairs": 3,
+      "completed_pairs": 0,
+      "unfinished_pairs": 3,
+      "mean_paired_relative_t100": null
+    },
+    {
+      "condition": "mixed-reaction",
+      "baseline": "nearest",
+      "candidate": "capacity-safe",
+      "total_pairs": 3,
+      "completed_pairs": 3,
+      "unfinished_pairs": 0,
+      "mean_paired_relative_t100": 0.020766407260763495
+    },
+    {
+      "condition": "mixed-reaction",
+      "baseline": "capacity-safe",
+      "candidate": "B-v2",
+      "total_pairs": 3,
+      "completed_pairs": 3,
+      "unfinished_pairs": 0,
+      "mean_paired_relative_t100": 0.08919110857377555
+    }
+  ],
+  "scope": "three-seed engineering smoke comparison; not independent efficacy validation"
+}

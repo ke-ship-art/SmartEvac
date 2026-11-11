@@ -1,0 +1,21 @@
+{
+  "source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
+  "tested_commit": "61a509662417b55e2eb4c1b2d2c3aa102eecf035",
+  "verified_at_utc": "2026-11-11T13:22:39.709870+00:00",
+  "gui": {
+    "source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01",
+    "package_root": "C:\\Users\\heyon\\Desktop\\AI Agent\\CodexLab\\SmartEvac\\.cache\\delivery-native-preflight\\SmartEvacEngine",
+    "mode": "流畅回放",
+    "wall_seconds": 7.609126900089905,
+    "simulation_seconds": 75.08,
+    "actual_speed": 9.867097892547028,
+    "drawn_frames": 366,
+    "max_draw_gap_s": 0.047203199937939644,
+    "logical_digest": "a1ffe3d32b573550c60cf8f72db0312aa0e408bf530df66aafb938e365b01dbf",
+    "evacuated": 200,
+    "passed": true,
+    "errors": [],
+    "worker_stopped": true
+  },
+  "trajectory_equivalence": "native-release/implementation-verification.json"
+}

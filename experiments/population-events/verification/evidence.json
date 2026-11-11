@@ -1,0 +1,12 @@
+{
+  "implementation_hash": "96aa4498bce0ade0c164ceccb07a23ef823b9493e8c4f8fa089c1c1fe837b080",
+  "fast_cases": [
+    "runs/interface-check-nearest.json",
+    "runs/interface-check-B-v2.json",
+    "runs/mixed-population-12-B-v2.json",
+    "runs/exit-cycles-12-nearest.json",
+    "runs/mixed-stationary-13-B-v2.json"
+  ],
+  "reference_count": 20,
+  "archive_sha256": "3ceb665eb204d0651e94a9f86cf05841f6de1df3986c4ff90ed153009f06861d"
+}

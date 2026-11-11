@@ -1,6 +1,6 @@
 # 连续空间引擎交接说明
 
-实现版本为 0.6.2-continuous。运动模型标识 continuous-v3，场景协议 2.0，当前快照和结果协议 2.1，计算后端 JuPedSim 1.4.2 CollisionFreeSpeedModelV2。策略修订由 exit_policy 单独记录。
+实现版本为 0.7.0-continuous。运动模型标识 continuous-v3，场景协议 2.1（兼容 2.0），当前快照和结果协议 2.2，计算后端 JuPedSim 1.4.2 CollisionFreeSpeedModelV2。策略修订由 exit_policy 单独记录。
 
 continuous-v2 增加了可复现的局部退让行为。历史 continuous-v1 的验证记录、失败样本及源代码归档位于 experiments/continuous-v1。
 
@@ -68,11 +68,11 @@ snapshot = engine.snapshot()
 
 | 对象或调用 | 约定 |
 | --- | --- |
-| ContinuousScenario | schema_version=2.0、width_m、height_m、walls、exits、agents、events |
+| ContinuousScenario | schema_version=2.1、width_m、height_m、walls、exits、agents、events |
 | Rectangle | left_m、top_m、right_m、bottom_m |
 | AgentInit | agent_id、x_m、y_m、desired_speed_m_s、radius_m、reaction_time_s |
 | Exit | exit_id、side、start_m、end_m、depth_m。side 为 top、bottom、left 或 right |
-| CloseEvent | event_id、exit_id、requested_time_s |
+| ExitEvent / CloseEvent | event_id、exit_id、requested_time_s、action（close/open，默认 close） |
 | initialize_continuous | 复制、校验和排序输入，创建引擎 |
 | step | 推进一个逻辑步，返回步号、状态与终止原因 |
 | snapshot | 不可变的米制位置、实际速度、半径、目标出口、计数和密度 |
@@ -81,7 +81,7 @@ snapshot = engine.snapshot()
 
 from_grid_scenario 按单元中心 `(x+0.5)×格宽` 转换人员位置，按原格宽转换墙体和出口，保留建筑物理尺寸。reaction_steps 与 requested_step 按 source_dt_s 转换成秒。CLI 处理旧场景时可用 --source-dt 指定原时间步长，默认 0.25 秒。
 
-人员完全穿过出口外边界后记录离场。关闭事件在步开始处理，圆形身体与出口区域相交时延后，超过延后时限则保存 error/invalid_event。人数守恒在每步检查。
+人员完全穿过出口外边界后记录离场。关闭事件在步开始处理，圆形身体与出口区域相交时延后，超过延后时限则保存 error/invalid_event。支持重开、重复请求和撤销延迟关闭；全部关闭但存在后续重开时继续等待。混合人群服务率及事件顺序的完整约定见[0.7.0 功能说明](population-events/implementation.md)。人数守恒在每步检查。
 
 终态包括 completed、trapped、stalled、timeout、cancelled 和 error。未达到 T95 或 T100 时，相应指标为 null。密度统计仅计入中心位于建筑内的人员，窗口面积采用实际可通行面积。默认每秒采样一次 1.5×1.5 米窗口，显示格宽为 0.5 米，热力图采用采样值的时间加权平均。
 
@@ -98,7 +98,7 @@ V2 参数开发在种子 10024 发现两个最近出口基线各剩 1 人，位�
 1. 在计算工作线程读取 scenarios/continuous/single-person.json 和 config.json，调用 initialize_continuous 完成类型与几何校验。scenario_from_dict 负责 JSON 类型与版本检查。
 2. 按 x_m、y_m 与画布的“像素/米”比例绘制人员中心，按 radius_m 绘制圆形身体。
 3. 每个引擎由一个工作线程持有，在该线程依次执行 step、snapshot 和 cancel，将生成的不可变快照发送给界面。暂停时停止调用 step，倍速通过调度频率控制。重置时创建新引擎，并按 run_id 丢弃旧消息。run_continuous_headless 可用 threading.Event 接收跨线程取消请求。
-4. 场景协议为 2.0，当前快照和结果协议为 2.1。展示结果实际记录的 movement_rule_version、exit_policy 和 backend，当前运行版本为 continuous-v3。导出结果时保留 dependency_versions、完整输入、source_hash、contact_corrections、navigation_yields 和策略记录。旧协议 2.0 结果仍可导入。
+4. 场景协议为 2.1，当前快照和结果协议为 2.2。Snapshot.open_exit_ids 可直接用于绘制开放出口；事件日志包含 action 与 superseded_by。展示结果实际记录的 movement_rule_version、exit_policy 和 backend，当前运行版本为 continuous-v3。导出结果时保留 dependency_versions、完整输入、source_hash、contact_corrections、navigation_yields 和策略记录。旧协议 2.0 结果仍可导入。
 5. 读取同目录的 snapshot.json、result.json 与 expected.json，核对坐标、离场时间、空值及计数。
 6. 读取 invalid-duplicate-agent.json，调用初始化校验器并显示错误。
 7. 对连续模型单独进行服务率与策略实验，并联合验证桌面调度和打包响应。

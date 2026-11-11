@@ -1,0 +1,149 @@
+{
+  "scenario_id": "mixed-cycles-41",
+  "name": "mixed-cycles",
+  "width_m": 10.0,
+  "height_m": 6.0,
+  "walls": [],
+  "exits": [
+    {
+      "exit_id": "l",
+      "side": "left",
+      "start_m": 2.5,
+      "end_m": 3.5,
+      "depth_m": 0.1
+    },
+    {
+      "exit_id": "r",
+      "side": "right",
+      "start_m": 2.5,
+      "end_m": 3.5,
+      "depth_m": 0.1
+    }
+  ],
+  "agents": [
+    {
+      "agent_id": "p00",
+      "x_m": 1.9952408275998308,
+      "y_m": 0.989228767452419,
+      "desired_speed_m_s": 0.6,
+      "radius_m": 0.24,
+      "reaction_time_s": 0.0
+    },
+    {
+      "agent_id": "p01",
+      "x_m": 2.8866414689725652,
+      "y_m": 1.0165533373909086,
+      "desired_speed_m_s": 1.2,
+      "radius_m": 0.18,
+      "reaction_time_s": 0.2
+    },
+    {
+      "agent_id": "p02",
+      "x_m": 3.803117561011437,
+      "y_m": 1.0076053062926107,
+      "desired_speed_m_s": 0.6,
+      "radius_m": 0.24,
+      "reaction_time_s": 0.4
+    },
+    {
+      "agent_id": "p03",
+      "x_m": 2.0021223790278393,
+      "y_m": 1.7953417625582109,
+      "desired_speed_m_s": 1.2,
+      "radius_m": 0.18,
+      "reaction_time_s": 0.0
+    },
+    {
+      "agent_id": "p04",
+      "x_m": 2.9092649682650724,
+      "y_m": 1.8030571183590078,
+      "desired_speed_m_s": 0.6,
+      "radius_m": 0.24,
+      "reaction_time_s": 0.2
+    },
+    {
+      "agent_id": "p05",
+      "x_m": 3.8112483827021926,
+      "y_m": 1.806463238894297,
+      "desired_speed_m_s": 1.2,
+      "radius_m": 0.18,
+      "reaction_time_s": 0.4
+    },
+    {
+      "agent_id": "p06",
+      "x_m": 2.0135719206983844,
+      "y_m": 2.59757578043604,
+      "desired_speed_m_s": 0.6,
+      "radius_m": 0.24,
+      "reaction_time_s": 0.0
+    },
+    {
+      "agent_id": "p07",
+      "x_m": 2.8862019768317535,
+      "y_m": 2.585993402296296,
+      "desired_speed_m_s": 1.2,
+      "radius_m": 0.18,
+      "reaction_time_s": 0.2
+    },
+    {
+      "agent_id": "p08",
+      "x_m": 3.808926786875392,
+      "y_m": 2.5867004311852195,
+      "desired_speed_m_s": 0.6,
+      "radius_m": 0.24,
+      "reaction_time_s": 0.4
+    },
+    {
+      "agent_id": "p09",
+      "x_m": 2.0061862080369006,
+      "y_m": 3.4048309375595416,
+      "desired_speed_m_s": 1.2,
+      "radius_m": 0.18,
+      "reaction_time_s": 0.0
+    },
+    {
+      "agent_id": "p10",
+      "x_m": 2.8823799658178744,
+      "y_m": 3.411372572060751,
+      "desired_speed_m_s": 0.6,
+      "radius_m": 0.24,
+      "reaction_time_s": 0.2
+    },
+    {
+      "agent_id": "p11",
+      "x_m": 3.7813202489711633,
+      "y_m": 3.41467566796596,
+      "desired_speed_m_s": 1.2,
+      "radius_m": 0.18,
+      "reaction_time_s": 0.4
+    }
+  ],
+  "events": [
+    {
+      "event_id": "close-l",
+      "exit_id": "l",
+      "requested_time_s": 0.0,
+      "action": "close"
+    },
+    {
+      "event_id": "open-l",
+      "exit_id": "l",
+      "requested_time_s": 2.0,
+      "action": "open"
+    },
+    {
+      "event_id": "close-r",
+      "exit_id": "r",
+      "requested_time_s": 2.5,
+      "action": "close"
+    },
+    {
+      "event_id": "open-r",
+      "exit_id": "r",
+      "requested_time_s": 4.0,
+      "action": "open"
+    }
+  ],
+  "schema_version": "2.1",
+  "source_grid_cell_size_m": null
+}

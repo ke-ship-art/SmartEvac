@@ -1,5 +1,5 @@
 {
-  "run_id": "de7846402a034dde84f56d412e985c3f",
+  "run_id": "8b1517d081ff4cfda3dac19c49bcad7c",
   "scenario": {
     "scenario_id": "interface-check",
     "name": "六人连续接口核对",
@@ -96,7 +96,7 @@
     "strategy_params": null
   },
   "input_hash": "6ed8e1afe993ccc65a35328f8f0e87597d84e4abd2d0e023635f5177f6f97af1",
-  "logical_digest": "9173b6999131c0bcf365094633b667d057fa2681cdebd43316b50b0be2362d06",
+  "logical_digest": "27da5c9372de10070a24789d5741faf0e4f3758697bd722bda6117f5f20e422a",
   "status": "completed",
   "termination_reason": null,
   "step_index": 408,
@@ -2226,7 +2226,7 @@
     }
   ],
   "final_snapshot": {
-    "run_id": "de7846402a034dde84f56d412e985c3f",
+    "run_id": "8b1517d081ff4cfda3dac19c49bcad7c",
     "step_index": 408,
     "time_s": 8.16,
     "active_positions": [],
@@ -2661,7 +2661,11 @@
       ]
     ],
     "density_cell_size_m": 0.5,
-    "schema_version": "2.1"
+    "schema_version": "2.2",
+    "open_exit_ids": [
+      "left",
+      "right"
+    ]
   },
   "heatmap": [
     [
@@ -3081,8 +3085,8 @@
       0.0
     ]
   ],
-  "schema_version": "2.1",
-  "program_version": "0.6.2-continuous",
+  "schema_version": "2.2",
+  "program_version": "0.7.0-continuous",
   "dependency_versions": [
     [
       "python",
@@ -3194,5 +3198,5 @@
       "blocked_wait_s": 0.0
     }
   ],
-  "source_hash": "43dbe1fa8edcb19979a9b633e416ff08f10730aa4c86ae638cd31276df64ca01"
+  "source_hash": "96aa4498bce0ade0c164ceccb07a23ef823b9493e8c4f8fa089c1c1fe837b080"
 }
