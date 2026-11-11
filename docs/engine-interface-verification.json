@@ -1,16 +1,16 @@
 {
-  "source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b",
-  "program_version": "0.5.1-continuous",
+  "source_hash": "9d194fcc4e5132e06e9e9e3ee10c9f8d61786722d26aceb462caf28fe369ff4c",
+  "program_version": "0.6.0-continuous",
   "samples": {
     "A": {
-      "logical_digest": "65ea2ea7141cff37aff0ba0908963cefe097653650e142eb2bb263c2a5c62b40",
+      "logical_digest": "2e0146709bf85dbb472d5bcac9168bd88b80886ab8b6a5cd8c1e539e98c85035",
       "status": "completed",
       "t95_s": 8.16,
       "t100_s": 8.16,
       "remaining": 0
     },
     "B2": {
-      "logical_digest": "cec0980fbd42ff02580cf9c1677a560bf496dafd161483799f38a16ed14f80c9",
+      "logical_digest": "1cd47f70ce3b569d7f7fc4d65653086fcbb1c0fc5cef2b48a121411da5ecf72a",
       "status": "completed",
       "t95_s": 7.22,
       "t100_s": 7.22,

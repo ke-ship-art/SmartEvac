@@ -1,0 +1,24 @@
+{
+  "program_version": "0.6.0-continuous",
+  "source_hash": "9d194fcc4e5132e06e9e9e3ee10c9f8d61786722d26aceb462caf28fe369ff4c",
+  "tested_commit": "240a3c583ae051ad6a9966a74627a4d6163fd60c",
+  "generated_at_utc": "2026-11-11T08:18:07.854852+00:00",
+  "engineering_checks_passed": true,
+  "tests": 184,
+  "parameter_subtests": 31,
+  "new_regression_cases": 24,
+  "scope": [
+    "optimized Python guards",
+    "remaining reaction time in capacity and B-v2 queues",
+    "capacity reassignment after closure",
+    "near/narrow/recent-periodic commitment",
+    "deferred and simultaneous closure accounting",
+    "serial 100/200/300 person timings"
+  ],
+  "target_change_reasons": {
+    "unreachable": "forced_reselections",
+    "congestion": "congestion_switches",
+    "event_capacity": "separate count derived from result.target_changes"
+  },
+  "research_acceptance": "not assessed for this decision revision"
+}

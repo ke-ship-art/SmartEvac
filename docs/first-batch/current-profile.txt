@@ -1,0 +1,38 @@
+         21645251 function calls in 32.331 seconds
+
+   Ordered by: cumulative time
+   List reduced from 204 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      500    0.413    0.001   32.346    0.065 engine.py:349(step)
+      500    0.745    0.001   26.467    0.053 backend.py:76(step)
+    13263    0.724    0.000   14.249    0.001 geometry.py:77(route)
+     9542    0.035    0.000   10.324    0.001 backend.py:49(_update_waypoint)
+      498    0.338    0.001    9.359    0.019 backend.py:34(_add_agents)
+    94430    0.060    0.000    8.779    0.000 simulation.py:277(add_agent)
+    94430    8.460    0.000    8.460    0.000 {built-in method py_jupedsim.add_agent}
+    13263    0.360    0.000    8.008    0.001 navigation.py:87(path)
+    26526    0.083    0.000    7.283    0.000 navigation.py:56(_visible)
+    40347    6.695    0.000    6.695    0.000 predicates.py:713(covers)
+   251677    0.507    0.000    4.903    0.000 contact.py:9(clear_motion)
+      500    0.035    0.000    4.277    0.009 policies.py:134(update)
+       16    0.015    0.001    3.886    0.243 policies.py:85(walks)
+      500    0.295    0.001    2.547    0.005 contact.py:56(constrain_motion)
+   758389    1.072    0.000    2.207    0.000 _linalg.py:2599(norm)
+   241910    0.432    0.000    1.988    0.000 linestring.py:45(__new__)
+   444174    0.266    0.000    1.812    0.000 decorators.py:182(wrapper)
+   359370    0.141    0.000    1.219    0.000 base.py:815(covers)
+      998    0.002    0.000    1.176    0.001 simulation.py:329(iterate)
+      998    1.174    0.001    1.174    0.001 {built-in method py_jupedsim.iterate}
+      500    0.564    0.001    1.071    0.002 contact.py:47(_swept_pairs)
+   359370    1.044    0.000    1.044    0.000 {covers_scalar}
+   129855    0.259    0.000    0.998    0.000 point.py:59(__new__)
+   268436    0.924    0.000    0.982    0.000 creation.py:143(linestrings)
+      500    0.123    0.000    0.815    0.002 contact.py:22(_clip_wall_motion)
+    30536    0.768    0.000    0.768    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+      500    0.289    0.001    0.623    0.001 engine.py:331(_assert_invariants)
+     2000    0.004    0.000    0.571    0.000 fromnumeric.py:2304(sum)
+     2000    0.005    0.000    0.566    0.000 fromnumeric.py:66(_wrapreduction)
+   256695    0.100    0.000    0.510    0.000 base.py:346(distance)
+
+

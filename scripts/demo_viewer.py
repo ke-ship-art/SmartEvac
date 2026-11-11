@@ -33,7 +33,7 @@ SCENARIOS = {
     "三出口关闭 · 8 人": "three-exit-closure.json",
     "反应延迟 · 8 人": "reaction-delay-8.json",
 }
-POLICIES = {"容量分流与在线调节 B-v2": "B-v2", "最近出口 A": "nearest"}
+POLICIES = {"容量分流 B-v2（修订试验）": "B-v2", "最近出口 A": "nearest"}
 COLORS = ("#2563eb", "#d97706", "#059669", "#9333ea")
 
 

@@ -1,16 +1,15 @@
 {
-  "command": ".venv/Scripts/python.exe -m pytest -q --basetemp .cache/pytest-hardening-full",
-  "passed": 160,
+  "command": ".venv/Scripts/python.exe -m pytest -q --basetemp .cache/pytest-first-batch-full",
+  "passed": 184,
   "parameter_subtests_passed": 31,
   "failures": 0,
   "errors": 0,
-  "engine_source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b",
-  "tested_commit": "f2cbed73671b8b8375463bdcd7a29d52597c862d",
-  "generated_at_utc": "2026-11-11T06:37:03.010801+00:00",
+  "engine_source_hash": "9d194fcc4e5132e06e9e9e3ee10c9f8d61786722d26aceb462caf28fe369ff4c",
+  "tested_commit": "240a3c583ae051ad6a9966a74627a4d6163fd60c",
+  "generated_at_utc": "2026-11-11T08:18:07.854852+00:00",
   "environment": {
-    "platform": "Windows-11-10.0.26300-SP0",
     "python": "3.14.5",
     "dependencies": "requirements-continuous.lock"
   },
-  "log_summary": "160 passed, 31 subtests passed in 65.25s"
+  "log_summary": "184 passed, 31 subtests passed in 38.37s"
 }

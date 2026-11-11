@@ -1,0 +1,9 @@
+{
+  "implementation_hash": "9d194fcc4e5132e06e9e9e3ee10c9f8d61786722d26aceb462caf28fe369ff4c",
+  "archive_sha256": "f5b2e779078c0e2bc6ee7a7248f99d6109cb239f37701493adbcc8653af09aec",
+  "fast_cases": [
+    "runs/three-exit-closure-B-v2.json",
+    "runs/room-100.json"
+  ],
+  "reference_count": 17
+}

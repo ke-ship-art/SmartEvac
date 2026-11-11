@@ -10,7 +10,7 @@
   "measurement_end_s": 25.0,
   "departures": 30,
   "result": {
-    "run_id": "4ebd7d9ee50045b19a7e785defccd857",
+    "run_id": "c50a8971856c46839df4c570c4e222ae",
     "scenario": {
       "scenario_id": "calibration-w1",
       "name": "饱和出口服务率标定",
@@ -1351,7 +1351,7 @@
       "strategy_params": null
     },
     "input_hash": "2949f66f7de639eef1c162b1e35d2020a9c3a7eca0c53d7cdeebb416211a4cf3",
-    "logical_digest": "7346282302c48665d9ce9d58e1bfb09e681b91abb2fcb3b1f05aee10f1ba6e9e",
+    "logical_digest": "53385b2fbd9bbb9ae409af6339387f91f1ba905921be6b591e0c4814026d33ec",
     "status": "timeout",
     "termination_reason": "max_steps",
     "step_index": 1250,
@@ -8499,7 +8499,7 @@
       }
     ],
     "final_snapshot": {
-      "run_id": "4ebd7d9ee50045b19a7e785defccd857",
+      "run_id": "c50a8971856c46839df4c570c4e222ae",
       "step_index": 1250,
       "time_s": 25.0,
       "active_positions": [
@@ -10602,7 +10602,7 @@
       ]
     ],
     "schema_version": "2.1",
-    "program_version": "0.5.1-continuous",
+    "program_version": "0.6.0-continuous",
     "dependency_versions": [
       [
         "python",
@@ -12866,6 +12866,6 @@
         "blocked_wait_s": 0.1
       }
     ],
-    "source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b"
+    "source_hash": "9d194fcc4e5132e06e9e9e3ee10c9f8d61786722d26aceb462caf28fe369ff4c"
   }
 }

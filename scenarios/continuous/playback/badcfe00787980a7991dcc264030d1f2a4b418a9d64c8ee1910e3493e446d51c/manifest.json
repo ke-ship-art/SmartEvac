@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "key": "6d76c7780d4353347108ab801129de65a35a1d3c7c45be27fee3a9dbdce64c05",
+  "key": "badcfe00787980a7991dcc264030d1f2a4b418a9d64c8ee1910e3493e446d51c",
   "result": {
-    "run_id": "7af6d97f84fc4b92b1009646aa26e90b",
+    "run_id": "4916358352384ef0a996a26675574ced",
     "scenario": {
       "scenario_id": "bottleneck-100",
       "name": "窄通道 1 格",
@@ -887,7 +887,7 @@
       "strategy_params": null
     },
     "input_hash": "b2f506666d1144d60f9388372920e1a17c7749b0742fa01ae913c151cfae07aa",
-    "logical_digest": "3cb1b5ec5e69881ed10a8fd66f30ea6164d760cf2043945a3d8c2b17f83faeaa",
+    "logical_digest": "b9874b79b8ff27bc7a9d6471747b023cb8f6d815b99f1574cb257e736c5667d2",
     "status": "completed",
     "termination_reason": null,
     "step_index": 11445,
@@ -59142,7 +59142,7 @@
       }
     ],
     "final_snapshot": {
-      "run_id": "7af6d97f84fc4b92b1009646aa26e90b",
+      "run_id": "4916358352384ef0a996a26675574ced",
       "step_index": 11445,
       "time_s": 228.9,
       "active_positions": [],
@@ -61178,7 +61178,7 @@
       ]
     ],
     "schema_version": "2.1",
-    "program_version": "0.5.1-continuous",
+    "program_version": "0.6.0-continuous",
     "dependency_versions": [
       [
         "python",
@@ -62602,8 +62602,8 @@
         "blocked_wait_s": 0.5600000000000002
       }
     ],
-    "source_hash": "6d7fbb404f32007eb8a67fae2aad82b638f303d570299859857e713418f1898b"
+    "source_hash": "9d194fcc4e5132e06e9e9e3ee10c9f8d61786722d26aceb462caf28fe369ff4c"
   },
-  "arrays": "e2cab52c51cb4804bda60cb7ffd8a105.npz",
+  "arrays": "fae556e39fe142858565abfc4be15b73.npz",
   "arrays_sha256": "75dbee7a9f9357e234bf0fa6ba6d09d1c371d2b636f1a49fd2dee1082af8d39d"
 }
