@@ -6,7 +6,7 @@ from collections import Counter
 
 import numpy as np
 
-from .models import StrategyParams
+from .models import StrategyParams, PopulationClass
 
 POLICIES = ("nearest", "capacity", "capacity-safe", "B-v1", "C1", "C1-natural", "C2", "C3", "B-v2")
 
@@ -20,6 +20,38 @@ def motion_signature(config, speed, radius, *, legacy=False):
         keys += ("tactical_interval_s",)
     return canonical_hash({"motion": {key: getattr(config, key) for key in keys},
                            "speed_m_s": speed, "radius_m": radius, "jupedsim": "1.4.2"})
+
+
+def normalize_profile(profile):
+    """Canonical mobile composition; weights are ratios, never agent ids."""
+    counts = Counter()
+    for item in profile:
+        if (not math.isfinite(item.desired_speed_m_s) or not math.isfinite(item.radius_m)
+                or not 0 < item.desired_speed_m_s <= 3 or not 0 < item.radius_m <= 1
+                or type(item.weight) is not int or item.weight <= 0):
+            raise ValueError("混合标定须使用正速度、正半径和正整数权重；零速度人员不进入出口队列")
+        counts[item.desired_speed_m_s, item.radius_m] += item.weight
+    if not counts:
+        return ()
+    divisor = math.gcd(*counts.values())
+    return tuple(PopulationClass(speed, radius, count // divisor)
+                 for (speed, radius), count in sorted(counts.items()))
+
+
+def population_profile(agents):
+    return normalize_profile(PopulationClass(a.desired_speed_m_s, a.radius_m)
+                             for a in agents if a.desired_speed_m_s > 0)
+
+
+def profile_signature(config, profile, *, legacy=False):
+    from ..core.simulation import canonical_hash
+    profile = normalize_profile(profile)
+    if len(profile) == 1:
+        item = profile[0]
+        return motion_signature(config, item.desired_speed_m_s, item.radius_m, legacy=legacy)
+    return canonical_hash({"revision": "mobile-mixture-v1", "components": [
+        (motion_signature(config, item.desired_speed_m_s, item.radius_m, legacy=legacy), item.weight)
+        for item in profile]})
 
 
 def scheduled_finish(arrivals, rate):
@@ -86,11 +118,14 @@ class ExitPolicy:
         result = {}
         for agent_id, agent in self.engine.agents.items():
             times = {}
+            if agent.init.desired_speed_m_s == 0:
+                result[agent_id] = times
+                continue
             exits = self.engine.open_ids if eligible is None or agent_id in eligible else {agent.target} & self.engine.open_ids
             for exit_id in sorted(exits):
                 _, distance = self.engine.geometry.route(agent.position, agent.init.radius_m + 1e-6, exit_id)
                 if math.isfinite(distance):
-                    times[exit_id] = distance / max(agent.init.desired_speed_m_s, 1e-12)
+                    times[exit_id] = distance / agent.init.desired_speed_m_s
             result[agent_id] = times
         return result
 
@@ -106,11 +141,13 @@ class ExitPolicy:
         policy = self.engine.config.exit_policy
         if policy in ("capacity", "capacity-safe", "B-v2") and len(self.engine.open_ids) > 1:
             walks = self.walks()
+            if not any(walks.values()):
+                return
             fixed = {}
             if after_closure:
                 time_s = self.engine.step_index * self.engine.config.dt_s
                 for key, agent in self.engine.agents.items():
-                    if agent.target is None:
+                    if agent.target is None or agent.target not in walks[key]:
                         continue
                     distance = walks[key].get(agent.target, math.inf) * agent.init.desired_speed_m_s
                     near = distance <= self.params.near_distance_m or self.in_exit_zone(agent)
@@ -121,6 +158,7 @@ class ExitPolicy:
             elif policy in ("capacity-safe", "B-v2"):
                 fixed = {key: agent.target for key, agent in self.engine.agents.items()
                          if agent.target is not None
+                         and agent.target in walks[key]
                          and not self.engine.geometry.point_clear(agent.position, 2 * agent.init.radius_m)}
             open_rates = {exit_id: self.rates[exit_id] for exit_id in sorted(self.engine.open_ids)}
             targets = initial_capacity_assignment(self.arrival_times(walks), open_rates, fixed)
@@ -138,16 +176,19 @@ class ExitPolicy:
             return
         time_s = engine.step_index * engine.config.dt_s
         eligible = [agent_id for agent_id, agent in engine.agents.items()
-                    if agent.target is not None and time_s >= agent.init.reaction_time_s
+                    if agent.target is not None and agent.init.desired_speed_m_s > 0
+                    and time_s >= agent.init.reaction_time_s
                     and due(time_s, engine.config.dt_s, agent_id, policy, params)
                     and not self.in_exit_zone(agent)]
         if not eligible:
             return
         walks = self.walks(set(eligible))
         arrival_times = self.arrival_times(walks)
-        assigned = Counter(agent.target for agent in engine.agents.values())
+        assigned = Counter(agent.target for agent in engine.agents.values() if agent.init.desired_speed_m_s > 0)
         local = Counter()
         for agent_id, agent in engine.agents.items():
+            if agent.init.desired_speed_m_s == 0:
+                continue
             distance = walks[agent_id].get(agent.target, math.inf) * agent.init.desired_speed_m_s
             recent = engine.last_blocked[agent_id] > time_s - params.blocked_window_s + 1e-9
             if distance <= params.near_distance_m and recent:

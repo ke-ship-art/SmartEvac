@@ -15,6 +15,10 @@ from safeflow.storage.codec import loads
 
 def load_inputs(scenario_path, config_path, policy):
     scenario = scenario_from_dict(loads(Path(scenario_path).read_text(encoding="utf-8")))
+    sidecar = Path(scenario_path).with_suffix(".config.json")
+    if (policy != "nearest" and Path(config_path).resolve() == (ROOT / "scenarios/continuous/demo-config.json").resolve()
+            and sidecar.exists()):
+        config_path = sidecar
     config = config_from_dict(loads(Path(config_path).read_text(encoding="utf-8")))
     if policy == "nearest":
         return scenario, replace(config, exit_policy=policy, strategy_params=None)

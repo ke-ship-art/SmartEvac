@@ -97,6 +97,8 @@ def main(argv=None):
     continuous.add_argument("--diagnostics", help="保存独立的诊断 CSV 目录")
     continuous_calibration = sub.add_parser("continuous-calibrate", help="标定连续运动出口服务率")
     continuous_calibration.add_argument("--width", type=float, default=1.0)
+    continuous_calibration.add_argument("--scenario", help="按该场景的可移动人群组成标定")
+    continuous_calibration.add_argument("--config", help="标定使用的连续运动配置")
     continuous_calibration.add_argument("--output", required=True)
     calibration = sub.add_parser("calibrate", help="标定独立饱和队列的出口服务率")
     calibration.add_argument("--width", type=int, default=1)
@@ -160,7 +162,14 @@ def main(argv=None):
                 return 130
         elif args.command == "continuous-calibrate":
             from .continuous.calibration import calibrate
-            measured = calibrate(args.width)
+            from .continuous.codec import config_from_dict as continuous_config, scenario_from_dict as continuous_scenario
+            from .continuous.policies import population_profile
+            profile = None
+            if args.scenario:
+                scene = continuous_scenario(loads(Path(args.scenario).read_text(encoding="utf-8")))
+                profile = population_profile(scene.agents)
+            config = continuous_config(loads(Path(args.config).read_text(encoding="utf-8"))) if args.config else None
+            measured = calibrate(args.width, config=config, population=profile)
             atomic_write(args.output, dumps(measured))
             print(dumps(measured.rate))
         elif args.command == "calibrate":

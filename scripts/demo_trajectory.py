@@ -77,6 +77,7 @@ class Trajectory:
                             self.result.config.density_cell_size_m)
         open_exits = tuple(exit_id for column, exit_id in enumerate(self.exits)
                            if self.arrays["open_exits"][index, column])
+        snapshot = replace(snapshot, open_exit_ids=open_exits)
         return snapshot, open_exits
 
 

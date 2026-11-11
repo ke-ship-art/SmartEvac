@@ -9,7 +9,7 @@ from ..storage.validation import validate_scenario
 
 MODEL_VERSION = "continuous-v3"
 SUPPORTED_MODEL_VERSIONS = ("continuous-v1", "continuous-v2", MODEL_VERSION)
-SCHEMA_VERSION = "2.0"
+SCHEMA_VERSION = "2.1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,10 +40,15 @@ class AgentInit:
 
 
 @dataclass(frozen=True, slots=True)
-class CloseEvent:
+class ExitEvent:
     event_id: str
     exit_id: str
     requested_time_s: float
+    action: str = "close"
+
+
+# Keep source compatibility with the original close-only constructor.
+CloseEvent = ExitEvent
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,7 +60,7 @@ class ContinuousScenario:
     walls: tuple[Rectangle, ...]
     exits: tuple[Exit, ...]
     agents: tuple[AgentInit, ...]
-    events: tuple[CloseEvent, ...] = ()
+    events: tuple[ExitEvent, ...] = ()
     schema_version: str = SCHEMA_VERSION
     source_grid_cell_size_m: float | None = None
 
@@ -67,6 +72,13 @@ class ServiceRate:
     rate_per_s: float
     calibration_id: str
     motion_signature: str
+
+
+@dataclass(frozen=True, slots=True)
+class PopulationClass:
+    desired_speed_m_s: float
+    radius_m: float
+    weight: int = 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -126,7 +138,8 @@ class Snapshot:
     status: str
     density: tuple[tuple[float | None, ...], ...]
     density_cell_size_m: float
-    schema_version: str = "2.1"
+    schema_version: str = "2.2"
+    open_exit_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,6 +156,9 @@ class EventRecord:
     requested_time_s: float
     actual_time_s: float | None
     status: str
+    exit_id: str = ""
+    action: str = "close"
+    superseded_by: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -212,8 +228,8 @@ class ContinuousResult:
     series: tuple[SeriesPoint, ...]
     final_snapshot: Snapshot
     heatmap: tuple[tuple[float | None, ...], ...]
-    schema_version: str = "2.1"
-    program_version: str = "0.6.2-continuous"
+    schema_version: str = "2.2"
+    program_version: str = "0.7.0-continuous"
     dependency_versions: tuple[tuple[str, str], ...] = ()
     initial_targets: tuple[tuple[str, str | None], ...] = ()
     target_changes: tuple[TargetChange, ...] = ()

@@ -15,9 +15,9 @@ from .geometry import EPS, Geometry
 from .models import (
     AgentInit, ContinuousConfig, ContinuousResult, ContinuousScenario, EventRecord,
     ExitRecord, Metrics, Position, SeriesPoint, Snapshot, StepResult, MODEL_VERSION,
-    AgentSummary, TargetChange, SUPPORTED_MODEL_VERSIONS,
+    AgentSummary, TargetChange, SUPPORTED_MODEL_VERSIONS, StrategyParams,
 )
-from .policies import ExitPolicy, POLICIES, motion_signature
+from .policies import ExitPolicy, POLICIES, population_profile, profile_signature
 from ..core.simulation import canonical_hash
 from ..storage.codec import decode
 from ..storage.models import to_dict
@@ -25,8 +25,8 @@ from ..storage.models import to_dict
 
 def validate(scenario, config, *, historical=False):
     versions = SUPPORTED_MODEL_VERSIONS if historical else (MODEL_VERSION,)
-    if scenario.schema_version != "2.0" or config.movement_rule_version not in versions:
-        raise ValueError(f"连续运行仅支持协议 2.0 和 {MODEL_VERSION}")
+    if scenario.schema_version not in ("2.0", "2.1") or config.movement_rule_version not in versions:
+        raise ValueError(f"连续运行仅支持场景协议 2.0/2.1 和 {MODEL_VERSION}")
     if config.exit_policy not in POLICIES:
         raise ValueError("未知出口策略修订")
     if not 0 < scenario.width_m <= 100 or not 0 < scenario.height_m <= 100:
@@ -89,16 +89,17 @@ def validate(scenario, config, *, historical=False):
     event_ids = [e.event_id for e in scenario.events]
     if len(set(event_ids)) != len(event_ids) or any(not item.strip() for item in event_ids):
         raise ValueError("事件 id 必须非空且唯一")
-    if len({e.exit_id for e in scenario.events}) != len(scenario.events):
-        raise ValueError("同一出口仅支持一次关闭事件")
-    if any(e.exit_id not in exit_ids or e.requested_time_s < 0 for e in scenario.events):
-        raise ValueError("事件须引用存在的出口，时间不能为负")
+    if any(e.exit_id not in exit_ids or e.requested_time_s < 0 or e.action not in ("close", "open")
+           for e in scenario.events):
+        raise ValueError("事件须引用存在的出口，时间不能为负，action 须为 close 或 open")
+    if scenario.schema_version == "2.0" and (any(e.action != "close" for e in scenario.events)
+            or len({e.exit_id for e in scenario.events}) != len(scenario.events)):
+        raise ValueError("场景协议 2.0 每个出口仅支持一次关闭；反复开关请使用协议 2.1")
     if config.exit_policy != "nearest":
-        params = config.strategy_params
-        if params is None:
+        profile = population_profile(scenario.agents)
+        params = config.strategy_params or StrategyParams()
+        if profile and config.strategy_params is None:
             raise ValueError("出口策略需要参数与连续运动服务率标定")
-        if len({(a.desired_speed_m_s, a.radius_m) for a in scenario.agents}) != 1 or scenario.agents[0].desired_speed_m_s <= 0:
-            raise ValueError("标定策略当前要求统一正速度与统一身体半径")
         if min(params.evaluation_interval_s, params.near_distance_m, params.blocked_window_s) <= 0:
             raise ValueError("策略周期、距离和阻塞窗口必须为正")
         if min(params.beta, params.cooldown_s, params.min_improvement_s, params.min_improvement_fraction) < 0:
@@ -108,17 +109,18 @@ def validate(scenario, config, *, historical=False):
         if params.evaluation_interval_s / params.cohorts < config.dt_s:
             raise ValueError("评估分组间隔不能小于物理步长")
         rates = {rate.exit_id: rate for rate in params.service_rates}
-        if len(rates) != len(params.service_rates) or set(rates) != set(exit_ids):
+        if len(rates) != len(params.service_rates) or (profile or rates) and set(rates) != set(exit_ids):
             raise ValueError("每个出口必须恰好有一份服务率标定")
-        signature = motion_signature(config, scenario.agents[0].desired_speed_m_s, scenario.agents[0].radius_m)
+        signature = profile_signature(config, profile)
         accepted_signatures = {signature}
         if historical:
-            accepted_signatures.add(motion_signature(config, scenario.agents[0].desired_speed_m_s,
-                                                     scenario.agents[0].radius_m, legacy=True))
+            accepted_signatures.add(profile_signature(config, profile, legacy=True))
         for exit_ in scenario.exits:
+            if not rates:
+                break
             rate = rates[exit_.exit_id]
-            if rate.rate_per_s <= 0 or not rate.calibration_id or rate.motion_signature not in accepted_signatures:
-                raise ValueError("服务率无效或与运动参数不匹配")
+            if rate.rate_per_s <= 0 or not rate.calibration_id or profile and rate.motion_signature not in accepted_signatures:
+                raise ValueError("服务率无效或与运动参数不匹配（含人群速度/半径组成），请重新标定")
             if not math.isclose(rate.width_m, exit_.end_m - exit_.start_m, abs_tol=1e-8):
                 raise ValueError("服务率与出口物理宽度不匹配")
 
@@ -202,7 +204,7 @@ class ContinuousEngine:
             if close is not None:
                 close()
 
-    def _set_targets(self, *, rebalance=False):
+    def _set_targets(self, *, rebalance=False, reopened=False):
         previous = {key: agent.target for key, agent in self.agents.items()}
         unreachable = set()
         for key, agent in self.agents.items():
@@ -212,10 +214,13 @@ class ContinuousEngine:
             agent.yield_until_s = 0.0
             if agent.target in self.open_ids:
                 waypoint, _ = self.geometry.route(agent.position, agent.init.radius_m + 1e-6, agent.target)
-                if waypoint is not None:
+                if waypoint is not None and not (reopened and self.config.exit_policy == "nearest"):
                     agent.waypoint = waypoint
                     continue
-            unreachable.add(key)
+                if waypoint is None:
+                    unreachable.add(key)
+            else:
+                unreachable.add(key)
             choices = []
             for exit_ in self.scenario.exits:
                 radius = agent.init.radius_m + 1e-6
@@ -234,7 +239,8 @@ class ContinuousEngine:
             time_s = self.step_index * self.config.dt_s
             for key, agent in self.agents.items():
                 if previous[key] != agent.target:
-                    reason = "unreachable" if key in unreachable else "event_capacity"
+                    reason = "unreachable" if key in unreachable else (
+                        "event_nearest" if self.config.exit_policy == "nearest" else "event_capacity")
                     self.target_changes.append(TargetChange(key, time_s, previous[key], agent.target, reason))
                     if key in unreachable:
                         self.forced_reselections[key] += 1
@@ -278,12 +284,30 @@ class ContinuousEngine:
 
     def _process_events(self):
         time_s = self.step_index * self.config.dt_s
-        pending = []
+        pending = [e for e in self.pending if e.requested_time_s > time_s + EPS]
+        due = sorted((e for e in self.pending if e.requested_time_s <= time_s + EPS),
+                     key=lambda e: (e.requested_time_s, e.event_id))
+        latest = {e.exit_id: e for e in due}
         changed = False
+        reopened = False
         failed = False
-        for event in sorted(self.pending, key=lambda item: item.event_id):
-            if event.requested_time_s > time_s + EPS:
-                pending.append(event)
+        for event in due:
+            def record(status, actual=None, superseded_by=None):
+                self.event_log[event.event_id] = EventRecord(event.event_id, event.requested_time_s,
+                    actual, status, event.exit_id, event.action, superseded_by)
+
+            if latest[event.exit_id] is not event:
+                record("superseded", superseded_by=latest[event.exit_id].event_id)
+                continue
+            is_open = event.exit_id in self.open_ids
+            if (event.action == "open") == is_open:
+                record("noop", time_s)
+                continue
+            if event.action == "open":
+                self.open_ids.add(event.exit_id)
+                record("applied", time_s)
+                changed = True
+                reopened = True
                 continue
             exit_ = next(e for e in self.scenario.exits if e.exit_id == event.exit_id)
             portal = self.geometry.portal_rectangle(exit_)
@@ -294,17 +318,17 @@ class ContinuousEngine:
             )
             if not occupied:
                 self.open_ids.remove(event.exit_id)
-                self.event_log[event.event_id] = EventRecord(event.event_id, event.requested_time_s, time_s, "applied")
+                record("applied", time_s)
                 changed = True
             elif time_s - event.requested_time_s >= self.config.event_max_delay_s - EPS:
-                self.event_log[event.event_id] = EventRecord(event.event_id, event.requested_time_s, None, "failed")
+                record("failed")
                 failed = True
             else:
                 pending.append(event)
         self.pending = pending
         if changed:
             self.geometry = Geometry(self.scenario, self.open_ids)
-            self._set_targets(rebalance=True)
+            self._set_targets(rebalance=True, reopened=reopened)
             self._build_backend()
             self._build_density_areas()
             self.heat_valid |= self.density_valid
@@ -364,7 +388,8 @@ class ContinuousEngine:
             self._finish("error", f"event: {error}")
         if self.finished:
             return self._step_result()
-        if all(a.target is None for a in self.agents.values()):
+        waiting_for_open = any(e.action == "open" for e in self.pending)
+        if all(a.target is None for a in self.agents.values()) and not waiting_for_open:
             self._finish("trapped", "no_reachable_exit")
             return self._step_result()
         agents = list(self.agents.values())
@@ -470,6 +495,7 @@ class ContinuousEngine:
                   for a in self.agents.values()),
             len(self.exit_events), tuple(self.exit_counts.items()), self.status,
             self._matrix(self.density_values, self.density_valid), self.config.density_cell_size_m,
+            open_exit_ids=tuple(sorted(self.open_ids)),
         )
 
     def cancel(self):
@@ -486,7 +512,8 @@ class ContinuousEngine:
                           tuple(self.distances.items()), self.contact_corrections, self.navigation_yields,
                           sum(self.policy.switches.values()) / n)
         events = list(self.event_log.values())
-        events += [EventRecord(e.event_id, e.requested_time_s, None, "pending") for e in self.pending]
+        events += [EventRecord(e.event_id, e.requested_time_s, None, "pending", e.exit_id, e.action)
+                   for e in self.pending]
         events.sort(key=lambda e: (e.requested_time_s, e.event_id))
         heat = self.heat_integral / duration if duration else self.heat_integral
         result = ContinuousResult(
@@ -516,6 +543,14 @@ def logical_digest(result):
     data["final_snapshot"]["run_id"] = ""
     if data["config"].get("strategy_params") is None:
         data["config"].pop("strategy_params", None)
+    if result.scenario.schema_version == "2.0":
+        for event in data["scenario"]["events"]:
+            event.pop("action", None)
+    if result.schema_version in ("2.0", "2.1"):
+        data["final_snapshot"].pop("open_exit_ids", None)
+        for event in data["event_log"]:
+            for key in ("exit_id", "action", "superseded_by"):
+                event.pop(key, None)
     if result.schema_version == "2.0":
         for key in ("initial_targets", "target_changes", "agent_summaries", "source_hash"):
             data.pop(key)
@@ -527,6 +562,9 @@ def logical_digest(result):
 
 def input_payload(scenario, config):
     data = {"scenario": to_dict(scenario), "config": to_dict(config)}
+    if scenario.schema_version == "2.0":
+        for event in data["scenario"]["events"]:
+            event.pop("action", None)
     if data["config"].get("strategy_params") is None:
         data["config"].pop("strategy_params", None)
     return data

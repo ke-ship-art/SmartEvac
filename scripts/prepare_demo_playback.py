@@ -17,7 +17,8 @@ from demo_trajectory import generate_trajectory, load_trajectory, trajectory_key
 from safeflow.storage.codec import dumps
 
 PRESETS = ("classroom-200.json", "interface-check/scenario.json", "narrow-three-regression.json",
-           "bottleneck-100.json", "auditorium-300.json", "three-exit-closure.json", "reaction-delay-8.json")
+           "bottleneck-100.json", "auditorium-300.json", "three-exit-closure.json", "reaction-delay-8.json",
+           "mixed-population-12.json", "exit-cycles-12.json", "mixed-stationary-13.json")
 
 
 def prepare(job):

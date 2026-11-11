@@ -32,6 +32,9 @@ SCENARIOS = {
     "快速联调 · 6 人": "interface-check/scenario.json",
     "三出口关闭 · 8 人": "three-exit-closure.json",
     "反应延迟 · 8 人": "reaction-delay-8.json",
+    "混合速度与体型 · 12 人": "mixed-population-12.json",
+    "出口反复开关 · 12 人": "exit-cycles-12.json",
+    "含静止人员 · 13 人": "mixed-stationary-13.json",
 }
 POLICIES = {"容量分流 B-v2（修订试验）": "B-v2", "最近出口 A": "nearest"}
 COLORS = ("#2563eb", "#d97706", "#059669", "#9333ea")
@@ -167,7 +170,7 @@ class DemoWindow:
         self.canvas = tk.Canvas(root, background="#f1f5f9", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True, padx=14)
         self.canvas.bind("<Configure>", lambda event: self.draw())
-        self.note_var = tk.StringVar(value="圆点表示实际身体大小，颜色表示目标出口。改变播放速度会调整调度频率。")
+        self.note_var = tk.StringVar(value="圆点表示实际身体大小，颜色表示目标出口，灰色表示静止人员。仿真时间与电脑计算用时不同。")
         ttk.Label(root, textvariable=self.note_var, wraplength=1040, padding=14).pack(anchor="w")
         self.worker.start()
         self.reset()
@@ -292,13 +295,14 @@ class DemoWindow:
                 self.canvas.create_line(*coordinates, fill=color, width=6)
                 self.canvas.create_text(*label, text=exit_.exit_id, fill=color, font=("Microsoft YaHei UI", 9))
         active_ids = {position.agent_id for position in snapshot.active_positions}
+        stationary_ids = {agent.agent_id for agent in scenario.agents if agent.desired_speed_m_s == 0}
         for agent_id in set(self.agent_items) - active_ids:
             self.canvas.delete(self.agent_items.pop(agent_id))
         for position in snapshot.active_positions:
             x = offset_x + position.x_m * scale
             y = offset_y + position.y_m * scale
             radius = position.radius_m * scale
-            color = palette.get(position.target_exit_id, "#94a3b8")
+            color = "#64748b" if position.agent_id in stationary_ids else palette.get(position.target_exit_id, "#94a3b8")
             if position.agent_id not in self.agent_items:
                 self.agent_items[position.agent_id] = self.canvas.create_oval(0, 0, 0, 0, outline="white", width=1)
             item = self.agent_items[position.agent_id]
