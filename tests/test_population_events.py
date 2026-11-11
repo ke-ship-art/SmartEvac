@@ -223,3 +223,14 @@ def test_previous_0_6_2_result_still_verifies():
     from pathlib import Path
     raw = loads((Path(__file__).parent/"fixtures/continuous-0.6.2-result.json").read_text(encoding="utf-8"))
     assert result_from_dict(raw).logical_digest == raw["logical_digest"]
+
+
+def test_stationary_body_in_sealed_compartment_is_preserved_as_an_obstacle():
+    from safeflow.continuous import Rectangle
+    scenario = replace(scene(), walls=(Rectangle(3.5,0.,4.5,6.),), exits=(scene().exits[0],),
+        agents=(AgentInit("mobile",2.,2.5),AgentInit("stationary",6.,2.5,0.,.3)))
+    result = run_continuous_headless(scenario,config_for(scenario))
+    assert result.status == "trapped"
+    assert result.metrics.evacuated_count == 1 and result.metrics.remaining_count == 1
+    assert result.final_snapshot.active_positions[0].x_m == 6.
+    assert result.final_snapshot.active_positions[0].target_exit_id is None

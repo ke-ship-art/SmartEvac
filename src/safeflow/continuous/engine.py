@@ -585,7 +585,7 @@ def initialize_continuous(scenario, config=None, *, diagnostics=None):
             if math.hypot(agent.x_m - other.x_m, agent.y_m - other.y_m) <= agent.radius_m + other.radius_m + 2e-6:
                 raise ValueError("初始人员身体重叠或未留出数值间隙")
     engine = ContinuousEngine(scenario, config, diagnostics)
-    if any(a.target is None for a in engine.agents.values()):
+    if any(a.target is None and a.init.desired_speed_m_s > 0 for a in engine.agents.values()):
         engine.backend.close()
         raise ValueError("初始人员无法以当前身体半径通过任何开放出口")
     return engine
