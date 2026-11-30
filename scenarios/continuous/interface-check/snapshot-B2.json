@@ -1,5 +1,5 @@
 {
-  "run_id": "2b79ee2291fb46d99a5b58c990a72925",
+  "run_id": "eecd47d548cd41a4a9e26cd4767c976b",
   "step_index": 1,
   "time_s": 0.02,
   "active_positions": [
@@ -489,9 +489,5 @@
     ]
   ],
   "density_cell_size_m": 0.5,
-  "schema_version": "2.2",
-  "open_exit_ids": [
-    "left",
-    "right"
-  ]
+  "schema_version": "2.1"
 }

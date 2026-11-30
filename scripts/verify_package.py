@@ -2,7 +2,6 @@
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from ctypes.util import dllist
 import hashlib
 import json
 from pathlib import Path
@@ -13,6 +12,11 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
+try:
+    from ctypes.util import dllist
+except ImportError:
+    from native_compat import dllist
 
 from safeflow.application.experiment import atomic_write, implementation_hash
 from safeflow.continuous import run_continuous_headless

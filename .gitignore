@@ -9,3 +9,18 @@ dist/
 experiments/output/
 # Full research archive is distributed as a GitHub Release asset.
 /experiments/engine-optimization/raw-results.zip
+
+# Desktop build and upload artifacts
+/SafeFlow.spec
+.env
+.env.*
+!.env.example
+.codex/
+.agents/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+/SafeFlow-*-Windows-x64.zip
+/SmartEvac_*源码.zip
+/SmartEvac_GitHub上传包*.zip

@@ -1,0 +1,91 @@
+{
+  "upstream_commit": "db6224cd277d0e5d2c7c2386e7c2d58d5b02fe9b",
+  "desktop_source_hash": "c3c386569ce247ea3ebfb84ef8d262f4d0be19a5d2436225f2a02d2647f8e40e",
+  "full_test_suite": {
+    "passed": 177,
+    "subtests_passed": 31
+  },
+  "targeted_ui_retest_passed": 2,
+  "showcase_process_exit_codes": {
+    "source_isolated": 0,
+    "windows_bundle": 0
+  },
+  "concurrent_source_showcase_exit_issue": "Produced all screenshots and identical results, then exited with 0xC0000409. The isolated rerun exited cleanly.",
+  "same_logical_digests": true,
+  "source_showcase": {
+    "passed": true,
+    "screenshots": [
+      "01-全景界面.png",
+      "02-出口关闭.png",
+      "03-策略对照.png",
+      "04-诊断图表.png"
+    ],
+    "classroom": {
+      "time_s": 12.57500000006985,
+      "remaining": 168,
+      "evacuated": 32
+    },
+    "closure": {
+      "time_s": 2.2649999998975545,
+      "opened": [
+        "上门",
+        "右门"
+      ]
+    },
+    "policies": [
+      "nearest",
+      "B-v2"
+    ],
+    "t100_s": [
+      8.16,
+      7.22
+    ],
+    "digests": [
+      "e3a0c099331dac957a669a3f1c89adefed34b1af86345d7c65b3b87e6b4902e4",
+      "09223145cf77f6479cff7e7984e394bfce26022f292a2cadf68dd27b1d49fc45"
+    ],
+    "source_hash": "c3c386569ce247ea3ebfb84ef8d262f4d0be19a5d2436225f2a02d2647f8e40e"
+  },
+  "windows_bundle_showcase": {
+    "passed": true,
+    "screenshots": [
+      "01-全景界面.png",
+      "02-出口关闭.png",
+      "03-策略对照.png",
+      "04-诊断图表.png"
+    ],
+    "classroom": {
+      "time_s": 12.265000000043074,
+      "remaining": 169,
+      "evacuated": 31
+    },
+    "closure": {
+      "time_s": 2.2650000000430737,
+      "opened": [
+        "上门",
+        "右门"
+      ]
+    },
+    "policies": [
+      "nearest",
+      "B-v2"
+    ],
+    "t100_s": [
+      8.16,
+      7.22
+    ],
+    "digests": [
+      "e3a0c099331dac957a669a3f1c89adefed34b1af86345d7c65b3b87e6b4902e4",
+      "09223145cf77f6479cff7e7984e394bfce26022f292a2cadf68dd27b1d49fc45"
+    ],
+    "source_hash": "c3c386569ce247ea3ebfb84ef8d262f4d0be19a5d2436225f2a02d2647f8e40e"
+  },
+  "precomputed_current_trajectories": [
+    "1cef207ff284c6d534f7d9434558f24dcf3c8270edd1a19bc67908f8418020a2",
+    "1e571ad092025f2007b89a774737416fd9d1a07e627fc55be21f390afd487788",
+    "2d54c2a840d4d168ca0159a0650816c744c802109fa1feadcbdbb7c1fb6c9413",
+    "4bd5bc4d9b7d6681a4ee26c5709e60083f8e0437796d31ac0da9b67943427cd9",
+    "53b0e17cd1b908a950ec21c69f8cb952fa33dcaaf6490243095fd2825cda0b79"
+  ],
+  "independent_windows_host_verified": false
+}

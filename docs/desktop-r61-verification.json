@@ -1,0 +1,1128 @@
+{
+  "version": "R6.1",
+  "source_hash": "ba343f7326789fb1843b344de949d5c4d43491bf2273e217467a5e22553deb7f",
+  "scripts_sha256": {
+    "demo_support.py": "6864e1968b6a1a0d2e5c36d1c22b0ce34e66d44ea3774b7bac5404c076307a45",
+    "demo_playback.py": "7f9edaa3e94d3e9e0b7a82c3ee4472591c20c71ea1c539721f3b54343b29a9b0",
+    "demo_trajectory.py": "a14af633e21c4b9825d245525198afe133add46749da83be7dff60fa2cbafc79",
+    "check_strategy_matrix.py": "dfe7637cf2ecc93cda623e21563602e03cc4ae1e33ca7f687534d42fc33abca6"
+  },
+  "tests": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "321",
+      "time": "93.071",
+      "timestamp": "2026-11-30T13:08:38.410852+08:00",
+      "hostname": "<development-machine>"
+    },
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "20",
+      "time": "259.699",
+      "timestamp": "2026-11-30T13:09:05.825507+08:00",
+      "hostname": "<development-machine>"
+    }
+  ],
+  "source_matrix": {
+    "passed": true,
+    "expected": 60,
+    "cases": [
+      {
+        "scene": "教室 · 200 人",
+        "scene_index": 0,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 1.10000000015134,
+        "preparing": false,
+        "generation": 3
+      },
+      {
+        "scene": "教室 · 200 人",
+        "scene_index": 0,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 0.42,
+        "preparing": true,
+        "generation": 4
+      },
+      {
+        "scene": "教室 · 200 人",
+        "scene_index": 0,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 1.10000000015134,
+        "preparing": false,
+        "generation": 5
+      },
+      {
+        "scene": "报告厅 · 300 人",
+        "scene_index": 1,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 0.42,
+        "preparing": true,
+        "generation": 7
+      },
+      {
+        "scene": "报告厅 · 300 人",
+        "scene_index": 1,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 0.42,
+        "preparing": true,
+        "generation": 8
+      },
+      {
+        "scene": "报告厅 · 300 人",
+        "scene_index": 1,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 1.409999999741558,
+        "preparing": false,
+        "generation": 9
+      },
+      {
+        "scene": "窄通道 · 100 人",
+        "scene_index": 2,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 0.5,
+        "preparing": true,
+        "generation": 11
+      },
+      {
+        "scene": "窄通道 · 100 人",
+        "scene_index": 2,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 0.54,
+        "preparing": true,
+        "generation": 12
+      },
+      {
+        "scene": "窄通道 · 100 人",
+        "scene_index": 2,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 1.5600000001722947,
+        "preparing": false,
+        "generation": 13
+      },
+      {
+        "scene": "联调 · 6 人",
+        "scene_index": 3,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 1.25,
+        "preparing": false,
+        "generation": 15
+      },
+      {
+        "scene": "联调 · 6 人",
+        "scene_index": 3,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 3.22,
+        "preparing": true,
+        "generation": 16
+      },
+      {
+        "scene": "联调 · 6 人",
+        "scene_index": 3,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 0.7800000000861473,
+        "preparing": false,
+        "generation": 17
+      },
+      {
+        "scene": "单人验证",
+        "scene_index": 4,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 4.0,
+        "preparing": false,
+        "generation": 19
+      },
+      {
+        "scene": "单人验证",
+        "scene_index": 4,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 4.0,
+        "preparing": false,
+        "generation": 20
+      },
+      {
+        "scene": "单人验证",
+        "scene_index": 4,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 1.0899999999674037,
+        "preparing": false,
+        "generation": 21
+      },
+      {
+        "scene": "反应延迟 · 8 人",
+        "scene_index": 5,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 1.25,
+        "preparing": false,
+        "generation": 23
+      },
+      {
+        "scene": "反应延迟 · 8 人",
+        "scene_index": 5,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 3.14,
+        "preparing": true,
+        "generation": 24
+      },
+      {
+        "scene": "反应延迟 · 8 人",
+        "scene_index": 5,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 0.9400000001187436,
+        "preparing": false,
+        "generation": 25
+      },
+      {
+        "scene": "三出口关闭演示",
+        "scene_index": 6,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 1.0999999998603016,
+        "preparing": false,
+        "generation": 27
+      },
+      {
+        "scene": "三出口关闭演示",
+        "scene_index": 6,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 1.02,
+        "preparing": true,
+        "generation": 28
+      },
+      {
+        "scene": "三出口关闭演示",
+        "scene_index": 6,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 1.25,
+        "preparing": false,
+        "generation": 29
+      },
+      {
+        "scene": "混合人群 · 12 人",
+        "scene_index": 7,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 1.25,
+        "preparing": false,
+        "generation": 31
+      },
+      {
+        "scene": "混合人群 · 12 人",
+        "scene_index": 7,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 4.42,
+        "preparing": true,
+        "generation": 32
+      },
+      {
+        "scene": "混合人群 · 12 人",
+        "scene_index": 7,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 0.9400000001187436,
+        "preparing": false,
+        "generation": 33
+      },
+      {
+        "scene": "静止障碍 · 13 人",
+        "scene_index": 8,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 1.25,
+        "preparing": false,
+        "generation": 35
+      },
+      {
+        "scene": "静止障碍 · 13 人",
+        "scene_index": 8,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 2.0,
+        "preparing": true,
+        "generation": 36
+      },
+      {
+        "scene": "静止障碍 · 13 人",
+        "scene_index": 8,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 1.10000000015134,
+        "preparing": false,
+        "generation": 37
+      },
+      {
+        "scene": "出口关闭与重开",
+        "scene_index": 9,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 0.9400000001187436,
+        "preparing": false,
+        "generation": 39
+      },
+      {
+        "scene": "出口关闭与重开",
+        "scene_index": 9,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 2.02,
+        "preparing": true,
+        "generation": 40
+      },
+      {
+        "scene": "出口关闭与重开",
+        "scene_index": 9,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 1.25,
+        "preparing": false,
+        "generation": 41
+      },
+      {
+        "scene": "教室 · 200 人",
+        "scene_index": 0,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 44
+      },
+      {
+        "scene": "教室 · 200 人",
+        "scene_index": 0,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 45
+      },
+      {
+        "scene": "教室 · 200 人",
+        "scene_index": 0,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 46
+      },
+      {
+        "scene": "报告厅 · 300 人",
+        "scene_index": 1,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 48
+      },
+      {
+        "scene": "报告厅 · 300 人",
+        "scene_index": 1,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 49
+      },
+      {
+        "scene": "报告厅 · 300 人",
+        "scene_index": 1,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 50
+      },
+      {
+        "scene": "窄通道 · 100 人",
+        "scene_index": 2,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 52
+      },
+      {
+        "scene": "窄通道 · 100 人",
+        "scene_index": 2,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 53
+      },
+      {
+        "scene": "窄通道 · 100 人",
+        "scene_index": 2,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.44,
+        "preparing": false,
+        "generation": 54
+      },
+      {
+        "scene": "联调 · 6 人",
+        "scene_index": 3,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.48,
+        "preparing": false,
+        "generation": 56
+      },
+      {
+        "scene": "联调 · 6 人",
+        "scene_index": 3,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.48,
+        "preparing": false,
+        "generation": 57
+      },
+      {
+        "scene": "联调 · 6 人",
+        "scene_index": 3,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.44,
+        "preparing": false,
+        "generation": 58
+      },
+      {
+        "scene": "单人验证",
+        "scene_index": 4,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 60
+      },
+      {
+        "scene": "单人验证",
+        "scene_index": 4,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.44,
+        "preparing": false,
+        "generation": 61
+      },
+      {
+        "scene": "单人验证",
+        "scene_index": 4,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.44,
+        "preparing": false,
+        "generation": 62
+      },
+      {
+        "scene": "反应延迟 · 8 人",
+        "scene_index": 5,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.48,
+        "preparing": false,
+        "generation": 64
+      },
+      {
+        "scene": "反应延迟 · 8 人",
+        "scene_index": 5,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.44,
+        "preparing": false,
+        "generation": 65
+      },
+      {
+        "scene": "反应延迟 · 8 人",
+        "scene_index": 5,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.5,
+        "preparing": false,
+        "generation": 66
+      },
+      {
+        "scene": "三出口关闭演示",
+        "scene_index": 6,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.44,
+        "preparing": false,
+        "generation": 68
+      },
+      {
+        "scene": "三出口关闭演示",
+        "scene_index": 6,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 69
+      },
+      {
+        "scene": "三出口关闭演示",
+        "scene_index": 6,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.46,
+        "preparing": false,
+        "generation": 70
+      },
+      {
+        "scene": "混合人群 · 12 人",
+        "scene_index": 7,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.46,
+        "preparing": false,
+        "generation": 72
+      },
+      {
+        "scene": "混合人群 · 12 人",
+        "scene_index": 7,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.5,
+        "preparing": false,
+        "generation": 73
+      },
+      {
+        "scene": "混合人群 · 12 人",
+        "scene_index": 7,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.5,
+        "preparing": false,
+        "generation": 74
+      },
+      {
+        "scene": "静止障碍 · 13 人",
+        "scene_index": 8,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.5,
+        "preparing": false,
+        "generation": 76
+      },
+      {
+        "scene": "静止障碍 · 13 人",
+        "scene_index": 8,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.44,
+        "preparing": false,
+        "generation": 77
+      },
+      {
+        "scene": "静止障碍 · 13 人",
+        "scene_index": 8,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 78
+      },
+      {
+        "scene": "出口关闭与重开",
+        "scene_index": 9,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.46,
+        "preparing": false,
+        "generation": 80
+      },
+      {
+        "scene": "出口关闭与重开",
+        "scene_index": 9,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.46,
+        "preparing": false,
+        "generation": 81
+      },
+      {
+        "scene": "出口关闭与重开",
+        "scene_index": 9,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.46,
+        "preparing": false,
+        "generation": 82
+      }
+    ],
+    "error": ""
+  },
+  "windows_matrix": {
+    "passed": true,
+    "expected": 60,
+    "cases": [
+      {
+        "scene": "教室 · 200 人",
+        "scene_index": 0,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 1.0999999998603016,
+        "preparing": false,
+        "generation": 3
+      },
+      {
+        "scene": "教室 · 200 人",
+        "scene_index": 0,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 0.42,
+        "preparing": true,
+        "generation": 4
+      },
+      {
+        "scene": "教室 · 200 人",
+        "scene_index": 0,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 1.39999999984866,
+        "preparing": false,
+        "generation": 5
+      },
+      {
+        "scene": "报告厅 · 300 人",
+        "scene_index": 1,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 0.4,
+        "preparing": true,
+        "generation": 7
+      },
+      {
+        "scene": "报告厅 · 300 人",
+        "scene_index": 1,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 0.4,
+        "preparing": true,
+        "generation": 8
+      },
+      {
+        "scene": "报告厅 · 300 人",
+        "scene_index": 1,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 1.25,
+        "preparing": false,
+        "generation": 9
+      },
+      {
+        "scene": "窄通道 · 100 人",
+        "scene_index": 2,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 0.54,
+        "preparing": true,
+        "generation": 11
+      },
+      {
+        "scene": "窄通道 · 100 人",
+        "scene_index": 2,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 0.46,
+        "preparing": true,
+        "generation": 12
+      },
+      {
+        "scene": "窄通道 · 100 人",
+        "scene_index": 2,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 0.779999999795109,
+        "preparing": false,
+        "generation": 13
+      },
+      {
+        "scene": "联调 · 6 人",
+        "scene_index": 3,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 1.25,
+        "preparing": false,
+        "generation": 15
+      },
+      {
+        "scene": "联调 · 6 人",
+        "scene_index": 3,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 6.72,
+        "preparing": true,
+        "generation": 16
+      },
+      {
+        "scene": "联调 · 6 人",
+        "scene_index": 3,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 1.39999999984866,
+        "preparing": false,
+        "generation": 17
+      },
+      {
+        "scene": "单人验证",
+        "scene_index": 4,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 4.0,
+        "preparing": false,
+        "generation": 19
+      },
+      {
+        "scene": "单人验证",
+        "scene_index": 4,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 4.0,
+        "preparing": false,
+        "generation": 20
+      },
+      {
+        "scene": "单人验证",
+        "scene_index": 4,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 1.0899999999674037,
+        "preparing": false,
+        "generation": 21
+      },
+      {
+        "scene": "反应延迟 · 8 人",
+        "scene_index": 5,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 1.4000000001396984,
+        "preparing": false,
+        "generation": 23
+      },
+      {
+        "scene": "反应延迟 · 8 人",
+        "scene_index": 5,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 3.34,
+        "preparing": true,
+        "generation": 24
+      },
+      {
+        "scene": "反应延迟 · 8 人",
+        "scene_index": 5,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 0.9299999999348074,
+        "preparing": false,
+        "generation": 25
+      },
+      {
+        "scene": "三出口关闭演示",
+        "scene_index": 6,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 0.9399999998277053,
+        "preparing": false,
+        "generation": 27
+      },
+      {
+        "scene": "三出口关闭演示",
+        "scene_index": 6,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 1.02,
+        "preparing": true,
+        "generation": 28
+      },
+      {
+        "scene": "三出口关闭演示",
+        "scene_index": 6,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 0.9399999998277053,
+        "preparing": false,
+        "generation": 29
+      },
+      {
+        "scene": "混合人群 · 12 人",
+        "scene_index": 7,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 1.25,
+        "preparing": false,
+        "generation": 31
+      },
+      {
+        "scene": "混合人群 · 12 人",
+        "scene_index": 7,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 2.22,
+        "preparing": true,
+        "generation": 32
+      },
+      {
+        "scene": "混合人群 · 12 人",
+        "scene_index": 7,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 0.9299999999348074,
+        "preparing": false,
+        "generation": 33
+      },
+      {
+        "scene": "静止障碍 · 13 人",
+        "scene_index": 8,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 0.7800000000861473,
+        "preparing": false,
+        "generation": 35
+      },
+      {
+        "scene": "静止障碍 · 13 人",
+        "scene_index": 8,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 2.12,
+        "preparing": true,
+        "generation": 36
+      },
+      {
+        "scene": "静止障碍 · 13 人",
+        "scene_index": 8,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 1.25,
+        "preparing": false,
+        "generation": 37
+      },
+      {
+        "scene": "出口关闭与重开",
+        "scene_index": 9,
+        "policy": "B-v2",
+        "mode": 0,
+        "time_s": 1.4100000000325963,
+        "preparing": false,
+        "generation": 39
+      },
+      {
+        "scene": "出口关闭与重开",
+        "scene_index": 9,
+        "policy": "B-v1",
+        "mode": 0,
+        "time_s": 2.02,
+        "preparing": true,
+        "generation": 40
+      },
+      {
+        "scene": "出口关闭与重开",
+        "scene_index": 9,
+        "policy": "nearest",
+        "mode": 0,
+        "time_s": 0.7800000000861473,
+        "preparing": false,
+        "generation": 41
+      },
+      {
+        "scene": "教室 · 200 人",
+        "scene_index": 0,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 44
+      },
+      {
+        "scene": "教室 · 200 人",
+        "scene_index": 0,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 45
+      },
+      {
+        "scene": "教室 · 200 人",
+        "scene_index": 0,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 46
+      },
+      {
+        "scene": "报告厅 · 300 人",
+        "scene_index": 1,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 48
+      },
+      {
+        "scene": "报告厅 · 300 人",
+        "scene_index": 1,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 49
+      },
+      {
+        "scene": "报告厅 · 300 人",
+        "scene_index": 1,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 50
+      },
+      {
+        "scene": "窄通道 · 100 人",
+        "scene_index": 2,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 52
+      },
+      {
+        "scene": "窄通道 · 100 人",
+        "scene_index": 2,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 53
+      },
+      {
+        "scene": "窄通道 · 100 人",
+        "scene_index": 2,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.46,
+        "preparing": false,
+        "generation": 54
+      },
+      {
+        "scene": "联调 · 6 人",
+        "scene_index": 3,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.48,
+        "preparing": false,
+        "generation": 56
+      },
+      {
+        "scene": "联调 · 6 人",
+        "scene_index": 3,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.44,
+        "preparing": false,
+        "generation": 57
+      },
+      {
+        "scene": "联调 · 6 人",
+        "scene_index": 3,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.44,
+        "preparing": false,
+        "generation": 58
+      },
+      {
+        "scene": "单人验证",
+        "scene_index": 4,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.44,
+        "preparing": false,
+        "generation": 60
+      },
+      {
+        "scene": "单人验证",
+        "scene_index": 4,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.52,
+        "preparing": false,
+        "generation": 61
+      },
+      {
+        "scene": "单人验证",
+        "scene_index": 4,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.5,
+        "preparing": false,
+        "generation": 62
+      },
+      {
+        "scene": "反应延迟 · 8 人",
+        "scene_index": 5,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.46,
+        "preparing": false,
+        "generation": 64
+      },
+      {
+        "scene": "反应延迟 · 8 人",
+        "scene_index": 5,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.5,
+        "preparing": false,
+        "generation": 65
+      },
+      {
+        "scene": "反应延迟 · 8 人",
+        "scene_index": 5,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.44,
+        "preparing": false,
+        "generation": 66
+      },
+      {
+        "scene": "三出口关闭演示",
+        "scene_index": 6,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.52,
+        "preparing": false,
+        "generation": 68
+      },
+      {
+        "scene": "三出口关闭演示",
+        "scene_index": 6,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.46,
+        "preparing": false,
+        "generation": 69
+      },
+      {
+        "scene": "三出口关闭演示",
+        "scene_index": 6,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.46,
+        "preparing": false,
+        "generation": 70
+      },
+      {
+        "scene": "混合人群 · 12 人",
+        "scene_index": 7,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.54,
+        "preparing": false,
+        "generation": 72
+      },
+      {
+        "scene": "混合人群 · 12 人",
+        "scene_index": 7,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.46,
+        "preparing": false,
+        "generation": 73
+      },
+      {
+        "scene": "混合人群 · 12 人",
+        "scene_index": 7,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.5,
+        "preparing": false,
+        "generation": 74
+      },
+      {
+        "scene": "静止障碍 · 13 人",
+        "scene_index": 8,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 76
+      },
+      {
+        "scene": "静止障碍 · 13 人",
+        "scene_index": 8,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 77
+      },
+      {
+        "scene": "静止障碍 · 13 人",
+        "scene_index": 8,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.46,
+        "preparing": false,
+        "generation": 78
+      },
+      {
+        "scene": "出口关闭与重开",
+        "scene_index": 9,
+        "policy": "B-v2",
+        "mode": 1,
+        "time_s": 0.44,
+        "preparing": false,
+        "generation": 80
+      },
+      {
+        "scene": "出口关闭与重开",
+        "scene_index": 9,
+        "policy": "B-v1",
+        "mode": 1,
+        "time_s": 0.42,
+        "preparing": false,
+        "generation": 81
+      },
+      {
+        "scene": "出口关闭与重开",
+        "scene_index": 9,
+        "policy": "nearest",
+        "mode": 1,
+        "time_s": 0.5,
+        "preparing": false,
+        "generation": 82
+      }
+    ],
+    "error": ""
+  },
+  "scope": "startup and switching, not full-run efficacy",
+  "independent_computer_verified": false
+}

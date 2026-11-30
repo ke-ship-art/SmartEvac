@@ -2,6 +2,10 @@
 setlocal
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
+if "%~1"=="" if exist "%~dp0dist\SafeFlow\SafeFlow.exe" (
+    start "" /D "%~dp0dist\SafeFlow" "%~dp0dist\SafeFlow\SafeFlow.exe"
+    exit /b
+)
 pushd "%~dp0"
 set "DEMO_PYTHON=%~dp0runtime\python.exe"
 if exist "%DEMO_PYTHON%" goto run

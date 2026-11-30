@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-10",
+  "upstream_commit": "33ffa8d599ba6f33269e401136538dadb06d4080",
+  "upstream_research_source_hash": "3c6e679e145ba4af067870236f099ea6488c4b3b2069c05f9adcaa12369462a3",
+  "source": {
+    "passed": true,
+    "digest": "8592579dd4064f4499424e84c829fbb8d430c991acd93e1c5dd6d549da7e653e",
+    "source_hash": "10c21eb7d2033e4b4b4872012e7aa029d8196beca662265cd27d70b252c074ee",
+    "t100_s": 7.22,
+    "position_frames": 132,
+    "remaining": 0
+  },
+  "frozen": {
+    "passed": true,
+    "digest": "8592579dd4064f4499424e84c829fbb8d430c991acd93e1c5dd6d549da7e653e",
+    "source_hash": "10c21eb7d2033e4b4b4872012e7aa029d8196beca662265cd27d70b252c074ee",
+    "t100_s": 7.22,
+    "position_frames": 130,
+    "remaining": 0
+  },
+  "same_logic": true,
+  "full_H1_reexecuted_locally": false,
+  "independent_pc_verified": false,
+  "package_bytes": 116343921,
+  "package_sha256": "2e90180de1eed35edd519fa1ca7dd11e6492a6802b188bcd5450a8b6b99ecf7a",
+  "tests": {
+    "passed": 174,
+    "subtests_passed": 31,
+    "process_exit_code": 0
+  }
+}

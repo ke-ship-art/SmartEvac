@@ -1,0 +1,38 @@
+{
+  "exit_policy": "B-v2",
+  "dt_s": 0.02,
+  "max_steps": 30000,
+  "backend": "jupedsim-cfsm-v2",
+  "time_gap_s": 1.0,
+  "tactical_interval_s": 0.2,
+  "neighbor_repulsion_strength": 8.0,
+  "neighbor_repulsion_range_m": 0.1,
+  "wall_repulsion_strength": 1.0,
+  "wall_repulsion_range_m": 0.02,
+  "density_cell_size_m": 0.5,
+  "density_window_m": 1.5,
+  "density_interval_s": 1.0,
+  "stall_window_s": 25.0,
+  "event_max_delay_s": 5.0,
+  "movement_rule_version": "continuous-v3",
+  "strategy_params": {
+    "beta": 1.0,
+    "evaluation_interval_s": 1.0,
+    "cohorts": 4,
+    "cooldown_s": 5.0,
+    "min_improvement_s": 1.0,
+    "min_improvement_fraction": 0.1,
+    "near_distance_m": 3.0,
+    "blocked_window_s": 2.0,
+    "max_congestion_switches": 2,
+    "service_rates": [
+      {
+        "exit_id": "e1",
+        "width_m": 1.0,
+        "rate_per_s": 1.5,
+        "calibration_id": "e261f1832709baa362c8",
+        "motion_signature": "e908720f7ea7335f49e91ca740b9537c1a6322124d6090dafe498185d290e12a"
+      }
+    ]
+  }
+}

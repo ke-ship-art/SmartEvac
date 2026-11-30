@@ -116,3 +116,37 @@ def test_cold_preparation_finishes_and_replays_the_actual_result(tmp_path):
         worker.submit(1, "close")
         worker.join(timeout=5)
         assert not worker.is_alive()
+
+
+def test_cold_preparation_publishes_actual_moving_snapshots(tmp_path):
+    from safeflow.storage.codec import dumps
+    scene,config=load_inputs(ROOT/'scenarios/continuous/interface-check/scenario.json',
+                             ROOT/'scenarios/continuous/demo-config.json','nearest')
+    scene=replace(scene,scenario_id='preview-cold-test')
+    config=replace(config,dt_s=.001)
+    scene_path=tmp_path/'scene.json';scene_path.write_text(dumps(scene),encoding='utf8')
+    config_path=tmp_path/'config.json';config_path.write_text(dumps(config),encoding='utf8')
+    worker=PlaybackWorker(tmp_path/'result.json',cache_root=tmp_path/'cache');worker.start()
+    try:
+        worker.submit(1,'reset',(scene_path,config_path,'nearest'))
+        first=wait_frame(worker,lambda f:f.preparing and f.snapshot is not None)
+        worker.submit(1,'play')
+        moving=wait_frame(worker,lambda f:f.preparing and f.snapshot is not None and f.snapshot.time_s>0)
+        assert moving.snapshot.step_index>0
+        assert moving.snapshot.time_s==moving.calculated_time_s
+        assert moving.snapshot.active_positions!=first.snapshot.active_positions
+    finally:
+        worker.submit(1,'close');worker.join(timeout=5)
+        assert not worker.is_alive()
+
+
+def test_cache_keeps_original_result_provenance_across_presentation_changes(recorded,monkeypatch):
+    import demo_trajectory
+    scene,config,folder,trace=recorded
+    monkeypatch.setattr(demo_trajectory,'implementation_hash',lambda:'presentation-only-change')
+    loaded=load_trajectory(folder,scene,config)
+    assert loaded is not None
+    assert loaded.result.source_hash==trace.result.source_hash
+    assert loaded.result.logical_digest==trace.result.logical_digest
+    monkeypatch.setattr(demo_trajectory,'trajectory_engine_hash',lambda:'different-engine')
+    assert load_trajectory(folder,scene,config) is None

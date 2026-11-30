@@ -1,0 +1,92 @@
+{
+  "scenario_id": "desktop-r5-reaction",
+  "name": "反应延迟 · 本地联调",
+  "width_m": 14.0,
+  "height_m": 9.0,
+  "walls": [],
+  "exits": [
+    {
+      "exit_id": "左门",
+      "side": "left",
+      "start_m": 3.0,
+      "end_m": 4.0,
+      "depth_m": 0.1
+    },
+    {
+      "exit_id": "右门",
+      "side": "right",
+      "start_m": 5.0,
+      "end_m": 6.0,
+      "depth_m": 0.1
+    }
+  ],
+  "agents": [
+    {
+      "agent_id": "P1",
+      "x_m": 5.0,
+      "y_m": 3.4,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 0.0
+    },
+    {
+      "agent_id": "P2",
+      "x_m": 5.8,
+      "y_m": 3.4,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 1.5
+    },
+    {
+      "agent_id": "P3",
+      "x_m": 6.6,
+      "y_m": 3.4,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 3.0
+    },
+    {
+      "agent_id": "P4",
+      "x_m": 7.4,
+      "y_m": 3.4,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 4.5
+    },
+    {
+      "agent_id": "P5",
+      "x_m": 5.0,
+      "y_m": 4.25,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 0.0
+    },
+    {
+      "agent_id": "P6",
+      "x_m": 5.8,
+      "y_m": 4.25,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 1.5
+    },
+    {
+      "agent_id": "P7",
+      "x_m": 6.6,
+      "y_m": 4.25,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 3.0
+    },
+    {
+      "agent_id": "P8",
+      "x_m": 7.4,
+      "y_m": 4.25,
+      "desired_speed_m_s": 1.0,
+      "radius_m": 0.2,
+      "reaction_time_s": 4.5
+    }
+  ],
+  "events": [],
+  "schema_version": "2.0",
+  "source_grid_cell_size_m": null
+}

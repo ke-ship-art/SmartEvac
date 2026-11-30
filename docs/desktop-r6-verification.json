@@ -1,0 +1,258 @@
+{
+  "upstream": "6f0e895",
+  "date": "2026-11-30",
+  "source_hash": "ba343f7326789fb1843b344de949d5c4d43491bf2273e217467a5e22553deb7f",
+  "engine_tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "289",
+    "time": "81.035",
+    "timestamp": "2026-11-30T12:44:06.208380+08:00",
+    "hostname": "<development-machine>"
+  },
+  "test_functions_passed": 278,
+  "subtests_passed": 31,
+  "desktop_tests": 20,
+  "verified_cache_entries": 17,
+  "source_showcase": {
+    "passed": true,
+    "screenshots": [
+      "01-全景界面.png",
+      "02-出口关闭.png",
+      "03-策略对照.png",
+      "04-诊断图表.png"
+    ],
+    "classroom": {
+      "time_s": 12.264999999897555,
+      "remaining": 169,
+      "evacuated": 31
+    },
+    "closure": {
+      "time_s": 2.419999999983702,
+      "opened": [
+        "上门",
+        "右门"
+      ]
+    },
+    "policies": [
+      "nearest",
+      "B-v2"
+    ],
+    "t100_s": [
+      8.16,
+      7.22
+    ],
+    "digests": [
+      "df14b6494f328f1533d84b729e90d081ee21963ecf8581cafc97a183dd7d6ac8",
+      "7e54395518b6d2af532db1bc66c87c9f83f5dd0a6b2f9c052978125a2c1d2060"
+    ],
+    "source_hash": "ba343f7326789fb1843b344de949d5c4d43491bf2273e217467a5e22553deb7f"
+  },
+  "windows_showcase": {
+    "passed": true,
+    "screenshots": [
+      "01-全景界面.png",
+      "02-出口关闭.png",
+      "03-策略对照.png",
+      "04-诊断图表.png"
+    ],
+    "classroom": {
+      "time_s": 12.265000000043074,
+      "remaining": 169,
+      "evacuated": 31
+    },
+    "closure": {
+      "time_s": 2.3449999999138527,
+      "opened": [
+        "上门",
+        "右门"
+      ]
+    },
+    "policies": [
+      "nearest",
+      "B-v2"
+    ],
+    "t100_s": [
+      8.16,
+      7.22
+    ],
+    "digests": [
+      "df14b6494f328f1533d84b729e90d081ee21963ecf8581cafc97a183dd7d6ac8",
+      "7e54395518b6d2af532db1bc66c87c9f83f5dd0a6b2f9c052978125a2c1d2060"
+    ],
+    "source_hash": "ba343f7326789fb1843b344de949d5c4d43491bf2273e217467a5e22553deb7f"
+  },
+  "source_scene_switches": {
+    "passed": true,
+    "scenes": [
+      {
+        "index": 0,
+        "label": "教室 · 200 人",
+        "scenario_id": "classroom-200",
+        "time_s": 0.46,
+        "positions": 200,
+        "screenshot": "01-场景界面.png"
+      },
+      {
+        "index": 1,
+        "label": "报告厅 · 300 人",
+        "scenario_id": "room-300",
+        "time_s": 0.42,
+        "positions": 300,
+        "screenshot": "02-场景界面.png"
+      },
+      {
+        "index": 2,
+        "label": "窄通道 · 100 人",
+        "scenario_id": "bottleneck-100",
+        "time_s": 0.48,
+        "positions": 100,
+        "screenshot": "03-场景界面.png"
+      },
+      {
+        "index": 3,
+        "label": "联调 · 6 人",
+        "scenario_id": "interface-check",
+        "time_s": 0.52,
+        "positions": 6,
+        "screenshot": "04-场景界面.png"
+      },
+      {
+        "index": 4,
+        "label": "单人验证",
+        "scenario_id": "continuous-single",
+        "time_s": 0.46,
+        "positions": 1,
+        "screenshot": "05-场景界面.png"
+      },
+      {
+        "index": 5,
+        "label": "反应延迟 · 8 人",
+        "scenario_id": "desktop-r5-reaction",
+        "time_s": 0.46,
+        "positions": 8,
+        "screenshot": "06-场景界面.png"
+      },
+      {
+        "index": 6,
+        "label": "三出口关闭演示",
+        "scenario_id": "desktop-r5-closure",
+        "time_s": 0.52,
+        "positions": 20,
+        "screenshot": "07-场景界面.png"
+      },
+      {
+        "index": 7,
+        "label": "混合人群 · 12 人",
+        "scenario_id": "mixed-open-41",
+        "time_s": 0.46,
+        "positions": 12,
+        "screenshot": "08-场景界面.png"
+      },
+      {
+        "index": 8,
+        "label": "静止障碍 · 13 人",
+        "scenario_id": "mixed-stationary-41",
+        "time_s": 0.48,
+        "positions": 13,
+        "screenshot": "09-场景界面.png"
+      },
+      {
+        "index": 9,
+        "label": "出口关闭与重开",
+        "scenario_id": "mixed-cycles-41",
+        "time_s": 0.44,
+        "positions": 12,
+        "screenshot": "10-场景界面.png"
+      }
+    ]
+  },
+  "windows_scene_switches": {
+    "passed": true,
+    "scenes": [
+      {
+        "index": 0,
+        "label": "教室 · 200 人",
+        "scenario_id": "classroom-200",
+        "time_s": 0.42,
+        "positions": 200,
+        "screenshot": "01-场景界面.png"
+      },
+      {
+        "index": 1,
+        "label": "报告厅 · 300 人",
+        "scenario_id": "room-300",
+        "time_s": 0.42,
+        "positions": 300,
+        "screenshot": "02-场景界面.png"
+      },
+      {
+        "index": 2,
+        "label": "窄通道 · 100 人",
+        "scenario_id": "bottleneck-100",
+        "time_s": 0.42,
+        "positions": 100,
+        "screenshot": "03-场景界面.png"
+      },
+      {
+        "index": 3,
+        "label": "联调 · 6 人",
+        "scenario_id": "interface-check",
+        "time_s": 0.48,
+        "positions": 6,
+        "screenshot": "04-场景界面.png"
+      },
+      {
+        "index": 4,
+        "label": "单人验证",
+        "scenario_id": "continuous-single",
+        "time_s": 0.5,
+        "positions": 1,
+        "screenshot": "05-场景界面.png"
+      },
+      {
+        "index": 5,
+        "label": "反应延迟 · 8 人",
+        "scenario_id": "desktop-r5-reaction",
+        "time_s": 0.48,
+        "positions": 8,
+        "screenshot": "06-场景界面.png"
+      },
+      {
+        "index": 6,
+        "label": "三出口关闭演示",
+        "scenario_id": "desktop-r5-closure",
+        "time_s": 0.46,
+        "positions": 20,
+        "screenshot": "07-场景界面.png"
+      },
+      {
+        "index": 7,
+        "label": "混合人群 · 12 人",
+        "scenario_id": "mixed-open-41",
+        "time_s": 0.42,
+        "positions": 12,
+        "screenshot": "08-场景界面.png"
+      },
+      {
+        "index": 8,
+        "label": "静止障碍 · 13 人",
+        "scenario_id": "mixed-stationary-41",
+        "time_s": 0.46,
+        "positions": 13,
+        "screenshot": "09-场景界面.png"
+      },
+      {
+        "index": 9,
+        "label": "出口关闭与重开",
+        "scenario_id": "mixed-cycles-41",
+        "time_s": 0.48,
+        "positions": 12,
+        "screenshot": "10-场景界面.png"
+      }
+    ]
+  },
+  "independent_windows_computer_verified": false
+}

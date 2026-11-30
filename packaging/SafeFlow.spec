@@ -1,0 +1,47 @@
+# -*- mode: python ; coding: utf-8 -*-
+from pathlib import Path
+import json
+from PyInstaller.utils.hooks import copy_metadata, collect_dynamic_libs
+
+root = Path(SPECPATH).parent
+scenarios = root / 'scenarios'
+playback = scenarios / 'continuous/playback'
+# Preserve the historical trajectories in the repository. The desktop
+# reader accepts only the newer playback format.
+scenario_data = [
+    (str(file), str(Path('scenarios') / file.parent.relative_to(scenarios)))
+    for file in scenarios.rglob('*')
+    if file.is_file() and not file.is_relative_to(playback)
+]
+for manifest in playback.glob('*/manifest.json'):
+    record = json.loads(manifest.read_text(encoding='utf-8'))
+    if record.get('schema_version') != 2:
+        continue
+    arrays = record['arrays']
+    if Path(arrays).name != arrays:
+        raise ValueError(f'Invalid playback data file: {manifest}')
+    destination = str(Path('scenarios') / manifest.parent.relative_to(scenarios))
+    scenario_data.extend([(str(manifest), destination), (str(manifest.with_name(arrays)), destination)])
+
+a = Analysis(
+    [str(root / 'desktop.py')], pathex=[str(root / 'src'),str(root/'scripts')],
+    binaries=collect_dynamic_libs('jupedsim'), datas=[(str(root/'src/safeflow'),'safeflow'),(str(root/'scripts'),'scripts'),
+                        (str(root/'docs/engine-release-status.json'),'docs')]
+                        +scenario_data+copy_metadata('jupedsim')+copy_metadata('shapely')+copy_metadata('numpy'),
+    hiddenimports=['demo_support','demo_trajectory','demo_playback','native_compat','desktop_live','profile_desktop','check_scene_switches','check_strategy_matrix'], hookspath=[], hooksconfig={},
+    runtime_hooks=[],
+    excludes=['PySide6.QtWebEngineCore', 'PySide6.QtWebEngineWidgets',
+              'PySide6.QtPdf', 'PySide6.QtQml'],
+    noarchive=False, optimize=0,
+)
+# Qt 6.12 uses the Windows system ICU API (unversioned ucnv_* exports).
+# The authoring Python runtime may contain a different icuuc.dll (ICU 78,
+# versioned exports). PyInstaller can incorrectly collect that DLL through PATH.
+# Do not shadow Windows' system library with this incompatible private copy.
+a.binaries = [entry for entry in a.binaries if entry[0].lower() != 'icuuc.dll']
+pyz = PYZ(a.pure)
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='SafeFlow',
+          debug=False, bootloader_ignore_signals=False, strip=False, upx=True,
+          console=False, disable_windowed_traceback=False)
+coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=True,
+               upx_exclude=[], name='SafeFlow')

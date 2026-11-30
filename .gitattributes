@@ -1,6 +1,15 @@
-# Preserve the exact bytes used by frozen source and recipe hashes.
-*.py -text
-src/safeflow/continuous/native/library.json -text
-third-party/safeflow-jupedsim-sync/sync_api.cpp -text
-experiments/matrix.json -text
+# Preserve source and manifest bytes: trajectory identity includes their hashes.
+# -text disables newline conversion; ordinary source files still have text diffs.
+* -text
+*.npz binary
+*.dll binary
+*.zip binary
+*.gz binary
+*.bz2 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.ttf binary
+*.otf binary
 *.cmd text eol=crlf

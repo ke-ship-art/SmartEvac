@@ -32,8 +32,22 @@ def normalized_payload(scenario, config):
     return input_payload(scenario, config)
 
 
+def trajectory_engine_hash():
+    # Presentation changes do not alter physical trajectories. Keep the full
+    # original result/source digest intact and independently bind its engine.
+    import safeflow.application.experiment as experiment
+    root = Path(experiment.__file__).resolve().parents[1]
+    digest = hashlib.sha256()
+    paths = [p for p in root.rglob('*.py') if 'ui' not in p.relative_to(root).parts]
+    paths += list(root.glob('continuous/native/library.json'))
+    for path in sorted(paths):
+        digest.update(path.relative_to(root).as_posix().encode('utf8')+b'\0')
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
 def trajectory_key(scenario, config):
-    return canonical_hash({"source_hash": implementation_hash(), "input": normalized_payload(scenario, config)})
+    return canonical_hash({"engine_hash": trajectory_engine_hash(), "input": normalized_payload(scenario, config)})
 
 
 class Trajectory:
@@ -88,7 +102,8 @@ def load_trajectory(folder, scenario, config):
         return None
     try:
         data = loads(manifest.read_text(encoding="utf-8"))
-        if data["schema_version"] != 1 or data["key"] != trajectory_key(scenario, config):
+        if (data["schema_version"] != 2 or data.get('engine_hash') != trajectory_engine_hash()
+                or data["key"] != trajectory_key(scenario, config)):
             return None
         filename = data["arrays"]
         if Path(filename).name != filename:
@@ -97,7 +112,7 @@ def load_trajectory(folder, scenario, config):
         if hashlib.sha256(path.read_bytes()).hexdigest() != data["arrays_sha256"]:
             return None
         result = result_from_dict(data["result"])
-        if result.input_hash != canonical_hash(normalized_payload(scenario, config)) or result.source_hash != implementation_hash():
+        if result.input_hash != canonical_hash(normalized_payload(scenario, config)):
             return None
         versions = {"python": platform.python_version(),
                     **{name: importlib.metadata.version(name) for name in ("numpy", "jupedsim", "shapely")}}
@@ -171,7 +186,8 @@ def generate_trajectory(scenario, config, folder, stop=None, allow=None, notify=
         snapshot = engine.snapshot()
         record(snapshot)
         if notify and time.monotonic() - last_notice >= .1:
-            notify({"kind": "progress", "time_s": snapshot.time_s})
+            notify({"kind": "progress", "time_s": snapshot.time_s,
+                    "snapshot": snapshot, "open_exits": tuple(sorted(engine.open_ids))})
             last_notice = time.monotonic()
     result = engine.result()
     if result.status == "error":
@@ -192,7 +208,8 @@ def generate_trajectory(scenario, config, folder, stop=None, allow=None, notify=
     finally:
         temporary.unlink(missing_ok=True)
     atomic_write(folder / "manifest.json", dumps({
-        "schema_version": 1, "key": trajectory_key(scenario, config), "result": result,
+        "schema_version": 2, "engine_hash": trajectory_engine_hash(),
+        "key": trajectory_key(scenario, config), "result": result,
         "arrays": filename, "arrays_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
     }))
     return Trajectory(result, arrays)

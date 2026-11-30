@@ -9,6 +9,14 @@ description = "Reproducible crowd evacuation simulation core"
 requires-python = ">=3.12"
 dependencies = ["numpy==2.4.6"]
 
+[project.optional-dependencies]
+desktop = ["PySide6==6.12.0", "pyqtgraph==0.14.0"]
+continuous = ["shapely==2.2.0", "jupedsim==1.4.2"]
+
+[project.gui-scripts]
+safeflow-desktop = "safeflow.ui.continuous_window:main"
+safeflow-grid-desktop = "safeflow.ui.main_window:main"
+
 [project.scripts]
 safeflow = "safeflow.cli:main"
 

@@ -95,6 +95,7 @@ class PlaybackWorker(DemoWorker):
         self.generation = generation
         self.playing = False
         self.trace, self.clock, self.initial = None, None, None
+        self.scenario, self.config = None, None
         self.calculated_time = 0.
         self.saved = False
         self.scenario, self.config = load_inputs(*payload)
@@ -129,11 +130,18 @@ class PlaybackWorker(DemoWorker):
                 self.open_exits = message["open_exits"]
             elif message["kind"] == "progress":
                 self.calculated_time = message["time_s"]
+                # Cold runs show genuine engine frames while the trace is built.
+                # The completed trace is then available for subsequent replays.
+                if "snapshot" in message:
+                    self.initial = message["snapshot"]
+                    self.open_exits = message["open_exits"]
             elif message["kind"] == "ready":
                 self.trace = load_trajectory(self.folder, self.scenario, self.config)
                 if self.trace is None:
                     raise ValueError("生成的轨迹未通过完整性检查")
                 self.clock = PlaybackClock(self.trace.duration, self.config.dt_s)
+                if self.calculated_time > 0:
+                    self.clock.time_s = self.trace.duration
                 self.clock.set_speed(self.speed)
                 self.clock.set_running(self.playing)
                 self.process.join(timeout=1.)
@@ -148,6 +156,9 @@ class PlaybackWorker(DemoWorker):
     def run(self):
         try:
             while True:
+                # Windows can round a 33 ms queue wait up to a 47 ms tick,
+                # creating visible 20 FPS judder. Let the Qt display clock
+                # consume the latest verified snapshot at its own cadence.
                 timeout = .015 if self.playing or self.process is not None else None
                 try:
                     generation, action, payload = self.commands.get(timeout=timeout)
@@ -182,6 +193,6 @@ class PlaybackWorker(DemoWorker):
                     if self.clock is not None:
                         self.clock.set_running(False)
                     self.stop_preparation()
-                    self.publish(str(error))
+                    self.publish(str(error) or f"{type(error).__name__}：轨迹计算进程提前结束，请重新开始")
         finally:
             self.stop_preparation()

@@ -31,14 +31,14 @@
         "width_m": 1.0,
         "rate_per_s": 1.5,
         "calibration_id": "e261f1832709baa362c8",
-        "motion_signature": "e908720f7ea7335f49e91ca740b9537c1a6322124d6090dafe498185d290e12a"
+        "motion_signature": "ee2f0c479a1fec53de7c5f51fd8ea4b81208df65d7003cacbab21cba52b03898"
       },
       {
         "exit_id": "right",
         "width_m": 1.0,
         "rate_per_s": 1.5,
         "calibration_id": "e261f1832709baa362c8",
-        "motion_signature": "e908720f7ea7335f49e91ca740b9537c1a6322124d6090dafe498185d290e12a"
+        "motion_signature": "ee2f0c479a1fec53de7c5f51fd8ea4b81208df65d7003cacbab21cba52b03898"
       }
     ]
   }

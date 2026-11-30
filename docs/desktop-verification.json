@@ -1,0 +1,73 @@
+{
+  "date": "2026-11-08",
+  "revision": "R3-readable-states-and-immediate-presets",
+  "tests": {
+    "passed": 76,
+    "subtests_passed": 10
+  },
+  "source": {
+    "passed": true,
+    "python": "3.12.14",
+    "qt": "6.12.0",
+    "strategies": [
+      "A",
+      "B"
+    ],
+    "remaining": [
+      0,
+      0
+    ],
+    "digests": [
+      "91c5fff8a505d617b7c503dae2bce6afe63d4a92b526f20a23dff5d55aea2d69",
+      "a1bc2c7bf2bd1308349cf44584c3cfc4d1c270fca1b02175ec2d05c0ca66cd3c"
+    ],
+    "distinct_position_frames": [
+      169,
+      159
+    ],
+    "preset_checks": [
+      "auditorium",
+      "bottleneck-1",
+      "room",
+      "classroom"
+    ]
+  },
+  "frozen": {
+    "passed": true,
+    "python": "3.12.14",
+    "qt": "6.12.0",
+    "strategies": [
+      "A",
+      "B"
+    ],
+    "remaining": [
+      0,
+      0
+    ],
+    "digests": [
+      "91c5fff8a505d617b7c503dae2bce6afe63d4a92b526f20a23dff5d55aea2d69",
+      "a1bc2c7bf2bd1308349cf44584c3cfc4d1c270fca1b02175ec2d05c0ca66cd3c"
+    ],
+    "distinct_position_frames": [
+      171,
+      161
+    ],
+    "preset_checks": [
+      "auditorium",
+      "bottleneck-1",
+      "room",
+      "classroom"
+    ]
+  },
+  "same_logic": true,
+  "same_logic_as_previous_release": true,
+  "windows_native_states_verified": [
+    "initial",
+    "preset",
+    "paused",
+    "result"
+  ],
+  "package_bytes": 78068306,
+  "package_sha256": "5109e9499904a2f731999366dab9ff341ec8fc30e54facdffacea510fe373a5b",
+  "independent_pc_verified": false
+}

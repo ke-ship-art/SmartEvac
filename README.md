@@ -1,108 +1,101 @@
-# SmartEvac
-A multi-agent crowd evacuation simulation and intelligent decision-support system.
+# SmartEvac / SafeFlow
 
-## 成员 A 核心交付
+人群疏散仿真与策略演示工作台。当前桌面版本 **R6.2**，连续内核 **0.7.0**，面向 Windows x64。
 
-提供 Qt 独立仿真引擎、冻结数据协议、静态与拥堵策略、出口反复开关事件、指标、配对实验和验证场景。
+提供米制场景动画、人数与出口状态、离场曲线、A/B 策略对照、诊断视图、历史结果和离线 HTML 报告。默认“流畅回放”，保留“实时计算”和旧版格网编辑器。
 
-当前实现为 0.7.0-continuous，运动规则为 continuous-v3。所有出口策略支持混合速度、半径和静止人员，出口支持关闭、重开与重复事件。240 项测试及 31 个子用例通过，十四组旧场景逐步轨迹与 0.6.2 一致。默认推荐 nearest；B-v2 继续为修订试验。[功能与接口说明](docs/population-events/implementation.md)、[小规模机制对照](docs/population-events/comparison.md)。
+![R6.2 报告厅 300 人，B-v1 真实轨迹回放](docs/images/r62-auditorium-b1.png)
 
-### 双击运行引擎示例
+## R6.2 的变化
 
-1. 在项目文件夹找到 `启动演示.cmd`，双击打开动态演示窗口。默认载入 continuous-v3 的 200 人教室场景。
-2. 默认使用“流畅回放”，点击“开始 / 继续”观察真实引擎轨迹。使用“暂停”“单步”“重置”和播放速度下拉框控制演示，窗口显示仿真时间、疏散计数、T95 和 T100。
-3. 在场景下拉框选择 3／6／100／200／300 人样例、两种 8 人场景，或新增的混合人群、反复开关、静止人员样例，在策略下拉框选择最近出口或 B-v2。切换场景或策略会重置为初始状态。
-4. 回放结束后，原始引擎结果保存在 `experiments/output/dynamic-demo/result.json`。模式下拉框可切换到“实时计算”。关闭窗口会停止后台准备，实时计算模式会保存已推进运行的取消结果。
+- 随仓库提供 10 个预设 × A/B-v1/B-v2 共 30 组完整真实轨迹，大场景演示无需临时计算整段过程。
+- 实时计算使用独立进程；人员画布、统计和曲线分别更新，减少界面阻塞。
+- 修复场景与策略切换，以及单人场景 B 策略的标定配置；支持混合人群、静止障碍与出口关闭/重开。
+- 提供暂停、单步、取消、同输入对照和完整结果导出。
 
-内置十个场景的两种策略均附带逐步轨迹缓存。流畅回放按时钟控制倍速，在相邻真实时间步之间插值显示。更换引擎、输入或依赖版本后会校验缓存，缺少匹配缓存时先生成轨迹，再播放。200 人教室场景的模型疏散时间约 75 秒，10 倍回放约需 7.5 秒。实时计算的速度取决于引擎吞吐。
+## 直接使用 Windows 版
 
-脚本优先调用交付包中的 `runtime/python.exe`，其次调用项目 `.venv`。动态演示由 `scripts/demo_viewer.py` 使用公开引擎接口计算，控制台入口为 `启动演示.cmd --console`。源码目录首次安装按下面的环境步骤操作。
+在项目目录双击 `启动演示.cmd`，已打包时会打开 R6.2 桌面版。也可以打开 `dist/SafeFlow`，直接双击 `SafeFlow.exe`。
 
-连续模型使用 JuPedSim 1.4.2 CFSM-v2，支持最近出口、容量初始分配、错峰、局部拥堵对照和 B-v2 候选。continuous-v3 包含确定性局部退让，退让、改道和强制重选分别记录。推荐策略与验收结果见[引擎交付说明](docs/engine-delivery.md)，模型与成员 B 的接口约定见[连续模型说明](docs/continuous-model.md)。
+分享给其他电脑时，复制 `dist/SafeFlow-R6.2-Windows-x64.zip`。在资源管理器中右键点击压缩包，选择“全部解压缩”，然后点击“提取”。打开解压后的 `SafeFlow` 文件夹，双击 `SafeFlow.exe`。保留旁边的 `_internal` 文件夹，使用者无需安装 Python。
 
-Windows x64 便携交付包包含 Python 3.14.5 运行时和锁定计算依赖，解压后可双击 `启动演示.cmd`。`自检引擎.cmd` 核对便携运行结果与源码参考结果。完整源码、实验原始数据、第三方许可证和对应源码一同交付。
+选择场景、策略和“流畅回放”，点击“开始 / 继续”。需要现场重算或采集完整诊断时选择“实时计算”；数值推进速度仍取决于计算量与机器性能。
 
-便携运行包 `SmartEvacEngine-Windows-x64.zip` 及 SHA-256 校验文件位于当前版本附件。独立的完整历史研究原始数据沿用 [0.6.0 的 raw-results.zip](https://github.com/ke-ship-art/SmartEvac/releases/download/engine-v0.6.0-continuous-v3/raw-results.zip)。下载运行包后，右键点击“全部解压缩”，打开 `SmartEvacEngine` 文件夹，双击 `启动演示.cmd`。[下载 continuous-v3 交付版本](https://github.com/ke-ship-art/SmartEvac/releases/tag/engine-v0.7.0-continuous-v3)
+本仓库上传包不包含 exe。Windows 包作为 Release 附件单独发布，详见[上传指南](docs/github-upload-guide.md)。
 
-源码仓库包含引擎、测试、实验索引和内置演示轨迹。复核完整策略研究时，将版本附件中的 `raw-results.zip` 保存到 `experiments/engine-optimization/raw-results.zip`。该压缩包超过 GitHub 单文件限制，通过版本附件分发。
+## 从源码运行
 
-在项目终端执行以下命令安装连续模型的无界面依赖集合。
+已验证环境为 **Windows x64、Python 3.12.14**。在仓库根目录执行：
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install --no-deps -r requirements-continuous.lock
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-deps -r requirements-desktop.lock
+.\.venv\Scripts\python.exe -m pip install --no-deps --no-build-isolation -e .
+.\.venv\Scripts\python.exe desktop.py
 ```
 
-协议 1.0 的 A/B 配对引擎示例可通过 `python scripts/demo.py --model grid` 运行。
+桌面锁定文件已包含 Qt、连续计算、测试和打包所需依赖。预计算缓存严格匹配输入、内核、Python 与依赖版本；环境不同可能触发重新计算，不应改写摘要来强行复用。
 
-### 在 Windows 上安装和验证
+仅运行连续内核可安装 requirements-continuous.lock；普通格网内核使用 requirements-core.lock。新旧模型的空间单位与结果协议不同，不能混合比较。
 
-1. 在资源管理器打开本项目文件夹，在空白处右键，点击“在终端中打开”。
-2. 输入以下命令并回车，确认 Python 版本。开发验证使用 Python 3.14.5。
+## 验证
 
-   ```powershell
-   python --version
-   ```
+```powershell
+# 分进程运行核心、连续桌面和旧格网桌面的测试
+.\.venv\Scripts\python.exe -m pytest -q --ignore=tests/test_continuous_desktop.py --ignore=tests/test_desktop.py
+.\.venv\Scripts\python.exe -m pytest -q tests/test_continuous_desktop.py
+.\.venv\Scripts\python.exe -m pytest -q tests/test_desktop.py
 
-3. 依次执行以下完整命令，建立项目环境、安装锁定依赖和命令行入口。成功时会显示 Successfully installed。
+# 实际窗口：10 场景 × 3 策略 × 2 模式
+.\.venv\Scripts\python.exe desktop.py --check-matrix experiments/output/strategy-matrix
 
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\python.exe -m pip install -r requirements-dev.lock
-   .\.venv\Scripts\python.exe -m pip install --no-deps -r requirements-continuous.lock
-   .\.venv\Scripts\python.exe -m pip install --no-deps --no-build-isolation -e .
-   ```
+# 逐一采样 30 组完整回放的更新率
+.\.venv\Scripts\python.exe desktop.py --profile-playback experiments/output/playback-performance
+```
 
-4. 执行测试，确认输出 passed。
+队友的开发机记录包含 313 项测试、31 项子测试和 60 组合启动/切换核验。Windows Qt 离屏采样约 30～41 FPS，中位数约 32 FPS。
 
-   ```powershell
-   .\.venv\Scripts\python.exe -m pytest -q
-   ```
+## 重建轨迹与打包
 
-5. 执行连续单人验证场景。终端应显示 completed、200 步和 4 秒离场时间，完整结果保存在指定的 JSON 文件中。
+```powershell
+# 校验已有缓存，按需实际计算缺失组合，最多 3 个计算进程
+.\.venv\Scripts\python.exe scripts/prepare_r62_playback.py
 
-   ```powershell
-   .\.venv\Scripts\python.exe -m safeflow continuous scenarios/continuous/single-person.json --output experiments/output/manual/single-person.json
-   ```
+# 生成 dist/SafeFlow 和 Windows 压缩包
+powershell -ExecutionPolicy Bypass -File packaging/build.ps1
 
-6. 执行教室 200 人场景。终端显示终止状态、指标和逻辑摘要，结果文件可交给成员 B 的展示模块读取。
+# 重新制作带校验清单的 GitHub 上传包
+.\.venv\Scripts\python.exe packaging/build_github_upload.py
+```
 
-   ```powershell
-   .\.venv\Scripts\python.exe -m safeflow continuous scenarios/continuous/classroom-200.json --output experiments/output/manual/classroom-A.json
-   ```
+完整原生库、库清单、构建补丁和第三方来源保留在 src/safeflow/continuous/native/ 与 third-party/。不要只复制部分运行资源。
 
-### 历史格网实验复现
+## 目录
 
-以下命令复现 conservative-v1 的历史实验。当前 continuous-v3 的研究配置、验证状态和运行方式见连续引擎交付说明及优化分析。[当前交付说明](docs/engine-delivery.md)、[连续引擎实验分析](docs/engine-optimization-analysis.md)
+| 目录 | 内容 |
+| --- | --- |
+| src/safeflow/continuous | 连续模型、策略、诊断与原生适配 |
+| src/safeflow/ui | Qt 工作台与格网编辑器 |
+| scripts | 回放、独立实时计算、标定及演示核验 |
+| scenarios | 场景、标定、历史样例和完整回放 |
+| tests | 核心、协议、原生库和桌面测试 |
+| packaging | Windows 构建与 GitHub 上传包工具 |
+| experiments | 已保留的实验脚本、历史结果与回归基线 |
+| docs | 当前说明、性能证据、历史交付与截图 |
+| third-party | 第三方源码、补丁与许可 |
 
-1. 在同一终端执行开发种子实验，完成 14 个条件、两策略、3 个开发种子的 84 次运行。
+## 使用边界与资料
 
-   ```powershell
-   .\.venv\Scripts\safeflow.exe experiment --development --output experiments/output/my-development
-   ```
+默认推荐最近出口 A；B-v1/B-v2 标为试验性策略。回放保留真实的停滞、超时和剩余人员，不能据单次对照宣布一般性优势。项目用于教学、仿真和算法研究；未完成实测人群标定，不用于建筑安全认证。
 
-2. 执行正式实验，完成 20 个正式种子的 560 次运行。每对实验使用同一份冻结人员表。
+- [桌面操作说明](docs/desktop-guide.md)
+- [R6.2 性能修复与验证](docs/member-b-delivery-r62.md)
+- [验证数据](docs/desktop-r62-verification.json)
+- [GitHub 上传与 Release 指南](docs/github-upload-guide.md)
+- [Release 说明](docs/release-notes-r62.md)
+- [第三方来源与许可](third-party/README.md)
+- [历史 README](docs/archive/README-before-github-r62.md)
 
-   ```powershell
-   .\.venv\Scripts\safeflow.exe experiment --output experiments/output/my-formal
-   ```
+当前上传整理保留已有研究记录；部分历史报告依赖独立的上游实验附件，不能把它们当作本版本重新执行的证据。
 
-3. 如需停止，按一次 Ctrl+C，等待当前逻辑步结束和结果保存。恢复时输入原命令并加上 `--resume`。程序核对矩阵、源代码摘要和已有原始结果后继续缺失运行。
-
-   ```powershell
-   .\.venv\Scripts\safeflow.exe experiment --output experiments/output/my-formal --resume
-   ```
-
-4. 在输出文件夹打开 `summary.csv` 查看各策略统计，打开 `paired_summary.csv` 查看配对差值和排除数量。`runs` 包含逐次完整原始结果，`inputs` 包含冻结人员表，`calibrations` 包含服务率测量依据。
-
-### 对接材料
-
-- [当前引擎交付说明](docs/engine-delivery.md)
-- [历史格网接口契约](docs/interfaces.md)
-- [历史格网模型规则](docs/model.md)
-- [连续空间模型与接入说明](docs/continuous-model.md)
-- [验证与交接记录](docs/verification.md)
-- [正式实验分析](docs/experiment-analysis.md)
-- [实验矩阵](experiments/matrix.json)
-- [单人可核对样例](scenarios/expected.json)
-
-成员 B 接入时先读取当前引擎交付说明，调用同一个引擎完成桌面控制，再读取结果中的曲线、密度和指标。
+成员 A 的 0.7.0 独立引擎及简易演示见[历史交付说明](docs/engine-delivery.md)和[对应发布附件](https://github.com/ke-ship-art/SmartEvac/releases/tag/engine-v0.7.0-continuous-v3)。仓库保留回归样例、原始实验和验收记录。R6.2 的 Windows 运行包附带当前桌面预设与 30 份回放。
