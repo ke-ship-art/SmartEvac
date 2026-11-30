@@ -6,6 +6,12 @@ pushd "%~dp0"
 set "CHECK_DESKTOP=%~dp0dist\SafeFlow\SafeFlow.exe"
 if exist "%CHECK_DESKTOP%" if "%~1"=="" goto desktop
 if exist "%CHECK_DESKTOP%" if "%~1"=="--full" goto desktop_full
+if "%~1"=="" if not exist "%~dp0runtime\python.exe" (
+    echo SafeFlow.exe was not found. Extract the R6.2 Windows ZIP into dist.
+    pause
+    popd
+    exit /b 1
+)
 set "CHECK_PYTHON=%~dp0runtime\python.exe"
 if exist "%CHECK_PYTHON%" goto run
 set "CHECK_PYTHON=%~dp0.venv\Scripts\python.exe"

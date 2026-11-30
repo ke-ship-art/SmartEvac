@@ -6,6 +6,11 @@ if "%~1"=="" if exist "%~dp0dist\SafeFlow\SafeFlow.exe" (
     start "" /D "%~dp0dist\SafeFlow" "%~dp0dist\SafeFlow\SafeFlow.exe"
     exit /b
 )
+if "%~1"=="" if not exist "%~dp0runtime\python.exe" (
+    echo SafeFlow.exe was not found. Extract the R6.2 Windows ZIP into dist.
+    pause
+    exit /b 1
+)
 pushd "%~dp0"
 set "DEMO_PYTHON=%~dp0runtime\python.exe"
 if exist "%DEMO_PYTHON%" goto run
