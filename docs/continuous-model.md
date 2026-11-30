@@ -118,10 +118,10 @@ V2 参数开发在种子 10024 发现两个最近出口基线各剩 1 人，位�
    .\.venv\Scripts\python.exe -m safeflow continuous scenarios/continuous/single-person.json --output experiments/output/continuous-single.json
    ```
 
-4. 输入以下命令运行 200 人控制台示例，查看疏散计数与指标。完整结果保存到 experiments/output/continuous-demo/result.json。
+4. 输入以下命令运行 200 人教室场景。终端会输出疏散指标，完整结果保存到 `experiments/output/continuous-demo/result.json`。
 
    ```powershell
-   .\.venv\Scripts\python.exe scripts/demo.py --model continuous
+   .\.venv\Scripts\python.exe -m safeflow continuous scenarios/continuous/classroom-200.json --config scenarios/continuous/demo-config.json --output experiments/output/continuous-demo/result.json
    ```
 
 JuPedSim 发行版的元数据另声明 PySide6 与 VTK 可视化依赖。本计算环境使用锁定的无界面依赖集合，pip check 会列出这两个可视化包的缺项。完整桌面分发的依赖由成员 B 统一整合。

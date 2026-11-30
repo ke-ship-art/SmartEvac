@@ -4,6 +4,11 @@ import json
 from PyInstaller.utils.hooks import copy_metadata, collect_dynamic_libs
 
 root = Path(SPECPATH).parent
+desktop_modules = [
+    'demo_support', 'demo_trajectory', 'demo_playback', 'desktop_live',
+    'native_compat', 'profile_desktop', 'check_scene_switches', 'check_strategy_matrix',
+]
+desktop_scripts = [(str(root / 'scripts' / f'{module}.py'), 'scripts') for module in desktop_modules]
 scenarios = root / 'scenarios'
 playback = scenarios / 'continuous/playback'
 # Preserve the historical trajectories in the repository. The desktop
@@ -25,10 +30,10 @@ for manifest in playback.glob('*/manifest.json'):
 
 a = Analysis(
     [str(root / 'desktop.py')], pathex=[str(root / 'src'),str(root/'scripts')],
-    binaries=collect_dynamic_libs('jupedsim'), datas=[(str(root/'src/safeflow'),'safeflow'),(str(root/'scripts'),'scripts'),
+    binaries=collect_dynamic_libs('jupedsim'), datas=[(str(root/'src/safeflow'),'safeflow'),
                         (str(root/'docs/engine-release-status.json'),'docs')]
-                        +scenario_data+copy_metadata('jupedsim')+copy_metadata('shapely')+copy_metadata('numpy'),
-    hiddenimports=['demo_support','demo_trajectory','demo_playback','native_compat','desktop_live','profile_desktop','check_scene_switches','check_strategy_matrix'], hookspath=[], hooksconfig={},
+                        +desktop_scripts+scenario_data+copy_metadata('jupedsim')+copy_metadata('shapely')+copy_metadata('numpy'),
+    hiddenimports=desktop_modules, hookspath=[], hooksconfig={},
     runtime_hooks=[],
     excludes=['PySide6.QtWebEngineCore', 'PySide6.QtWebEngineWidgets',
               'PySide6.QtPdf', 'PySide6.QtQml'],

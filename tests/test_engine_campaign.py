@@ -150,16 +150,3 @@ def test_decision_only_logging_preserves_motion_and_records_evaluations():
     assert recorder.decisions
     assert not recorder.assignments
     assert all(not row["accepted"] for row in recorder.decisions)
-
-
-def test_demo_smoke_cannot_pass_after_a_backend_error():
-    import importlib.util
-    path = Path(__file__).resolve().parents[1] / "scripts/demo.py"
-    spec = importlib.util.spec_from_file_location("engine_demo_test", path)
-    demo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(demo)
-    scene = ContinuousScenario("speed", "speed", 40., 4., (), (Exit("r", "right", 1., 3.),), (AgentInit("a", 1., 2., 1.3),))
-    engine = initialize_continuous(scene)
-    with patch("safeflow.continuous.initialize_continuous", return_value=engine), patch.object(engine.backend, "step", side_effect=RuntimeError("injected")):
-        with pytest.raises(RuntimeError, match="速度核对未完成"):
-            demo.continuous_demo(True)

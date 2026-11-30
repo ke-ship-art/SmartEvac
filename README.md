@@ -15,13 +15,11 @@
 
 ## 直接使用 Windows 版
 
-在项目目录打开 `dist/SafeFlow`，双击 `SafeFlow.exe` 启动 R6.2 桌面版。根目录的 `启动演示.cmd` 也可作为该程序的快捷入口。
-
-分享给其他电脑时，复制 `dist/SafeFlow-R6.2-Windows-x64.zip`。在资源管理器中右键点击压缩包，选择“全部解压缩”，然后点击“提取”。打开解压后的 `SafeFlow` 文件夹，双击 `SafeFlow.exe`。保留旁边的 `_internal` 文件夹，使用者无需安装 Python。
+1. 在 [GitHub Release](https://github.com/ke-ship-art/SmartEvac/releases/tag/desktop-r6.2) 下载 `SafeFlow-R6.2-Windows-x64.zip`。
+2. 在资源管理器中右键点击压缩包，选择“全部解压缩”，然后点击“提取”。
+3. 打开解压后的 `SafeFlow` 文件夹，双击 `SafeFlow.exe`。请保留旁边的 `_internal` 文件夹，使用者无需安装 Python。
 
 选择场景、策略和“流畅回放”，点击“开始 / 继续”。需要现场重算或采集完整诊断时选择“实时计算”；数值推进速度仍取决于计算量与机器性能。
-
-本仓库上传包不包含 exe。Windows 包作为 Release 附件单独发布，详见[上传指南](docs/github-upload-guide.md)。
 
 ## 从源码运行
 
@@ -99,5 +97,3 @@ powershell -ExecutionPolicy Bypass -File packaging/build.ps1
 当前上传整理保留已有研究记录；部分历史报告依赖独立的上游实验附件，不能把它们当作本版本重新执行的证据。
 
 成员 A 的 0.7.0 独立引擎及简易演示见[历史交付说明](docs/engine-delivery.md)和[对应发布附件](https://github.com/ke-ship-art/SmartEvac/releases/tag/engine-v0.7.0-continuous-v3)。仓库保留回归样例、原始实验和验收记录。R6.2 的 Windows 运行包附带当前桌面预设与 30 份回放。
-
-队友原始 R6.2 源码 ZIP 的差异文件、上传清单和还原脚本保存在 [原包还原资料](docs/archive/r62-teammate-upload-restore.zip)。还原时从本仓库读取集成提交 `15fb801` 的 Git 对象，配合归档里的原始文件。本机使用 Python 3.12.14 和 zlib 1.3.2 验证还原 ZIP 的 SHA-256 与收到的原包完全一致。

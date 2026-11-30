@@ -2,7 +2,9 @@
 
 from dataclasses import replace
 from pathlib import Path
+import queue
 import sys
+import time
 
 import numpy as np
 import pytest
@@ -13,7 +15,19 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from demo_support import load_inputs
 from demo_playback import PlaybackClock, PlaybackWorker
 from demo_trajectory import generate_trajectory, load_trajectory, trajectory_key
-from test_demo_viewer import wait_frame
+
+
+def wait_frame(worker, predicate):
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        try:
+            frame = worker.frames.get(timeout=max(.001, deadline - time.monotonic()))
+        except queue.Empty:
+            break
+        if predicate(frame):
+            assert not frame.error, frame.error
+            return frame
+    pytest.fail("The desktop playback worker did not produce the expected frame")
 
 
 @pytest.mark.parametrize("speed", (.5, 1., 2., 5., 10.))

@@ -1,5 +1,7 @@
 # SmartEvac 成员 A 引擎交付
 
+以下为 0.7.0 独立引擎的历史交付记录。文中的演示和自检入口位于对应的旧版便携包。本项目的桌面版从 [R6.2 Release](https://github.com/ke-ship-art/SmartEvac/releases/tag/desktop-r6.2) 下载，解压后双击 `SafeFlow.exe`。
+
 ## 使用交付包
 
 运行包与完整研究原始数据在仓库的版本附件中。下载 `SmartEvacEngine-Windows-x64.zip` 后，按以下步骤启动。源码检出后需要单独复核历史研究原始数据时，将 [0.6.0 的 raw-results.zip](https://github.com/ke-ship-art/SmartEvac/releases/download/engine-v0.6.0-continuous-v3/raw-results.zip) 保存到项目的 `experiments/engine-optimization/raw-results.zip`。[continuous-v3 版本附件](https://github.com/ke-ship-art/SmartEvac/releases/tag/engine-v0.7.0-continuous-v3)
@@ -77,7 +79,7 @@ diagnostics.write("diagnostics", result)
 
 单个引擎由同一个计算线程依次调用。暂停期间停止调用 `step`，倍速改变调用频率，单步调用一次。重置创建新引擎，用 `run_id` 和 `step_index` 丢弃过期快照。快照和结果为不可变数据类，位置与速度使用米和米/秒。`run_continuous_headless` 可接收 `threading.Event` 取消令牌。
 
-简易演示入口位于 `scripts/demo_viewer.py`。实时模式由工作线程独占引擎，回放模式由独立进程准备轨迹、工作线程推进播放时钟，主线程绘制复制的快照。重置时使用新的界面运行编号过滤旧帧。模型版本和步长从实际配置读取，后续接口兼容的引擎版本可以沿用该界面，接口变化时集中调整输入适配和快照读取。场景编辑和完整报告由成员 B 按正式桌面版计划接入。
+旧版便携包中的简易动态演示使用工作线程进行实时计算，回放模式由独立进程准备轨迹、工作线程推进播放时钟，主线程绘制快照。当前 R6.2 桌面版的使用方法见[桌面指南](desktop-guide.md)。
 
 运行中的出口显示在计算线程每步结束后复制 `tuple(sorted(engine.open_ids))`，事件显示复制 `tuple(engine.event_log[key] for key in sorted(engine.event_log))`。这些副本连同快照发送给界面，采用实际生效时间刷新关闭状态。`EventRecord` 为冻结数据类。
 
