@@ -14,14 +14,25 @@ from safeflow.storage.codec import loads
 
 
 def load_inputs(scenario_path, config_path, policy):
-    scenario = scenario_from_dict(loads(Path(scenario_path).read_text(encoding="utf-8")))
-    sidecar = Path(scenario_path).with_suffix(".config.json")
-    if (policy != "nearest" and Path(config_path).resolve() == (ROOT / "scenarios/continuous/demo-config.json").resolve()
+    scenario = (scenario_from_dict(loads(Path(scenario_path).read_text(encoding="utf-8-sig")))
+                if isinstance(scenario_path, (str, Path)) else scenario_path)
+    if not isinstance(config_path, (str, Path)):
+        return scenario, config_path
+    config = read_config(scenario_path, config_path, policy)
+    return scenario, configure_policy(scenario, config, policy)
+
+
+def read_config(scenario_path, config_path, policy):
+    sidecar = Path(scenario_path).with_suffix(".config.json") if isinstance(scenario_path, (str, Path)) else None
+    if (sidecar and policy != "nearest" and Path(config_path).resolve() == (ROOT / "scenarios/continuous/demo-config.json").resolve()
             and sidecar.exists()):
         config_path = sidecar
-    config = config_from_dict(loads(Path(config_path).read_text(encoding="utf-8")))
+    return config_from_dict(loads(Path(config_path).read_text(encoding="utf-8-sig")))
+
+
+def configure_policy(scenario, config, policy):
     if policy == "nearest":
-        return scenario, replace(config, exit_policy=policy, strategy_params=None)
+        return replace(config, exit_policy=policy, strategy_params=None)
     if config.strategy_params is None:
         raise ValueError("新版策略需要包含服务率标定的配置文件")
     rates = []
@@ -32,7 +43,7 @@ def load_inputs(scenario_path, config_path, policy):
             raise ValueError("当前配置缺少该出口宽度的服务率标定，请选择最近出口策略")
         rates.append(replace(rate, exit_id=exit_.exit_id))
     params = replace(config.strategy_params, service_rates=tuple(rates))
-    return scenario, replace(config, exit_policy=policy, strategy_params=params)
+    return replace(config, exit_policy=policy, strategy_params=params)
 
 
 @dataclass(frozen=True)
@@ -48,6 +59,12 @@ class Frame:
     dt_s: float = 0.0
     preparing: bool = False
     calculated_time_s: float = 0.0
+    event_log: tuple = ()
+    duration_s: float | None = None
+    saving: bool = False
+    save_error: str = ""
+    diagnostic_path: Path | None = None
+    diagnostics_error: str = ""
 
 
 class DemoWorker(threading.Thread):

@@ -1,13 +1,16 @@
 """Wall-clock playback with isolated, cancellable preparation of real traces."""
 
 import multiprocessing
+from dataclasses import replace
 from pathlib import Path
 import queue
+from tempfile import TemporaryDirectory
 import time
+import uuid
 
 from demo_support import DemoWorker, Frame, ROOT, load_inputs
 from demo_trajectory import load_trajectory, prepare_process, trajectory_key
-from safeflow.application.experiment import atomic_write
+from safeflow.storage.files import atomic_text
 from safeflow.storage.codec import dumps
 
 
@@ -39,6 +42,10 @@ class PlaybackClock:
         self.set_running(False)
         self.time_s = min(self.duration, self.time_s + self.dt_s)
 
+    def seek(self, time_s):
+        self.set_running(False)
+        self.time_s = min(self.duration, max(0., time_s))
+
 
 class PlaybackWorker(DemoWorker):
     def __init__(self, output, cache_root=None):
@@ -51,12 +58,26 @@ class PlaybackWorker(DemoWorker):
         self.initial = None
         self.open_exits = ()
         self.calculated_time = 0.
+        self.event_log = ()
         self.process = None
         self.connection = None
         self.stop_event = None
         self.allow_event = None
         self.folder = None
-        self.saved = False
+        self.fallback = None
+        self.save_attempted = False
+        self.save_error = ""
+
+    def set_trace(self, trace):
+        # The cached numerical evidence keeps its digest. Each playback gets
+        # its own session id and final snapshot so it can be selected separately.
+        run_id = uuid.uuid4().hex
+        self.recorded_run_id = trace.result.run_id
+        trace.result = replace(trace.result, run_id=run_id,
+                               final_snapshot=replace(trace.result.final_snapshot, run_id=run_id))
+        self.trace = trace
+        self.clock = PlaybackClock(trace.duration, self.config.dt_s)
+        self.clock.set_speed(self.speed)
 
     def publish(self, error=""):
         snapshot, result = self.initial, None
@@ -67,16 +88,25 @@ class PlaybackWorker(DemoWorker):
                 self.playing = False
                 self.clock.set_running(False)
                 result = self.trace.result
-                if not self.saved and not error:
-                    atomic_write(self.output, dumps(result))
-                    self.saved = True
-        self.send_frame(Frame(
+        saving = bool(result and not self.save_attempted and not error)
+        frame = Frame(
             generation=self.generation, scenario=self.scenario, snapshot=snapshot, open_exits=opened,
             playing=self.playing, result=result, error=error,
             movement_version=self.config.movement_rule_version if self.config else "",
             dt_s=self.config.dt_s if self.config else 0., preparing=self.trace is None and self.config is not None,
             calculated_time_s=self.calculated_time,
-        ))
+            event_log=self.trace.result.event_log if self.trace else self.event_log,
+            duration_s=self.trace.duration if self.trace else None,
+            saving=saving, save_error=self.save_error,
+        )
+        self.send_frame(frame)
+        if saving:
+            self.save_attempted = True
+            try:
+                atomic_text(self.output, dumps(result))
+            except OSError as exc:
+                self.save_error = str(exc)
+            self.send_frame(replace(frame, saving=False, save_error=self.save_error))
 
     def stop_preparation(self):
         if self.process is not None:
@@ -89,6 +119,9 @@ class PlaybackWorker(DemoWorker):
             self.connection.close()
             self.process = None
             self.connection = None
+        if self.fallback is not None:
+            self.fallback.cleanup()
+            self.fallback = None
 
     def reset(self, generation, payload):
         self.stop_preparation()
@@ -97,25 +130,27 @@ class PlaybackWorker(DemoWorker):
         self.trace, self.clock, self.initial = None, None, None
         self.scenario, self.config = None, None
         self.calculated_time = 0.
-        self.saved = False
+        self.event_log = ()
+        self.save_attempted = False
+        self.save_error = ""
         self.scenario, self.config = load_inputs(*payload)
         key = trajectory_key(self.scenario, self.config)
         self.folder = self.cache_root / key
         for folder in (ROOT / "scenarios/continuous/playback" / key, self.folder):
-            self.trace = load_trajectory(folder, self.scenario, self.config)
-            if self.trace is not None:
+            trace = load_trajectory(folder, self.scenario, self.config)
+            if trace is not None:
+                self.set_trace(trace)
                 break
-        if self.trace is not None:
-            self.clock = PlaybackClock(self.trace.duration, self.config.dt_s)
-            self.clock.set_speed(self.speed)
-        else:
+        if self.trace is None:
+            self.fallback = TemporaryDirectory(prefix="safeflow-trajectory-")
             context = multiprocessing.get_context("spawn")
             self.stop_event = context.Event()
             self.allow_event = context.Event()
             self.connection, child_connection = context.Pipe(duplex=False)
             self.process = context.Process(target=prepare_process,
                                            args=(self.scenario, self.config, self.folder,
-                                                 self.stop_event, self.allow_event, child_connection))
+                                                 self.stop_event, self.allow_event, child_connection,
+                                                 Path(self.fallback.name)))
             self.process.start()
             child_connection.close()
         self.publish()
@@ -130,20 +165,21 @@ class PlaybackWorker(DemoWorker):
                 self.open_exits = message["open_exits"]
             elif message["kind"] == "progress":
                 self.calculated_time = message["time_s"]
+                self.event_log = message.get("event_log", ())
                 # Cold runs show genuine engine frames while the trace is built.
                 # The completed trace is then available for subsequent replays.
                 if "snapshot" in message:
                     self.initial = message["snapshot"]
                     self.open_exits = message["open_exits"]
             elif message["kind"] == "ready":
-                self.trace = load_trajectory(self.folder, self.scenario, self.config)
-                if self.trace is None:
+                trace = load_trajectory(message.get("folder", self.folder), self.scenario, self.config)
+                if trace is None:
                     raise ValueError("生成的轨迹未通过完整性检查")
-                self.clock = PlaybackClock(self.trace.duration, self.config.dt_s)
+                was_playing = self.playing
+                self.set_trace(trace)
                 if self.calculated_time > 0:
                     self.clock.time_s = self.trace.duration
-                self.clock.set_speed(self.speed)
-                self.clock.set_running(self.playing)
+                self.clock.set_running(was_playing)
                 self.process.join(timeout=1.)
                 self.connection.close()
                 self.connection = None
@@ -180,6 +216,8 @@ class PlaybackWorker(DemoWorker):
                                 self.clock.set_running(self.playing)
                                 if action == "step":
                                     self.clock.step()
+                                elif action == "seek":
+                                    self.clock.seek(float(payload))
                             elif self.playing:
                                 self.allow_event.set()
                             else:

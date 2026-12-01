@@ -16,7 +16,7 @@ def main(folder):
   nonlocal deadline,phase
   mode,scene,policy=jobs[position]
   w.mode.setCurrentIndex(mode);w.scenes.setCurrentIndex(scene);w.policy.setCurrentIndex(policy)
-  w.command('play');deadline=time.monotonic()+90;phase='moving'
+  w.start_new();deadline=time.monotonic()+90;phase='moving'
  def finish(error=''):
   nonlocal finished
   finished=True

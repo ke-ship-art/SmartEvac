@@ -30,7 +30,7 @@ def main(folder):
     if index==w.scenes.count():
      atomic_text(out/'switch-check.json',json.dumps({'passed':True,'scenes':rows},ensure_ascii=False,indent=2));finished=True;w.close()
     else:
-     w.scenes.setCurrentIndex(index);w.command('play');phase='moving';deadline=time.monotonic()+120
+     w.scenes.setCurrentIndex(index);w.start_new();phase='moving';deadline=time.monotonic()+120
   except Exception as exc:
    atomic_text(out/'switch-check.json',json.dumps({'passed':False,'scenes':rows,'error':str(exc)},ensure_ascii=False,indent=2));finished=True;w.close()
  timer=QTimer();timer.timeout.connect(poll);timer.start(60);app.exec()

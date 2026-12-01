@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from demo_support import load_inputs
 from demo_playback import PlaybackClock, PlaybackWorker
-from demo_trajectory import generate_trajectory, load_trajectory, trajectory_key
+from demo_trajectory import generate_trajectory, load_portable_trajectory, load_trajectory, trajectory_key
 
 
 def wait_frame(worker, predicate):
@@ -164,3 +164,33 @@ def test_cache_keeps_original_result_provenance_across_presentation_changes(reco
     assert loaded.result.logical_digest==trace.result.logical_digest
     monkeypatch.setattr(demo_trajectory,'trajectory_engine_hash',lambda:'different-engine')
     assert load_trajectory(folder,scene,config) is None
+
+
+def test_portable_trajectory_rejects_wrong_run_and_corruption(recorded,tmp_path,monkeypatch):
+    import hashlib
+    from safeflow.ui.continuous_services import export_result
+    from safeflow.storage.codec import dumps,loads
+    import demo_trajectory
+
+    _,_,_,trace=recorded
+    result=trace.result
+    bundle=export_result(tmp_path,result,trajectory=trace,start_time_s=1.02)
+    monkeypatch.setattr(demo_trajectory,'trajectory_key',lambda *_:pytest.fail('回放交接不应依赖本机缓存'))
+    loaded,start=load_portable_trajectory(bundle,result)
+    assert start==1.02 and loaded.snapshot(start)==trace.snapshot(start)
+
+    with pytest.raises(ValueError,match='所选运行不匹配'):
+        load_portable_trajectory(bundle,replace(result,run_id='different-run'))
+    archive=bundle/'replay.npz'
+    with archive.open('ab') as stream:
+        stream.write(b'changed')
+    with pytest.raises(ValueError,match='校验值不匹配'):
+        load_portable_trajectory(bundle,result)
+    arrays={**trace.arrays,'targets':trace.arrays['targets'][:,1:]}
+    np.savez_compressed(archive,**arrays)
+    manifest=bundle/'manifest.json'
+    data=loads(manifest.read_text(encoding='utf-8'))
+    data['replay']['arrays_sha256']=hashlib.sha256(archive.read_bytes()).hexdigest()
+    manifest.write_text(dumps(data),encoding='utf-8')
+    with pytest.raises(ValueError,match='数组形状'):
+        load_portable_trajectory(bundle,result)

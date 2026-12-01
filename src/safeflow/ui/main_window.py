@@ -25,7 +25,7 @@ class MainWindow(QMainWindow):
     speed_requested = Signal(float)
     compare_requested = Signal(object, object)
 
-    def __init__(self):
+    def __init__(self, open_continuous=None):
         super().__init__()
         from PySide6.QtWidgets import QApplication
         from .fonts import ensure_font
@@ -63,6 +63,9 @@ class MainWindow(QMainWindow):
         self.worker.phase.connect(self.on_phase)
         self.thread.start()
         self._build()
+        if open_continuous is not None:
+            self.button(self.edit_panel.layout(), '在连续工作台打开',
+                        lambda: self.send_to_continuous(open_continuous))
         self._preset_index = 0
         self.presets.currentIndexChanged.connect(self.select_preset)
         self.view.set_map(self.scene_data, fit=True)
@@ -74,6 +77,12 @@ class MainWindow(QMainWindow):
         b.clicked.connect(callback)
         layout.addWidget(b)
         return b
+
+    def send_to_continuous(self, callback):
+        try:
+            callback(self.scene_data)
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            QMessageBox.warning(self, '无法打开连续场景', str(exc))
 
     def _build(self):
         central = QWidget()

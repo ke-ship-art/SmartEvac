@@ -15,6 +15,8 @@ def main(folder):
     def begin():
         nonlocal phase,deadline,times,gaps
         scene,policy=jobs[index];w.scenes.setCurrentIndex(scene);w.policy.setCurrentIndex(policy)
+        if w.settings_pending:
+            w.reset()
         phase='ready';deadline=time.perf_counter()+40;times=[];gaps=[]
     def finish(error=''):
         nonlocal finished

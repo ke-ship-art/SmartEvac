@@ -4,8 +4,10 @@ import bisect
 from dataclasses import replace
 import hashlib
 import importlib.metadata
+import math
 from pathlib import Path
 import platform
+from tempfile import SpooledTemporaryFile
 import time
 import uuid
 import zipfile
@@ -21,6 +23,10 @@ from safeflow.continuous.models import ContinuousConfig, ContinuousScenario, Pos
 from safeflow.core.simulation import canonical_hash
 from safeflow.storage.codec import decode, dumps, loads
 from safeflow.storage.models import to_dict
+
+
+PORTABLE_FILENAME = "replay.npz"
+RESULT_KEYS = ("run_id", "input_hash", "logical_digest")
 
 
 def normalized_payload(scenario, config):
@@ -60,6 +66,16 @@ class Trajectory:
         self.density_index = -1
         self.density = ()
 
+    def write_portable(self, folder, result, start_time_s):
+        if any(getattr(self.result, field) != getattr(result, field) for field in RESULT_KEYS):
+            raise ValueError("回放轨迹与所选运行不匹配")
+        validate_replay_time(start_time_s, self.duration)
+        path = folder / PORTABLE_FILENAME
+        np.savez_compressed(path, **self.arrays)
+        with path.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        return {"schema_version": 1, "arrays_sha256": digest, "start_time_s": start_time_s}
+
     def snapshot(self, time_s):
         time_s = min(self.duration, max(0., time_s))
         if time_s >= self.duration:
@@ -93,6 +109,110 @@ class Trajectory:
                            if self.arrays["open_exits"][index, column])
         snapshot = replace(snapshot, open_exit_ids=open_exits)
         return snapshot, open_exits
+
+
+def validate_replay_time(time_s, duration):
+    if not isinstance(time_s, (float, int)) or isinstance(time_s, bool) or not 0 <= time_s <= duration:
+        raise ValueError("回看时间超出轨迹范围")
+
+
+def read_portable_arrays(stream, result):
+    steps = result.step_index + 1
+    if steps != len(result.series) or not math.isclose(result.final_snapshot.time_s,
+                                                       result.step_index * result.config.dt_s):
+        raise ValueError("轨迹帧数或终止时刻与结果不一致")
+    scenario = result.scenario
+    people, exits = len(scenario.agents), len(scenario.exits)
+    cell = result.config.density_cell_size_m
+    layouts = {
+        "positions": ((steps, people, 2), "f", (8,)),
+        "velocities": ((steps, people, 2), "f", (8,)),
+        "targets": ((steps, people), "i", (1,)),
+        "exit_counts": ((steps, exits), "i", (2,)),
+        "open_exits": ((steps, exits), "b", (1,)),
+        "density_steps": ((None,), "i", (4, 8)),
+        "densities": ((None, math.ceil(scenario.height_m / cell), math.ceil(scenario.width_m / cell)), "f", (8,)),
+    }
+    arrays = {}
+    with zipfile.ZipFile(stream) as archive:
+        names = archive.namelist()
+        if len(names) != len(layouts) or set(names) != {name + ".npy" for name in layouts}:
+            raise ValueError("轨迹数组清单不完整")
+        for name, (expected, kind, item_sizes) in layouts.items():
+            member = archive.getinfo(name + ".npy")
+            with archive.open(member) as array:
+                version = np.lib.format.read_magic(array)
+                headers = {(1, 0): np.lib.format.read_array_header_1_0,
+                           (2, 0): np.lib.format.read_array_header_2_0}
+                if version not in headers:
+                    raise ValueError("轨迹数组版本不受支持")
+                shape, _, dtype = headers[version](array)
+                if (len(shape) != len(expected) or
+                        any(actual != size for actual, size in zip(shape, expected) if size is not None) or
+                        dtype.kind != kind or dtype.itemsize not in item_sizes or
+                        member.file_size - array.tell() != math.prod(shape) * dtype.itemsize):
+                    raise ValueError(f"轨迹数组形状、类型或长度无效 · {name}")
+                if name == "density_steps" and not 0 < shape[0] <= steps + 1:
+                    # An event can update the density more than once at the
+                    # final step, where the last snapshot replaces that frame.
+                    raise ValueError("轨迹密度帧数无效")
+                if name == "densities" and shape[0] != len(arrays["density_steps"]):
+                    raise ValueError("轨迹密度帧数无效")
+                array.seek(0)
+                arrays[name] = np.lib.format.read_array(array, allow_pickle=False)
+
+    density_steps = arrays["density_steps"]
+    targets = arrays["targets"]
+    counts = arrays["exit_counts"]
+    positions = arrays["positions"]
+    velocities = arrays["velocities"]
+    active = np.isfinite(positions[..., 0])
+    evacuated = counts.sum(axis=1)
+    if (density_steps[0] != 0 or density_steps[-1] > result.step_index or np.any(np.diff(density_steps) < 0) or
+            np.any(targets < -2) or np.any(targets >= exits) or
+            np.any(counts < 0) or np.any(counts > people) or
+            np.any(np.isfinite(positions[..., 1]) != active) or
+            np.any(np.isfinite(velocities) != active[..., None]) or
+            np.any(active.sum(axis=1) + evacuated != people) or
+            not np.array_equal(evacuated, [point.evacuated_count for point in result.series])):
+        raise ValueError("轨迹帧的时间、分配或人数记录无效")
+    final = result.final_snapshot
+    opened = {e.exit_id for e, state in zip(scenario.exits, arrays["open_exits"][-1]) if state}
+    if (dict(zip((e.exit_id for e in scenario.exits), counts[-1])) != dict(final.exit_counts) or
+            result.schema_version == "2.2" and opened != set(final.open_exit_ids)):
+        raise ValueError("轨迹终态与结果快照不一致")
+    return arrays
+
+
+def load_portable_trajectory(folder, result):
+    """Read supplied evidence without executing the solver or using its cache."""
+    folder = Path(folder)
+    manifest = folder / "manifest.json"
+    path = folder / PORTABLE_FILENAME
+    try:
+        if not manifest.is_file() and not path.exists():
+            return None
+        metadata = loads(manifest.read_text(encoding="utf-8-sig"))
+        replay = metadata.get("replay") if isinstance(metadata, dict) else None
+        if replay is None and not path.exists():
+            return None
+        if not isinstance(replay, dict) or replay.get("schema_version") != 1:
+            raise ValueError("回放轨迹清单缺失或版本不受支持")
+        if any(metadata.get(field) != getattr(result, field) for field in RESULT_KEYS):
+            raise ValueError("回放轨迹与所选运行不匹配")
+        validate_replay_time(replay.get("start_time_s"), result.step_index * result.config.dt_s)
+        with path.open("rb") as source, SpooledTemporaryFile(max_size=8 * 1024 * 1024) as checked:
+            digest = hashlib.sha256()
+            while chunk := source.read(1024 * 1024):
+                digest.update(chunk)
+                checked.write(chunk)
+            if digest.hexdigest() != replay.get("arrays_sha256"):
+                raise ValueError("回放轨迹文件校验值不匹配")
+            checked.seek(0)
+            arrays = read_portable_arrays(checked, result)
+        return Trajectory(result, arrays), replay["start_time_s"]
+    except (OSError, EOFError, RuntimeError, TypeError, OverflowError, zipfile.BadZipFile) as exc:
+        raise ValueError(f"无法读取回放轨迹 · {exc}") from exc
 
 
 def load_trajectory(folder, scenario, config):
@@ -138,7 +258,7 @@ def load_trajectory(folder, scenario, config):
         return None
 
 
-def generate_trajectory(scenario, config, folder, stop=None, allow=None, notify=None):
+def generate_trajectory(scenario, config, folder, stop=None, allow=None, notify=None, *, fallback=None):
     engine = initialize_continuous(scenario, config)
     agents = tuple(sorted(engine.scenario.agents, key=lambda agent: agent.agent_id))
     columns = {agent.agent_id: column for column, agent in enumerate(agents)}
@@ -187,15 +307,27 @@ def generate_trajectory(scenario, config, folder, stop=None, allow=None, notify=
         record(snapshot)
         if notify and time.monotonic() - last_notice >= .1:
             notify({"kind": "progress", "time_s": snapshot.time_s,
-                    "snapshot": snapshot, "open_exits": tuple(sorted(engine.open_ids))})
+                    "snapshot": snapshot, "open_exits": tuple(sorted(engine.open_ids)),
+                    "event_log": tuple(engine.event_log.values())})
             last_notice = time.monotonic()
     result = engine.result()
-    if result.status == "error":
-        raise RuntimeError(result.termination_reason)
     arrays = {"positions": np.asarray(positions), "velocities": np.asarray(velocities),
               "targets": np.asarray(targets), "exit_counts": np.asarray(counts),
               "open_exits": np.asarray(opened), "density_steps": np.asarray(density_steps),
               "densities": np.asarray(densities)}
+    try:
+        write_trajectory(folder, scenario, config, result, arrays)
+    except OSError:
+        if fallback is None:
+            raise
+        write_trajectory(fallback, scenario, config, result, arrays)
+        folder = fallback
+    if notify:
+        notify({"kind": "ready", "folder": str(folder)})
+    return Trajectory(result, arrays)
+
+
+def write_trajectory(folder, scenario, config, result, arrays):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     filename = uuid.uuid4().hex + ".npz"
@@ -212,13 +344,13 @@ def generate_trajectory(scenario, config, folder, stop=None, allow=None, notify=
         "key": trajectory_key(scenario, config), "result": result,
         "arrays": filename, "arrays_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
     }))
-    return Trajectory(result, arrays)
 
 
-def prepare_process(scenario, config, folder, stop, allow, connection):
+def prepare_process(scenario, config, folder, stop, allow, connection, fallback=None):
     try:
-        trace = generate_trajectory(scenario, config, folder, stop, allow, connection.send)
-        connection.send({"kind": "ready" if trace is not None else "cancelled"})
+        trace = generate_trajectory(scenario, config, folder, stop, allow, connection.send, fallback=fallback)
+        if trace is None:
+            connection.send({"kind": "cancelled"})
     except Exception as error:
         connection.send({"kind": "error", "message": str(error)})
     finally:
