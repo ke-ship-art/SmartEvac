@@ -6,6 +6,18 @@
 
 ![三出口关闭后的同秒回看：A/B 对照、左门状态与策略用时差](docs/images/r62-exit-closure.png)
 
+<details>
+<summary>更多当前界面截图（报告厅 300 人 / 策略对照 / 诊断视图 / 格网编辑器）</summary>
+
+| 场景 | 界面截图 |
+| --- | --- |
+| 报告厅 300 人 · `B-v1` 预计算轨迹与密度热力图 | ![报告厅 300 人 B-v1](docs/images/r62-auditorium-b1.png) |
+| 同输入 `nearest` / `B-v2` 策略对照 | ![A / B-v2 策略对照](docs/images/r62-strategy-comparison.png) |
+| 诊断页出口分配统计与明细表 | ![诊断视图](docs/images/r62-diagnostics.png) |
+| 格网场景编辑器多格出口分流 | ![格网编辑器多格出口分流](docs/images/grid-editor-multicell.png) |
+
+</details>
+
 ## 当前版本特性（R6.2 整理版）
 
 - **连续工作台（主界面）**：
@@ -72,7 +84,7 @@ python desktop.py --continuous-smoke <临时目录>
 python desktop.py --showcase <临时目录>
 ```
 
-> 独立打包验证（解压 `dist/SafeFlow-R6.2-Windows-x64.zip` 并在 Qt `offscreen` 下执行 `SafeFlow.exe --profile-playback`）：全部 30 组预设命中预计算缓存，观察更新率 `52.18～57.93 FPS`（中位数 `55.01 FPS`），完整校验数据见 [验证数据](docs/desktop-r62-verification.json)。
+> 独立打包验证（解压 `dist/SafeFlow-R6.2-Windows-x64.zip` 并在 Qt `offscreen` 下执行 `SafeFlow.exe --profile-playback`）：全部 30 组预设命中预计算缓存，观察更新率 `47.44～57.89 FPS`（中位数 `52.77 FPS`），完整校验数据见 [验证数据](docs/desktop-r62-verification.json)。
 
 ## 重建轨迹与打包
 

@@ -339,5 +339,283 @@
   },
   "gui_test_exit_code": 0,
   "scope": "development-machine offscreen Qt tests and standalone unpacked zip smoke/showcase checks; independent computer not verified",
-  "cache_provenance": "All 30 playback trajectories regenerated and verified against current engine_hash."
+  "cache_provenance": "All 30 playback trajectories regenerated and verified against current engine_hash.",
+  "playback_fps_summary": {
+    "combinations": 30,
+    "min_fps": 47.44,
+    "median_fps": 52.77,
+    "max_fps": 57.89
+  },
+  "playback_performance": [
+    {
+      "scene": "教室 · 200 人",
+      "policy": "B-v2",
+      "cached": true,
+      "frames": 93,
+      "observed_fps": 52.74826789305935,
+      "timer_p95_ms": 21.037700003944337,
+      "timer_max_ms": 26.17390000523301
+    },
+    {
+      "scene": "教室 · 200 人",
+      "policy": "B-v1",
+      "cached": true,
+      "frames": 95,
+      "observed_fps": 53.90618866552864,
+      "timer_p95_ms": 17.760199996700976,
+      "timer_max_ms": 25.168600004690234
+    },
+    {
+      "scene": "教室 · 200 人",
+      "policy": "nearest",
+      "cached": true,
+      "frames": 94,
+      "observed_fps": 53.318390424510326,
+      "timer_p95_ms": 16.77660000132164,
+      "timer_max_ms": 23.53439999569673
+    },
+    {
+      "scene": "报告厅 · 300 人",
+      "policy": "B-v2",
+      "cached": true,
+      "frames": 101,
+      "observed_fps": 57.25970620716613,
+      "timer_p95_ms": 17.056400000001304,
+      "timer_max_ms": 22.684399998979643
+    },
+    {
+      "scene": "报告厅 · 300 人",
+      "policy": "B-v1",
+      "cached": true,
+      "frames": 92,
+      "observed_fps": 52.185120003859076,
+      "timer_p95_ms": 17.329000002064276,
+      "timer_max_ms": 22.75989999907324
+    },
+    {
+      "scene": "报告厅 · 300 人",
+      "policy": "nearest",
+      "cached": true,
+      "frames": 98,
+      "observed_fps": 55.630267706065695,
+      "timer_p95_ms": 17.06239999475656,
+      "timer_max_ms": 19.71870000124909
+    },
+    {
+      "scene": "窄通道 · 100 人",
+      "policy": "B-v2",
+      "cached": true,
+      "frames": 99,
+      "observed_fps": 56.1842393578437,
+      "timer_p95_ms": 16.712700002244674,
+      "timer_max_ms": 17.39130000350997
+    },
+    {
+      "scene": "窄通道 · 100 人",
+      "policy": "B-v1",
+      "cached": true,
+      "frames": 96,
+      "observed_fps": 54.48102408737829,
+      "timer_p95_ms": 16.74789999378845,
+      "timer_max_ms": 21.62829999724636
+    },
+    {
+      "scene": "窄通道 · 100 人",
+      "policy": "nearest",
+      "cached": true,
+      "frames": 102,
+      "observed_fps": 57.8874950229492,
+      "timer_p95_ms": 16.492000002472196,
+      "timer_max_ms": 16.91749999736203
+    },
+    {
+      "scene": "联调 · 6 人",
+      "policy": "B-v2",
+      "cached": true,
+      "frames": 99,
+      "observed_fps": 56.16659976353275,
+      "timer_p95_ms": 16.87379999930272,
+      "timer_max_ms": 17.03230000566691
+    },
+    {
+      "scene": "联调 · 6 人",
+      "policy": "B-v1",
+      "cached": true,
+      "frames": 95,
+      "observed_fps": 53.929736552796314,
+      "timer_p95_ms": 16.892499996174593,
+      "timer_max_ms": 19.20570000220323
+    },
+    {
+      "scene": "联调 · 6 人",
+      "policy": "nearest",
+      "cached": true,
+      "frames": 92,
+      "observed_fps": 52.16675176730101,
+      "timer_p95_ms": 16.773499999544583,
+      "timer_max_ms": 17.245299997739494
+    },
+    {
+      "scene": "单人验证",
+      "policy": "B-v2",
+      "cached": true,
+      "frames": 89,
+      "observed_fps": 50.71342552074052,
+      "timer_p95_ms": 21.07160000014119,
+      "timer_max_ms": 29.008899997279514
+    },
+    {
+      "scene": "单人验证",
+      "policy": "B-v1",
+      "cached": true,
+      "frames": 93,
+      "observed_fps": 52.79721662258535,
+      "timer_p95_ms": 19.49330000206828,
+      "timer_max_ms": 31.471499998588115
+    },
+    {
+      "scene": "单人验证",
+      "policy": "nearest",
+      "cached": true,
+      "frames": 92,
+      "observed_fps": 52.43337533001198,
+      "timer_p95_ms": 23.857799998950213,
+      "timer_max_ms": 32.318699995812494
+    },
+    {
+      "scene": "反应延迟 · 8 人",
+      "policy": "B-v2",
+      "cached": true,
+      "frames": 89,
+      "observed_fps": 51.31692047164684,
+      "timer_p95_ms": 24.14390000194544,
+      "timer_max_ms": 29.15960000245832
+    },
+    {
+      "scene": "反应延迟 · 8 人",
+      "policy": "B-v1",
+      "cached": true,
+      "frames": 85,
+      "observed_fps": 48.30027869256886,
+      "timer_p95_ms": 23.166099999798462,
+      "timer_max_ms": 31.984100001864135
+    },
+    {
+      "scene": "反应延迟 · 8 人",
+      "policy": "nearest",
+      "cached": true,
+      "frames": 94,
+      "observed_fps": 53.61355041550391,
+      "timer_p95_ms": 27.14209999976447,
+      "timer_max_ms": 36.64560000470374
+    },
+    {
+      "scene": "三出口关闭演示",
+      "policy": "B-v2",
+      "cached": true,
+      "frames": 94,
+      "observed_fps": 53.373706046360624,
+      "timer_p95_ms": 23.49070000491338,
+      "timer_max_ms": 29.08410000236472
+    },
+    {
+      "scene": "三出口关闭演示",
+      "policy": "B-v1",
+      "cached": true,
+      "frames": 96,
+      "observed_fps": 54.98102633716645,
+      "timer_p95_ms": 25.18370000325376,
+      "timer_max_ms": 27.9690000024857
+    },
+    {
+      "scene": "三出口关闭演示",
+      "policy": "nearest",
+      "cached": true,
+      "frames": 93,
+      "observed_fps": 53.40905343844516,
+      "timer_p95_ms": 22.916599999007303,
+      "timer_max_ms": 29.337100000702776
+    },
+    {
+      "scene": "混合人群 · 12 人",
+      "policy": "B-v2",
+      "cached": true,
+      "frames": 93,
+      "observed_fps": 52.632641837675216,
+      "timer_p95_ms": 25.62190000026021,
+      "timer_max_ms": 32.59560000151396
+    },
+    {
+      "scene": "混合人群 · 12 人",
+      "policy": "B-v1",
+      "cached": true,
+      "frames": 96,
+      "observed_fps": 54.47758746161867,
+      "timer_p95_ms": 23.344799999904353,
+      "timer_max_ms": 31.20399999897927
+    },
+    {
+      "scene": "混合人群 · 12 人",
+      "policy": "nearest",
+      "cached": true,
+      "frames": 90,
+      "observed_fps": 51.329911877531174,
+      "timer_p95_ms": 24.231700001109857,
+      "timer_max_ms": 30.770199999096803
+    },
+    {
+      "scene": "静止障碍 · 13 人",
+      "policy": "B-v2",
+      "cached": true,
+      "frames": 88,
+      "observed_fps": 49.58080851131213,
+      "timer_p95_ms": 24.117199995089322,
+      "timer_max_ms": 32.98709999944549
+    },
+    {
+      "scene": "静止障碍 · 13 人",
+      "policy": "B-v1",
+      "cached": true,
+      "frames": 89,
+      "observed_fps": 50.14649900785346,
+      "timer_p95_ms": 23.784699995303527,
+      "timer_max_ms": 26.5782999995281
+    },
+    {
+      "scene": "静止障碍 · 13 人",
+      "policy": "nearest",
+      "cached": true,
+      "frames": 84,
+      "observed_fps": 47.50625093538693,
+      "timer_p95_ms": 26.99840000423137,
+      "timer_max_ms": 35.51910000533098
+    },
+    {
+      "scene": "出口关闭与重开",
+      "policy": "B-v2",
+      "cached": true,
+      "frames": 84,
+      "observed_fps": 47.43673867969957,
+      "timer_p95_ms": 24.23889999772655,
+      "timer_max_ms": 26.286500004061963
+    },
+    {
+      "scene": "出口关闭与重开",
+      "policy": "B-v1",
+      "cached": true,
+      "frames": 90,
+      "observed_fps": 51.330906592697175,
+      "timer_p95_ms": 22.52329999464564,
+      "timer_max_ms": 25.693900002806913
+    },
+    {
+      "scene": "出口关闭与重开",
+      "policy": "nearest",
+      "cached": true,
+      "frames": 88,
+      "observed_fps": 49.79501053994388,
+      "timer_p95_ms": 23.722699996142182,
+      "timer_max_ms": 25.82049999909941
+    }
+  ]
 }
