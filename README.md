@@ -18,7 +18,7 @@
 
 ## 直接使用 Windows 版
 
-1. 在 [GitHub Release](https://github.com/ke-ship-art/SmartEvac/releases/tag/desktop-r6.2-basic-fix) 下载 `SafeFlow-R6.2-Windows-x64.zip`。
+1. 在 [GitHub Release](https://github.com/ke-ship-art/SmartEvac/releases/tag/desktop-r6.2-ui-acceptance-2026-12-02) 下载 `SafeFlow-R6.2-Windows-x64.zip`。
 2. 在资源管理器中右键点击压缩包，选择“全部解压缩”，然后点击“提取”。
 3. 打开解压后的 `SafeFlow` 文件夹，双击 `SafeFlow.exe`。请保留同级 `_internal` 文件夹，无需安装 Python。
 

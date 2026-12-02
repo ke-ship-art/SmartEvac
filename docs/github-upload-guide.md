@@ -46,7 +46,7 @@ git push -u origin delivery/r6.2-desktop
 
 ## Windows 运行包放在哪里
 
-已交付的 `SafeFlow-R6.2-Windows-x64.zip` 应作为 GitHub Release 附件单独上传，不要放入源码仓库根目录。当前基础修复版使用标签 `desktop-r6.2-basic-fix`，发布标题 `基础修复版`。发布说明可采用 [release-notes-r62.md](release-notes-r62.md)。它与内核版本 0.7.0 是两个不同的版本号。[GitHub 大文件与 Release 说明](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)
+已交付的 `SafeFlow-R6.2-Windows-x64.zip` 应作为 GitHub Release 附件单独上传，不要放入源码仓库根目录。当前基础修复 UI 验收更新使用标签 `desktop-r6.2-ui-acceptance-2026-12-02`，发布标题 `基础修复版（UI验收更新）`。发布说明可采用 [release-notes-r62.md](release-notes-r62.md)。它与内核版本 0.7.0 是两个不同的版本号。[GitHub 大文件与 Release 说明](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)
 
 ## 上传后核对
 
