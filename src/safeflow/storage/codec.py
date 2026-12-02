@@ -2,6 +2,7 @@
 
 import json
 import math
+import re
 import types
 from dataclasses import fields, is_dataclass
 from typing import Union, get_args, get_origin, get_type_hints
@@ -93,6 +94,8 @@ def result_from_dict(value) -> RunResult:
         _fail("$.schema_version", "仅支持结果版本 1.0")
     if result.status not in TERMINAL_STATUSES:
         _fail("$.status", "结果必须处于明确终态")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", result.run_id):
+        _fail("$.run_id", "运行 ID 仅支持 1—64 位字母、数字、连字符和下划线")
     snapshot = result.final_snapshot
     if (snapshot.run_id, snapshot.step_index, snapshot.status) != (result.run_id, result.step_index, result.status):
         _fail("$.final_snapshot", "最终快照与运行标识、步号或状态不一致")

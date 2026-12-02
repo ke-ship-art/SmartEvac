@@ -39,6 +39,27 @@
         "rate_per_s": 1.5,
         "calibration_id": "e261f1832709baa362c8",
         "motion_signature": "e908720f7ea7335f49e91ca740b9537c1a6322124d6090dafe498185d290e12a"
+      },
+      {
+        "exit_id": "w05",
+        "width_m": 0.5,
+        "rate_per_s": 0.75,
+        "calibration_id": "674e1b209d597ca62d64",
+        "motion_signature": "e908720f7ea7335f49e91ca740b9537c1a6322124d6090dafe498185d290e12a"
+      },
+      {
+        "exit_id": "w15",
+        "width_m": 1.5,
+        "rate_per_s": 2.15,
+        "calibration_id": "e0aa4d944769ccd678c4",
+        "motion_signature": "e908720f7ea7335f49e91ca740b9537c1a6322124d6090dafe498185d290e12a"
+      },
+      {
+        "exit_id": "w20",
+        "width_m": 2.0,
+        "rate_per_s": 2.7,
+        "calibration_id": "943cc20dbdb2eb67a4da",
+        "motion_signature": "e908720f7ea7335f49e91ca740b9537c1a6322124d6090dafe498185d290e12a"
       }
     ]
   }

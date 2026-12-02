@@ -143,9 +143,12 @@ def summarize_runs(runs):
                 and getattr(run.result.metrics, metric) is not None for run in (a, b)
             )
             row[f"{metric}_A_minus_B"] = getattr(a.result.metrics, metric) - getattr(b.result.metrics, metric) if complete else None
+        event_eligible = a is not None and b is not None and all(
+            run.result.status not in ("cancelled", "error") for run in (a, b)
+        )
         row["same_actual_event_steps"] = bool(
-            a and b and [(e.event_id, e.actual_step) for e in a.result.event_log]
-            == [(e.event_id, e.actual_step) for e in b.result.event_log]
+            event_eligible and [(e.event_id, e.status, e.actual_step) for e in a.result.event_log]
+            == [(e.event_id, e.status, e.actual_step) for e in b.result.event_log]
         )
         differences.append(row)
     return raw_rows, summary, differences
@@ -207,7 +210,7 @@ def run_matrix(matrix_path, output_dir, *, development=False, resume=False, canc
 
 
 def _run_matrix(matrix_path, output_dir, *, development=False, resume=False, cancel_token=None, progress=None):
-    matrix = loads(Path(matrix_path).read_text(encoding="utf-8"))
+    matrix = loads(Path(matrix_path).read_text(encoding="utf-8-sig"))
     if matrix.get("schema_version") != "1.0":
         raise ValueError("仅支持实验矩阵版本 1.0")
     seeds = matrix["development_seeds" if development else "formal_seeds"]
@@ -223,7 +226,7 @@ def _run_matrix(matrix_path, output_dir, *, development=False, resume=False, can
     identity = canonical_hash({"matrix": matrix, "development": development, "program_version": "0.1.0", "implementation_hash": code_hash})
     manifest_path = output / "manifest.json"
     if resume and manifest_path.exists():
-        manifest = loads(manifest_path.read_text(encoding="utf-8"))
+        manifest = loads(manifest_path.read_text(encoding="utf-8-sig"))
         if manifest.get("experiment_hash") != identity:
             raise ValueError("实验矩阵与已有输出不一致，请指定新目录")
     elif resume and any(path.name != ".lock" for path in output.iterdir()):
@@ -259,7 +262,7 @@ def _run_matrix(matrix_path, output_dir, *, development=False, resume=False, can
             for config in configs:
                 path = output / "runs" / f"{spec['condition_id']}-{seed}-{config.strategy}.json"
                 if path.exists():
-                    cached = result_from_dict(loads(path.read_text(encoding="utf-8")))
+                    cached = result_from_dict(loads(path.read_text(encoding="utf-8-sig")))
                     _verify_cached(cached, scenario, config)
                     if cached.status not in ("cancelled", "error"):
                         runs.append(ExperimentRun(spec["condition_id"], seed, config.strategy, cached))
@@ -297,7 +300,8 @@ def _run_matrix(matrix_path, output_dir, *, development=False, resume=False, can
                 "mean_A_minus_B": statistics.mean(values) if values else None,
                 "sd_A_minus_B": statistics.stdev(values) if len(values) > 1 else None,
             })
-    write_csv(output / "paired_summary.csv", paired_summary, list(paired_summary[0]))
+    if paired_summary:
+        write_csv(output / "paired_summary.csv", paired_summary, list(paired_summary[0]))
     error_count = sum(run.result.status == "error" for run in runs)
     manifest.update({
         "saved_runs": len(runs), "cancelled": cancelled, "error_runs": error_count,

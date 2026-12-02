@@ -41,8 +41,10 @@ except RuntimeError as error:
 else:
     raise SystemExit("Runtime invariant guard disappeared")
 '''.replace("FAULT", repr(fault))
+    extra_py = os.environ.get("PYTHONPATH", "")
+    py_path = os.pathsep.join([str(ROOT / "src"), *(p for p in [extra_py] if p)])
     completed = subprocess.run([sys.executable, "-O", "-c", code], cwd=ROOT,
-                               env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
+                               env={**os.environ, "PYTHONPATH": py_path},
                                capture_output=True, text=True, timeout=30)
     assert completed.returncode == 0, completed.stderr or completed.stdout
 

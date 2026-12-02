@@ -9,8 +9,20 @@ from ..storage.models import AgentInit, Exit, ExitCloseEvent, Scenario
 def room(width=32, height=24, *, exit_count=2, exit_width=2, scenario_id="room"):
     if not 1 <= exit_count <= 4:
         raise ValueError("出口数量必须为 1—4")
+    if width < 3 or height < 3:
+        raise ValueError("地图宽和高至少为 3 格")
+    if exit_width < 1:
+        raise ValueError("出口宽度至少为 1 格")
+    if exit_count * exit_width + (exit_count - 1) > width - 2:
+        raise ValueError("地图宽度不足以容纳互不相邻的出口")
     grid = [[1 if x in (0, width - 1) or y in (0, height - 1) else 0 for x in range(width)] for y in range(height)]
-    starts = [3] if exit_count == 1 else [round(3 + i * (width - exit_width - 6) / (exit_count - 1)) for i in range(exit_count)]
+    use_wide_margin = (
+        width - exit_width - 6 >= (exit_count - 1) * (exit_width + 1)
+        and (exit_count > 1 or width >= exit_width + 4)
+    )
+    margin = 3 if use_wide_margin else 1
+    span = width - exit_width - 2 * margin
+    starts = [margin] if exit_count == 1 else [round(margin + i * span / (exit_count - 1)) for i in range(exit_count)]
     exits = []
     for i, start in enumerate(starts):
         cells = tuple((start + offset, 0) for offset in range(exit_width))

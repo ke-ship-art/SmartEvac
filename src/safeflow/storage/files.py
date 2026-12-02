@@ -2,6 +2,7 @@
 import csv
 import io
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -46,7 +47,12 @@ def save_result(path, result):
 def export_bundle(folder, result, calibrations=None):
     """A new run subdirectory avoids overwriting unrelated user files."""
     from ..reporting.html import render_report
-    root = Path(folder) / ('run_' + result.run_id)
+    if not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', result.run_id):
+        raise ValueError('运行 ID 无法用于目录名')
+    base = Path(folder).resolve()
+    root = (base / ('run_' + result.run_id)).resolve()
+    if not root.is_relative_to(base) or root == base:
+        raise ValueError('运行结果包路径越界')
     if root.exists():
         raise FileExistsError('该运行结果包已存在，请选择其他目录')
     root.mkdir(parents=True)

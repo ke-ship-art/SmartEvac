@@ -124,6 +124,22 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual(resumed["saved_runs"], 2)
         self.assertEqual(before, (output / "runs" / "tiny-0-A.json").read_bytes())
 
+    def test_matrix_handles_empty_conditions_bom_and_failed_events(self):
+        from safeflow.storage.models import EventRecord
+        matrix = {"schema_version": "1.0", "dt_s": 0.25, "max_steps": 10,
+                  "formal_seeds": [0], "development_seeds": [1], "conditions": []}
+        path = self.root / "matrix-bom.json"
+        path.write_text(dumps(matrix), encoding="utf-8-sig")
+        manifest = run_matrix(path, self.root / "out-empty", development=True)
+        self.assertEqual(manifest["expected_runs"], 0)
+        self.assertTrue(manifest["complete"])
+
+        base = run_headless(verification_scene())
+        failed = replace(base, status="error", event_log=(EventRecord("ev1", "e1", 0, None, "failed"),))
+        cancelled = replace(base, status="cancelled", event_log=(EventRecord("ev1", "e1", 0, None, "pending"),))
+        _, _, diffs = summarize_runs([ExperimentRun("c1", 0, "A", failed), ExperimentRun("c1", 0, "B", cancelled)])
+        self.assertFalse(diffs[0]["same_actual_event_steps"])
+
 
 if __name__ == "__main__":
     unittest.main()

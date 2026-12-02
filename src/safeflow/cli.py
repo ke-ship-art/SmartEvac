@@ -17,7 +17,7 @@ from .storage.models import SimulationConfig, to_dict
 
 
 def _read_scenario(path):
-    return scenario_from_dict(loads(Path(path).read_text(encoding="utf-8")))
+    return scenario_from_dict(loads(Path(path).read_text(encoding="utf-8-sig")))
 
 
 def make_samples(output):
@@ -119,7 +119,7 @@ def main(argv=None):
             make_samples(args.output)
         elif args.command == "run":
             scenario = _read_scenario(args.scenario)
-            config = config_from_dict(loads(Path(args.config).read_text(encoding="utf-8"))) if args.config else SimulationConfig()
+            config = config_from_dict(loads(Path(args.config).read_text(encoding="utf-8-sig"))) if args.config else SimulationConfig()
             result = run_headless(scenario, config, cancel)
             atomic_write(args.output, dumps(result))
             print(dumps({"status": result.status, "metrics": result.metrics, "logical_digest": result.logical_digest}))
@@ -136,12 +136,12 @@ def main(argv=None):
                 ) from error
             from .continuous.codec import config_from_dict as continuous_config
             from .continuous.codec import scenario_from_dict as continuous_scenario
-            raw = loads(Path(args.scenario).read_text(encoding="utf-8"))
+            raw = loads(Path(args.scenario).read_text(encoding="utf-8-sig"))
             if isinstance(raw, dict) and raw.get("schema_version") == "1.0":
                 scenario = from_grid_scenario(scenario_from_dict(raw), source_dt_s=args.source_dt)
             else:
                 scenario = continuous_scenario(raw)
-            config = continuous_config(loads(Path(args.config).read_text(encoding="utf-8"))) if args.config else ContinuousConfig()
+            config = continuous_config(loads(Path(args.config).read_text(encoding="utf-8-sig"))) if args.config else ContinuousConfig()
             from .continuous.diagnostics import Diagnostics
             diagnostics = Diagnostics() if args.diagnostics else None
             result = run_continuous_headless(scenario, config, cancel, diagnostics=diagnostics)
@@ -166,9 +166,9 @@ def main(argv=None):
             from .continuous.policies import population_profile
             profile = None
             if args.scenario:
-                scene = continuous_scenario(loads(Path(args.scenario).read_text(encoding="utf-8")))
+                scene = continuous_scenario(loads(Path(args.scenario).read_text(encoding="utf-8-sig")))
                 profile = population_profile(scene.agents)
-            config = continuous_config(loads(Path(args.config).read_text(encoding="utf-8"))) if args.config else None
+            config = continuous_config(loads(Path(args.config).read_text(encoding="utf-8-sig"))) if args.config else None
             measured = calibrate(args.width, config=config, population=profile)
             atomic_write(args.output, dumps(measured))
             print(dumps(measured.rate))

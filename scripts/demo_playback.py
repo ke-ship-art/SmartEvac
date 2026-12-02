@@ -98,6 +98,7 @@ class PlaybackWorker(DemoWorker):
             event_log=self.trace.result.event_log if self.trace else self.event_log,
             duration_s=self.trace.duration if self.trace else None,
             saving=saving, save_error=self.save_error,
+            series=self.trace.result.series if self.trace else (),
         )
         self.send_frame(frame)
         if saving:
@@ -192,10 +193,10 @@ class PlaybackWorker(DemoWorker):
     def run(self):
         try:
             while True:
-                # Windows can round a 33 ms queue wait up to a 47 ms tick,
-                # creating visible 20 FPS judder. Let the Qt display clock
-                # consume the latest verified snapshot at its own cadence.
-                timeout = .015 if self.playing or self.process is not None else None
+                # Windows timer quantization (15.6 ms ticks) can round a 15 ms
+                # queue wait up to ~31 ms (~31 FPS). Polling at 8 ms keeps the
+                # latest verified snapshot ahead of the 16 ms Qt display clock.
+                timeout = .008 if self.playing or self.process is not None else None
                 try:
                     generation, action, payload = self.commands.get(timeout=timeout)
                 except queue.Empty:

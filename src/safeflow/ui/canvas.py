@@ -2,6 +2,7 @@ from time import monotonic
 from PySide6.QtCore import Qt, Signal, QRectF, QTimer, QPointF
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QGraphicsView, QGraphicsScene, QGraphicsItem
+from .theme import density_color
 
 
 class MapItem(QGraphicsItem):
@@ -27,11 +28,11 @@ class MapItem(QGraphicsItem):
         for y, row in enumerate(s.grid):
             for x, cell in enumerate(row):
                 color = QColor({0:'#f5f8fc', 1:'#394b63', 2:'#18a889'}[cell])
-                if cell == 0 and self.show_heat and density and density[y][x] is not None:
-                    ratio = max(0, min(1, density[y][x]/4))
-                    color = QColor.fromHsvF((1-ratio)*.6, .55, 1)
                 painter.setBrush(color)
                 painter.drawRect(QRectF(x*20, y*20, 20, 20))
+                if cell == 0 and self.show_heat and density and density[y][x] is not None:
+                    painter.setBrush(density_color(density[y][x]))
+                    painter.drawRect(QRectF(x*20, y*20, 20, 20))
         painter.setPen(Qt.PenStyle.NoPen)
         targets = dict(self.snapshot.target_exit_ids) if self.snapshot else {}
         palette = ['#2463eb', '#e28b20', '#8b5cf6', '#e44973']

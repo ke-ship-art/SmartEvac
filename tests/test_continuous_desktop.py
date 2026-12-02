@@ -28,9 +28,9 @@ def until(p,seconds=30):
     assert p()
 
 
-def click_replay_event(window,index,*,after=True,overview=False):
-    timeline=window.exit_overview if overview else window.timeline
-    point=timeline.marker_positions()[index][1].toPoint() if overview else timeline.event_position(index)
+def click_replay_event(window,index,*,after=True):
+    timeline=window.timeline
+    point=timeline.event_position(index)
     if after:
         QTest.mouseClick(timeline,Qt.MouseButton.LeftButton,pos=point)
         return
@@ -98,12 +98,25 @@ def test_history_pair_and_report_preserve_provenance(tmp_path):
     assert not (tmp_path/'other').exists()
 
 def test_csv_diagnostics_preview(window):
+    assert '平移' not in window.view.toolTip()
     window.diag_dir=asset_root()/'scenarios/continuous/interface-check/diagnostics-B2'
     window.show_diagnostics()
     assert window.diag_table.rowCount()>0
     window.diag_type.setCurrentIndex(1)
     assert window.diag_table.columnCount()>0
     assert 'switch_events' in window.diag_info.text()
+    idx_agent=window.diag_type.findData('agent_summary')
+    assert idx_agent>=0
+    window.diag_type.setCurrentIndex(idx_agent)
+    x_range=window.diag_plot.getViewBox().viewRange()[0]
+    assert x_range[0]<0<x_range[1]
+    levels=window.diag_plot.getAxis('bottom')._tickLevels
+    assert levels and (0,'0 次') in levels[0]
+    idx_assign=window.diag_type.findData('assignment_series')
+    assert idx_assign>=0
+    window.diag_type.setCurrentIndex(idx_assign)
+    assert window.diag_plot.getViewBox().state['limits']['xLimits'][0]==0
+    assert window.diag_plot.getAxis('bottom')._tickLevels is None
 
 def test_presets_reset_generation_and_dimension(window):
     old=window.generation
@@ -336,8 +349,8 @@ def test_closure_demo_jumps_and_switches_policies_at_same_time(window):
     until(lambda:window.map.snapshot and window.map.snapshot.time_s==window.timeline.events[0].jump_s)
     closed=window.map.snapshot.time_s
     assert '左门' not in window.map.opened and '已生效' in window.event_label.text()
-    assert window.exit_overview.isVisible()
-    until(lambda:len(window.exit_overview.visible_exits())==3)
+    assert not window.map_details.isVisible()
+    assert len(window.timeline.events)==1
     table=window.exit_table
     until(lambda:window.event_label.geometry().top()>table.geometry().bottom())
     for key in ('out','remaining','t95','t100'):
@@ -393,12 +406,11 @@ def test_custom_exit_ids_are_not_translated_even_when_preset_id_is_reused(window
                                     for door in scene.exits),
                    events=(ExitEvent('close-right-wall','left',1.),))
     window.apply_scene(custom,policy='nearest',config=DEFAULT_CONFIG)
-    until(lambda:window.map.data==custom and bool(window.exit_overview.events))
+    until(lambda:window.map.data==custom and window.event_label.text().startswith('left关闭'))
     assert window.exit_table.item(0,0).text()=='right'
     assert window.exit_table.item(1,0).text()=='left'
     assert window.exit_table.item(1,0).toolTip()=='left · 右墙'
     assert '前往 left' in window.map_legend.toolTip()
-    assert window.exit_overview.events[0].label.startswith('left 关闭')
     assert window.event_label.text().startswith('left关闭')
 
 
@@ -479,38 +491,31 @@ def test_adjacent_north_door_labels_fit_after_resizing_workbench(window):
 
 
 def test_close_replay_markers_offer_both_events(app):
-    from safeflow.ui.replay_timeline import ExitEventOverview, ReplayEvent, ReplayTimeline
+    from safeflow.ui.replay_timeline import ReplayEvent, ReplayTimeline
 
     events=(ReplayEvent('close','left','左门关闭 · 1.00 秒',1.,1.02,False,1.,1.02,True),
             ReplayEvent('open','left','左门重开 · 1.06 秒',1.06,1.08,True,1.06,1.08,True))
     slider=ReplayTimeline()
     slider.setRange(0,10000)
     slider.set_events(events)
-    overview=ExitEventOverview()
-    overview.set_frame((('top','上门'),('left','左门')),events,0.,100.,interactive=True)
-    for widget in (slider,overview):
-        widget.resize(250,57)
-        widget.show()
-        requested=[]
-        widget.event_requested.connect(lambda key,after:requested.append((key,after)))
-        if widget is slider:
-            position=slider.event_position(0)+QPoint(8,0)
-        else:
-            assert overview.visible_exits()==(('left','左门'),) and '另 1 个出口' in overview.heading()
-            position=overview.marker_positions()[0][1].toPoint()+QPoint(8,0)
+    slider.resize(250,57)
+    slider.show()
+    requested=[]
+    slider.event_requested.connect(lambda key,after:requested.append((key,after)))
+    position=slider.event_position(0)+QPoint(8,0)
 
-        def choose():
-            menu=app.activePopupWidget()
-            if menu:
-                action=next((entry for entry in menu.actions() if entry.text()=='左门重开 · 1.06 秒 · 事件后'),None)
-                if action:
-                    action.trigger()
-                menu.close()
+    def choose():
+        menu=app.activePopupWidget()
+        if menu:
+            action=next((entry for entry in menu.actions() if entry.text()=='左门重开 · 1.06 秒 · 事件后'),None)
+            if action:
+                action.trigger()
+            menu.close()
 
-        QTimer.singleShot(0,choose)
-        QTest.mouseClick(widget,Qt.MouseButton.LeftButton,pos=position)
-        assert requested==[(1 if widget is slider else 'open',True)]
-        widget.close()
+    QTimer.singleShot(0,choose)
+    QTest.mouseClick(slider,Qt.MouseButton.LeftButton,pos=position)
+    assert requested==[(1,True)]
+    slider.close()
 
 
 def test_research_history_and_failed_import_keep_views_consistent(window,tmp_path):
@@ -865,7 +870,7 @@ def test_comparison_replay_uses_shared_bookmark_and_adopts_only_verified_pair(wi
         until(lambda:clean.file_job is None)
         assert not warnings and clean.map.snapshot.time_s==pytest.approx(1.02)
         assert clean.bookmark_button.text()=='共同保存 1.02 秒'
-        until(lambda:len(clean.exit_overview.visible_exits())==3)
+        assert not clean.map_details.isVisible() and len(clean.timeline.events)==1
         table=clean.exit_table
         monitor=table.parentWidget()
         assert monitor.height()>=monitor.minimumSizeHint().height()
@@ -886,18 +891,13 @@ def test_comparison_replay_uses_shared_bookmark_and_adopts_only_verified_pair(wi
         clean.pair_select.activated.emit(1)
         assert clean.map.snapshot.time_s==pytest.approx(1.02)
         assert table.item(0,2).text()=='15' and table.item(1,2).text()=='5' and table.item(2,1).text()=='已关闭'
-        click_replay_event(clean,0,after=False,overview=True)
-        assert clean.map.snapshot.time_s==pytest.approx(1.) and '左门' in clean.map.opened
-        click_replay_event(clean,0,overview=True)
-        assert clean.map.snapshot.time_s==pytest.approx(1.02) and '左门' not in clean.map.opened
         click_replay_event(clean,0,after=False)
         click_replay_event(clean,0)
         assert clean.map.snapshot.time_s==pytest.approx(1.02) and '左门' not in clean.map.opened
         clean.resize(894,464)
         until(lambda:clean.compact_summary.isVisible())
         assert 'B-v2 快 2.10 秒' in clean.compact_summary.text()
-        assert clean.exit_overview.isVisible() and clean.exit_overview.visible_exits()[0]==('左门','左门')
-        assert '另 2 个出口' in clean.exit_overview.heading()
+        assert len(clean.timeline.events)==1
         view=clean.view
         until(lambda:not clean.map_area.fit_timer.isActive() and len(list(view.exit_annotations()))==3)
         annotations=list(view.exit_annotations())
@@ -947,3 +947,241 @@ def test_comparison_replay_uses_shared_bookmark_and_adopts_only_verified_pair(wi
         until(lambda:clean.file_job is None)
         clean.close()
         until(lambda:not clean.retiring)
+
+
+def test_responsive_720p_and_widescreen_columns_preserve_full_tables(window):
+    window.resize(1280,720)
+    until(lambda:window.view.isVisible() and window.plot.isVisible() and not window.content_views.compact)
+    assert window.plot.height()>=240
+    assert not window.map_details.isVisible()
+    assert window.compare_button.text()=='A / B-v2 对照' and window.compare_button.icon().isNull()
+    assert window.demo_panel_button.isVisible() and window.demo_panel_button.text()=='关门 A / B-v2 演示'
+    assert window.editor_button.isVisible() and window.editor_button.text()=='格网编辑器'
+    assert window.reset_action.isVisible() and window.reset_action.text()=='重置'
+    assert window.primary.x()<window.reset_action.x()<window.step_button.x()
+    assert not window.pause_button.isVisible() and not window.cancel_button.isVisible()
+    assert window.export_menu.title()=='导出'
+    assert not window.pair_button.isVisible() and not window.editor_action.isVisible()
+
+    window.command('play')
+    until(lambda:window.play_requested and window.primary.text()=='暂停' and window.reset_action.text()=='重置' and window.reset_action.isEnabled())
+    window.primary.click()
+    until(lambda:not window.play_requested and window.primary.text()=='继续')
+    window.reset_action.click()
+    until(lambda:not window.engaged and not window.play_requested and window.primary.text()=='开始仿真' and not window.reset_action.isEnabled())
+
+    window.resize(1650,800)
+    until(lambda:window.content_views.columns and window.view.isVisible())
+    window.content_views.show_tab(RESULTS_TAB)
+    until(lambda:window.stats.isVisible())
+    assert not window.stats.horizontalScrollBar().isVisible()
+    assert window.stats.horizontalHeader().length()==window.stats.viewport().width()
+
+
+def test_single_person_zero_evacuation_keeps_zero_and_one_y_ticks(window):
+    from PySide6.QtGui import QImage,QPainter
+
+    window.mode.setCurrentIndex(0)
+    window.scenes.setCurrentIndex(4)
+    window.speed.setCurrentText('10×')
+    window.reset()
+    until(lambda:window.map.data is not None and window.map.data.scenario_id=='continuous-single')
+    window.command('play')
+    until(lambda:window.last_frame and window.last_frame.snapshot and window.last_frame.snapshot.time_s>=0.5)
+    window.command('pause')
+    until(lambda:window.last_frame and not window.last_frame.playing)
+    assert window.last_frame.snapshot.evacuated_count==0
+    probe=QImage(64,64,QImage.Format.Format_RGB32)
+    with QPainter(probe) as painter:
+        specs=window.plot.getAxis('left').generateDrawSpecs(painter)
+    assert specs[-1] and [label for _,_,label in specs[-1]]==['0','1']
+
+
+def test_mixed_preset_localizes_labels_and_zoom_buttons_scale_map(window):
+    window.mode.setCurrentIndex(0)
+    window.scenes.setCurrentIndex(7)
+    window.reset()
+    until(lambda:window.map.data is not None and window.map.data.scenario_id=='mixed-open-41')
+    assert window.map_caption.text().startswith('混合人群 · 开放双门')
+    assert {window.exit_table.item(row,0).text() for row in range(2)}=={'左门','右门'}
+    until(lambda:not window.map_area.fit_timer.isActive() and window.view.transform().m11()>0)
+    before=window.view.transform().m11()
+    window.zoom_in_button.click()
+    assert window.view.transform().m11()>before
+    window.zoom_out_button.click()
+    assert window.view.transform().m11()<before*1.25
+
+
+def test_diagnostics_headers_and_stage_values_are_localized(window):
+    window.diagnose.setChecked(True)
+    window.speed.setCurrentText('10×')
+    window.command('play')
+    until(lambda:window.active_record and window.active_record.diagnostics,seconds=40)
+    window.content_views.show_tab(DIAGNOSTICS_TAB)
+    window.diag_type.setCurrentIndex(0)
+    until(lambda:window.diag_table.isVisible() and window.diag_table.rowCount()>0)
+    headers=[window.diag_table.horizontalHeaderItem(i).text() for i in range(window.diag_table.columnCount())]
+    assert headers[:4]==['仿真步','时间（秒）','采样阶段','出口']
+    assert window.diag_table.item(0,2).text()=='步末采样'
+    assert window.diag_table.horizontalHeader().stretchLastSection()
+
+
+def test_live_clock_live_t95_and_multi_row_history_table(window):
+    assert window.diagnose.isChecked()
+    assert window.live_clock.isVisible() and window.live_clock.text()=='0.00 秒'
+
+    window.mode.setCurrentIndex(0)
+    window.scenes.setCurrentIndex(0)
+    window.speed.setCurrentText('10×')
+    window.reset()
+    until(lambda:window.last_frame and window.last_frame.duration_s is not None)
+    window.tabs.setCurrentIndex(DIAGNOSTICS_TAB)
+    assert window.diag_empty.isVisible() and window.diag_actions.isVisible()
+
+    # Jump to 95.5% evacuated frame before end of classroom playback and confirm live T95 updates immediately.
+    window.seek(72.0)
+    until(lambda:window.map.snapshot and window.map.snapshot.evacuated_count>=190)
+    assert window.live_clock.text()==f'{window.map.snapshot.time_s:.2f} 秒'
+    assert window.kpis['t95'].text()!='—'
+
+    window.jump_to_end()
+    until(lambda:len(window.records)==1)
+    window.policy.setCurrentIndex(2)
+    window.start_new()
+    until(lambda:len(window.records)==2,seconds=45)
+    window.tabs.setCurrentIndex(RESULTS_TAB)
+    assert not window.recent.isVisible()
+    assert not window.result_controls.isVisible()
+    assert not window.pair_info.isVisible()
+    assert window.stats.isVisible() and window.stats.rowCount()==2
+    assert not window.stats.horizontalScrollBar().isVisible()
+    first_id=window.stats.item(1,0).data(Qt.ItemDataRole.UserRole)
+    window.review_result_row(1,0)
+    assert window.visible_record().result.run_id==first_id
+
+
+def test_open_grid_scene_replaces_engaged_run_and_cold_status_explains_speed(window):
+    from dataclasses import replace
+    from safeflow.application.editing import paint_cell
+    from safeflow.application.scenarios import bottleneck
+    from safeflow.core.generation import generate_population
+
+    # While an active simulation is engaged or paused on screen, sending a new grid scene switches immediately.
+    until(lambda:window.last_frame and window.last_frame.snapshot)
+    window.command('step')
+    until(lambda:window.engaged)
+
+    edited=bottleneck(1)
+    edited=paint_cell(edited,30,8,'wall')
+    edited=paint_cell(edited,10,23,'exit')
+    edited=generate_population(edited,40,3)
+    window.open_grid_scene(edited)
+    until(lambda:window.map.data and len(window.map.data.agents)==40 and len(window.map.data.exits)==2)
+    assert not window.settings_pending
+
+    # Cold playback status clearly notes physical speed vs selected replay multiplier.
+    window.mode.setCurrentIndex(0)
+    window.speed.setCurrentText('10×')
+    window.custom=replace(window.active_settings[0],scenario_id='cold-speed-note-check')
+    window.reset()
+    window.command('play')
+    until(lambda:window.last_frame and window.last_frame.preparing and window.last_frame.calculated_time_s>0)
+    assert '10× 回放' in window.status.text() and '全力推进' in window.status.text()
+    window.cancel()
+    until(lambda:not window.retiring)
+
+
+def test_controls_visibility_demo_action_seek_retired_stats_retry_and_editor_close(window,tmp_path,monkeypatch):
+    from PySide6.QtWidgets import QToolButton
+    from safeflow.ui.continuous_services import RunRecord
+
+    # Bug 3: medium width keeps demo action accessible in the '更多' menu.
+    window.resize(1024,720)
+    until(lambda:not window.content_views.compact and not window.demo_panel_button.isVisible())
+    assert not window.demo_launch.isVisible() and window.demo_menu_action.isVisible()
+
+    # Bug 1: group_select becomes visible once pairs exist, and pair_select stays visible in compact mode.
+    root=asset_root()/'scenarios/continuous/interface-check'
+    rec_a=RunRecord(read_result(root/'result-A.json'),'导入结果',root/'result-A.json')
+    rec_b=RunRecord(read_result(root/'result-B2.json'),'导入结果',root/'result-B2.json')
+    window.records[rec_a.result.run_id]=rec_a
+    window.records[rec_b.result.run_id]=rec_b
+    window.active_pair,_=window.register_pair(rec_a,rec_b)
+    window.active_record=rec_b
+    window.content_views.show_tab(RESULTS_TAB)
+    window.update_controls()
+    until(lambda:window.result_controls.isVisible() and window.group_select.isVisible())
+
+    # Bug 9: retry_save retries active record save_error before stale failed_save.
+    stale_calls=[]
+    rec_b.path=tmp_path/'recovered-b.json'
+    rec_b.save_error='disk error'
+    window.failed_save=lambda:stale_calls.append('stale')
+    window.retry_save()
+    assert not stale_calls and not rec_b.save_error and rec_b.path.is_file()
+
+    # Compact layout makes pair_select visible inside result_controls.
+    window.resize(900,720)
+    until(lambda:window.content_views.compact and window.result_controls.isVisible() and window.pair_select.isVisible())
+
+    # Bug 2: seek before play engages playback and slices precomputed curve up to seek time.
+    window.resize(1280,820)
+    window.mode.setCurrentIndex(0)
+    window.scenes.setCurrentIndex(0)
+    window.reset()
+    until(lambda:window.last_frame and window.last_frame.duration_s is not None)
+    window.seek(72.0)
+    until(lambda:window.engaged and window.times and window.times[-1]>=71.9)
+    assert window.reset_action.isEnabled() and len(window.times)>10
+
+    # Bug 4: retiring a live run via reset publishes the recovered cancelled run in stats.
+    window.mode.setCurrentIndex(1)
+    window.scenes.setCurrentIndex(3)
+    window.reset()
+    until(lambda:window.last_frame and window.last_frame.snapshot is not None)
+    window.command('play')
+    until(lambda:window.last_frame and window.last_frame.snapshot and window.last_frame.snapshot.step_index>=5)
+    before=len(window.records)
+    window.reset_current()
+    until(lambda:len(window.records)>before and not window.retiring)
+    assert window.stats.rowCount()==len(window.records)
+
+    # Bug 10: closing ContinuousWindow closes opened MainWindow editors cleanly.
+    window.open_editor()
+    editor=window.editors[0]
+    editor_destroyed=[]
+    editor.destroyed.connect(lambda _=None:editor_destroyed.append(True))
+    assert editor.isVisible()
+    window.close()
+    until(lambda:not window.isVisible() and not window.editors)
+    assert editor_destroyed and not window.editors
+
+
+def test_grid_15m_exit_supports_bv2_and_invalid_config_alerts_on_click(window,monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    from safeflow.application.editing import paint_cell
+    from safeflow.application.scenarios import auditorium
+    from safeflow.continuous.models import Exit as CExit, ContinuousScenario, AgentInit as CPerson
+    from safeflow.core.generation import generate_population
+
+    # 3-cell (1.5m) custom grid exit switches cleanly to B-v2 & Live mode without stalling on '按新设置运行'.
+    grid_scene=auditorium()
+    grid_scene=paint_cell(grid_scene,grid_scene.width-1,10,'exit')
+    grid_scene=paint_cell(grid_scene,grid_scene.width-1,11,'exit')
+    grid_scene=paint_cell(grid_scene,grid_scene.width-1,12,'exit')
+    grid_scene=generate_population(grid_scene,20,0)
+    window.open_grid_scene(grid_scene)
+    until(lambda:window.map.data and len(window.map.data.exits)==3)
+    window.mode.setCurrentIndex(1)
+    window.policy.setCurrentIndex(0)  # B-v2
+    assert not window.settings_pending and window.active_policy=='B-v2' and window.mode.currentIndex()==1
+
+    # Uncalibrated exit width (e.g. 2.5m) shows warning badge and alerts on clicking '按新设置运行'.
+    warnings=[]
+    monkeypatch.setattr(QMessageBox,'warning',lambda *args:warnings.append((args[1],args[2])))
+    custom_25=ContinuousScenario('w25','2.5m 出口',10.,8.,(),(CExit('e1','right',2.,4.5),),(CPerson('p1',3.,3.),))
+    window.apply_scene(custom_25,policy='nearest',immediate=True)
+    window.policy.setCurrentIndex(0)
+    assert window.settings_pending and window.stage.text()=='待调整' and window.primary.text()=='按新设置运行'
+    window.primary.click()
+    assert warnings and '服务率标定' in warnings[-1][1]

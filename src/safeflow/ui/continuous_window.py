@@ -1,4 +1,5 @@
 """Qt workbench for the independently versioned metre-based engine."""
+import bisect
 import csv
 import math
 import queue
@@ -11,23 +12,27 @@ from datetime import datetime
 from functools import lru_cache
 from html import escape
 from pathlib import Path
-from PySide6.QtCore import QEvent, Qt, QTimer, QRectF, QPointF, QSignalBlocker
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QKeySequence, QPainter, QPen, QPolygonF, QShortcut
+from PySide6.QtCore import QEvent, Qt, QTimer, QRectF, QPointF, QLineF, QSignalBlocker, QSize
+from PySide6.QtGui import QAction, QBrush, QColor, QFont, QFontMetrics, QKeySequence, QPainter, QPen, QPolygonF, QShortcut
 from PySide6.QtWidgets import (QMainWindow,QWidget,QVBoxLayout,QHBoxLayout,QPushButton,QLabel,QComboBox,
     QFileDialog,QMessageBox,QGraphicsView,QGraphicsScene,QGraphicsItem,QSplitter,QTabWidget,QTableWidget,
-    QTableWidgetItem,QCheckBox,QHeaderView,QApplication,QProgressBar,QFrame,QGridLayout,QMenu,QSizePolicy,
-    QStyle,QStyleOptionButton,QToolButton,QBoxLayout)
+    QTableWidgetItem,QHeaderView,QApplication,QProgressBar,QFrame,QGridLayout,QMenu,QSizePolicy,
+    QToolButton,QBoxLayout)
 import pyqtgraph as pg
 from .continuous_services import (
-    COMPARISON_REPLAY_FILE, DIAGNOSTIC_TABLES, TERMINAL_NAMES, RunRecord, asset_root, checked_diagnostics,
-    comparison_end_time, comparison_issues, comparison_summary, completion_text, export_result, initial_difference, mobile_completion,
+    COMPARISON_REPLAY_FILE, DIAGNOSTIC_TABLES, POLICY_TOOLTIPS, TERMINAL_NAMES, RunRecord, asset_root,
+    checked_diagnostics, comparison_end_time, comparison_issues, comparison_summary, completion_text,
+    diagnostic_cell_text, diagnostic_column_label, export_result, initial_difference, mobile_completion,
     export_comparison_replay, number, policy_color, policy_name, read_history_package,
     read_local_trajectory, report_html,
 )
-from .theme import apply_light_theme
+from .theme import (
+    DENSITY_GRADIENT_CSS, WorkbenchCheckBox, apply_light_theme, density_color, readable_label_color,
+    vector_icon,
+)
 from .fonts import ensure_font
 from .map_labels import layout_wall_labels
-from .replay_timeline import ExitEventOverview, ReplayEvent, ReplayTimeline
+from .replay_timeline import ReplayEvent, ReplayTimeline
 from .workbench_views import WorkbenchViews
 from ..storage.files import atomic_text,load_scenario
 from ..storage.codec import dumps,loads
@@ -50,11 +55,16 @@ MODES=('预计算回放','现场重算')
 EXIT_COLORS=('#245dc1','#b85413','#784bb1','#077c83','#9d375e','#766122')
 CLOSURE_SCENE='desktop-r5/three-exit-closure.json'
 DEFAULT_CONFIG=ROOT/'scenarios/continuous/demo-config.json'
-DOOR_ALIAS_PRESETS={
-    'interface-check':'interface-check/scenario.json',
-    'continuous-single':'single-person.json',
+PRESET_DISPLAY_MAP={
+    'interface-check':('interface-check/scenario.json','六人连续接口核对',{'left':'左门','right':'右门'}),
+    'continuous-single':('single-person.json','连续空间单人验证',{'right':'右门'}),
+    'classroom-200':('classroom-200.json','教室',{'e1':'1号出口','e2':'2号出口'}),
+    'room-300':('auditorium-300.json','报告厅',{'e1':'1号出口','e2':'2号出口'}),
+    'bottleneck-100':('bottleneck-100.json','窄通道 1 格',{'e1':'主出口'}),
+    'mixed-open-41':('mixed-population-12.json','混合人群 · 开放双门',{'l':'左门','r':'右门'}),
+    'mixed-stationary-41':('mixed-stationary-13.json','静止障碍 · 双门疏散',{'l':'左门','r':'右门'}),
+    'mixed-cycles-41':('exit-cycles-12.json','出口关闭与重开 · 双门',{}),
 }
-DOOR_ALIASES={'left':'左门','right':'右门'}
 DOOR_SIDES={'left':'左墙','right':'右墙','top':'上墙','bottom':'下墙'}
 MAP_UNITS_PER_METRE=40
 CURVE_TAB, RESULTS_TAB, DIAGNOSTICS_TAB=range(3)
@@ -69,15 +79,22 @@ def exit_colors(scene):
     }
 
 
-@lru_cache(maxsize=len(DOOR_ALIAS_PRESETS))
+@lru_cache(maxsize=len(PRESET_DISPLAY_MAP))
 def door_alias_preset(filename):
     return scenario_from_dict(loads((DEFAULT_CONFIG.parent/filename).read_text(encoding='utf-8-sig')))
 
 
 def exit_display_names(scene):
-    filename=DOOR_ALIAS_PRESETS.get(scene.scenario_id)
-    aliases=DOOR_ALIASES if filename and scene==door_alias_preset(filename) else {}
+    entry=PRESET_DISPLAY_MAP.get(scene.scenario_id)
+    aliases=entry[2] if entry and scene==door_alias_preset(entry[0]) else {}
     return {exit_.exit_id:aliases.get(exit_.exit_id,exit_.exit_id) for exit_ in scene.exits}
+
+
+def scene_display_name(scene):
+    entry=PRESET_DISPLAY_MAP.get(scene.scenario_id)
+    if entry and scene==door_alias_preset(entry[0]):
+        return entry[1]
+    return scene.name
 
 
 class SingleLineLabel(QLabel):
@@ -101,24 +118,90 @@ class SingleLineLabel(QLabel):
         painter.drawText(rect,Qt.AlignmentFlag.AlignVCenter|Qt.AlignmentFlag.AlignLeft,text)
 
 
-class WorkbenchCheckBox(QCheckBox):
-    def paintEvent(self,event):
-        super().paintEvent(event)
-        if not self.isChecked():
-            return
-        option=QStyleOptionButton()
-        self.initStyleOption(option)
-        rect=self.style().subElementRect(QStyle.SubElement.SE_CheckBoxIndicator,option,self)
-        x,y=rect.center().x(),rect.center().y()
-        painter=QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(QPen(QColor('white'),1.7))
-        painter.drawPolyline(QPolygonF([QPointF(x-4,y),QPointF(x-1,y+3),QPointF(x+4,y-3)]))
-
-
 class PhysicalMap(QGraphicsItem):
     def __init__(self):
-        super().__init__(); self.data=None; self.snapshot=None; self.opened=(); self.heat=False
+        super().__init__()
+        self.data=None
+        self.snapshot=None
+        self.opened=()
+        self.heat=False
+        self._grid_lines=()
+        self._wall_rects=()
+        self._reaction={}
+        self._stationary=set()
+        self._exit_brushes={}
+        self._exit_pens={}
+        self._exit_pulse={}
+        self._pulse_timer=None
+
+    def set_scene_data(self,scene):
+        self.prepareGeometryChange()
+        self.data=scene
+        self._exit_pulse.clear()
+        if not scene:
+            self._grid_lines=();self._wall_rects=();self._reaction={};self._stationary=set()
+            self._exit_brushes={};self._exit_pens={}
+            return
+        w,h=scene.width_m*MAP_UNITS_PER_METRE,scene.height_m*MAP_UNITS_PER_METRE
+        step=2*MAP_UNITS_PER_METRE
+        lines=[]
+        x=step
+        while x<w-1e-6:
+            lines.append(QLineF(x,0,x,h))
+            x+=step
+        y=step
+        while y<h-1e-6:
+            lines.append(QLineF(0,y,w,y))
+            y+=step
+        self._grid_lines=tuple(lines)
+        self._wall_rects=tuple(
+            QRectF(wall.left_m*MAP_UNITS_PER_METRE,wall.top_m*MAP_UNITS_PER_METRE,
+                   (wall.right_m-wall.left_m)*MAP_UNITS_PER_METRE,(wall.bottom_m-wall.top_m)*MAP_UNITS_PER_METRE)
+            for wall in scene.walls
+        )
+        self._reaction={a.agent_id:a.reaction_time_s for a in scene.agents}
+        self._stationary={a.agent_id for a in scene.agents if a.desired_speed_m_s==0}
+        colors=exit_colors(scene)
+        self._exit_brushes={k:QBrush(QColor(v)) for k,v in colors.items()}
+        self._exit_pens={k:QPen(QColor(v),1.2,Qt.PenStyle.SolidLine,Qt.PenCapStyle.RoundCap) for k,v in colors.items()}
+
+    def note_exit_changes(self,previous_opened,current_opened):
+        if not self.data or previous_opened==current_opened:
+            return
+        now=time.monotonic()
+        prev=set(previous_opened)
+        curr=set(current_opened)
+        changed=False
+        for exit_id in prev^curr:
+            self._exit_pulse[exit_id]=(exit_id in curr,now)
+            changed=True
+        if changed:
+            self._ensure_pulse_timer()
+
+    def _ensure_pulse_timer(self):
+        if self._pulse_timer is None:
+            self._pulse_timer=QTimer(self.scene())
+            self._pulse_timer.setInterval(40)
+            self._pulse_timer.timeout.connect(self._tick_pulse)
+        if not self._pulse_timer.isActive():
+            self._pulse_timer.start()
+
+    def stop_pulse(self):
+        if self._pulse_timer is not None:
+            self._pulse_timer.stop()
+            self._pulse_timer.deleteLater()
+            self._pulse_timer=None
+
+    def _tick_pulse(self):
+        if self.scene() is None:
+            self.stop_pulse()
+            return
+        now=time.monotonic()
+        self._exit_pulse={k:v for k,v in self._exit_pulse.items() if now-v[1]<0.7}
+        if not self._exit_pulse and self._pulse_timer is not None:
+            self._pulse_timer.stop()
+        self.update()
+
     def room_rect(self):
         if not self.data:
             return QRectF()
@@ -142,57 +225,89 @@ class PhysicalMap(QGraphicsItem):
     def paint(self,painter,option,widget=None):
         s=self.data
         if not s:return
-        painter.fillRect(QRectF(0,0,s.width_m*40,s.height_m*40),QColor('#f8fafc'))
-        painter.setPen(QPen(QColor('#c2cfe0'),1.4));painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawRect(QRectF(0,0,s.width_m*40,s.height_m*40))
+        room=self.room_rect()
+        painter.fillRect(room,QColor('#f8fafc'))
+        if self._grid_lines:
+            painter.setPen(QPen(QColor('#e6edf6'),1.0))
+            painter.drawLines(self._grid_lines)
         if self.heat and self.snapshot:
-            h=self.snapshot.density_cell_size_m*40
+            h=self.snapshot.density_cell_size_m*MAP_UNITS_PER_METRE
+            painter.setPen(Qt.PenStyle.NoPen)
             for y,row in enumerate(self.snapshot.density):
                 for x,v in enumerate(row):
-                    if v is not None:painter.fillRect(QRectF(x*h,y*h,h,h),QColor.fromHsvF((1-min(1,v/4))*.6,.4,1))
-        for wall in s.walls:painter.fillRect(QRectF(wall.left_m*40,wall.top_m*40,(wall.right_m-wall.left_m)*40,(wall.bottom_m-wall.top_m)*40),QColor('#394b63'))
+                    if v is not None and v>0:
+                        painter.fillRect(QRectF(x*h,y*h,h,h),density_color(v))
+        if self._wall_rects:
+            wall_brush=QBrush(QColor('#394b63'))
+            for rect in self._wall_rects:
+                painter.fillRect(rect,wall_brush)
+        painter.setPen(QPen(QColor('#b8c7da'),1.5));painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawRect(room)
         colors=exit_colors(s)
+        now_wall=time.monotonic()
         for e in s.exits:
             opened=e.exit_id in self.opened
+            seg=self.exit_segment(e)
+            pulse=self._exit_pulse.get(e.exit_id)
+            if pulse and now_wall-pulse[1]<0.7:
+                alpha=round(180*(1-(now_wall-pulse[1])/0.7))
+                glow=QColor('#059669' if pulse[0] else '#dc2626')
+                glow.setAlpha(max(0,alpha))
+                glow_pen=QPen(glow,10,Qt.PenStyle.SolidLine,Qt.PenCapStyle.RoundCap)
+                glow_pen.setCosmetic(True)
+                painter.setPen(glow_pen)
+                painter.drawLine(*seg)
             color=QColor(colors[e.exit_id] if opened else '#ae3038')
-            pen=QPen(color,4)
+            pen=QPen(color,4.5 if opened else 4.0)
             pen.setCosmetic(True)
             if not opened:pen.setStyle(Qt.PenStyle.DashLine)
             painter.setPen(pen)
-            painter.drawLine(*self.exit_segment(e))
+            painter.drawLine(*seg)
         people=self.snapshot.active_positions if self.snapshot else s.agents
-        reaction={a.agent_id:a.reaction_time_s for a in s.agents}
         now=self.snapshot.time_s if self.snapshot else 0.
-        stationary={a.agent_id for a in s.agents if a.desired_speed_m_s==0}
+        white_pen=QPen(QColor('#ffffff'),1.3)
+        stat_pen=QPen(QColor('#ffffff'),1.0)
+        stat_brush=QBrush(QColor('#475569'))
+        wait_pen=QPen(QColor('#7d5212'),1.5)
+        wait_brush=QBrush(QColor('#ffda85'))
+        unassigned_pen=QPen(QColor('#475569'),1.4)
         for a in people:
-            radius=a.radius_m*40
-            waiting=now < reaction.get(a.agent_id,0.)
-            center=QPointF(a.x_m*40,a.y_m*40)
+            radius=a.radius_m*MAP_UNITS_PER_METRE
+            waiting=now < self._reaction.get(a.agent_id,0.)
+            center=QPointF(a.x_m*MAP_UNITS_PER_METRE,a.y_m*MAP_UNITS_PER_METRE)
             target=getattr(a,'target_exit_id',None)
-            if a.agent_id in stationary:
-                painter.setPen(QPen(QColor('white'),1))
-                painter.setBrush(QColor('#475569'))
+            if a.agent_id in self._stationary:
+                painter.setPen(stat_pen)
+                painter.setBrush(stat_brush)
                 painter.drawRect(QRectF(center.x()-radius,center.y()-radius,2*radius,2*radius))
             elif waiting:
-                painter.setPen(QPen(QColor('#7d5212'),1.5))
-                painter.setBrush(QColor('#ffda85'))
+                painter.setPen(wait_pen)
+                painter.setBrush(wait_brush)
                 painter.drawPolygon(QPolygonF([center+offset for offset in (
                     QPointF(0,-radius),QPointF(radius,0),QPointF(0,radius),QPointF(-radius,0))]))
             else:
-                painter.setPen(QPen(QColor('white' if target else '#475569'),1.4))
-                painter.setBrush(QColor(colors[target]) if target in colors else Qt.BrushStyle.NoBrush)
+                if self.snapshot:
+                    vx=getattr(a,'vx_m_s',0.);vy=getattr(a,'vy_m_s',0.)
+                    speed=math.hypot(vx,vy)
+                    if speed>0.08:
+                        dx,dy=vx/speed,vy/speed
+                        painter.setPen(self._exit_pens.get(target,unassigned_pen))
+                        painter.drawLine(center,QPointF(center.x()+dx*radius*1.65,center.y()+dy*radius*1.65))
+                painter.setPen(white_pen if target else unassigned_pen)
+                painter.setBrush(self._exit_brushes[target] if target in self._exit_brushes else Qt.BrushStyle.NoBrush)
                 painter.drawEllipse(center,radius,radius)
 
 
 class PhysicalView(QGraphicsView):
     LABEL_HEIGHT=20
     LABEL_GAP=5
-    SCALE_HEIGHT=31
+    SCALE_HEIGHT=22
 
     def __init__(self,map_item):
         super().__init__()
         self.map_item=map_item
         self.label_width=None
+        self.fitted_scale=0.
         self.setViewportUpdateMode(QGraphicsView.ViewportUpdateMode.FullViewportUpdate)
         self.ruler=MapRuler(self)
         self.setViewportMargins(0,0,0,self.SCALE_HEIGHT)
@@ -278,17 +393,22 @@ class PhysicalView(QGraphicsView):
         self.ruler.update()
         return True
 
+    def zoom_by(self,factor):
+        if not self.fitted_scale:
+            return
+        current=self.transform().m11()
+        limit=self.fitted_scale
+        target=min(6*limit,max(limit,current*factor))
+        if abs(target-limit)<=1e-6:
+            self.fit_scene()
+        else:
+            self.scale(target/current,target/current)
+            self.ruler.update()
+
     def wheelEvent(self,event):
         steps=event.angleDelta().y()/120
-        if steps and getattr(self,'fitted_scale',0):
-            current=self.transform().m11()
-            limit=self.fitted_scale
-            target=min(6*limit,max(limit,current*1.2**steps))
-            if target==limit:
-                self.fit_scene()
-            else:
-                self.scale(target/current,target/current)
-                self.ruler.update()
+        if steps and self.fitted_scale:
+            self.zoom_by(1.2**steps)
             event.accept()
         else:
             super().wheelEvent(event)
@@ -318,9 +438,11 @@ class PhysicalView(QGraphicsView):
                 painter.setPen(QPen(pen_colors[label.exit_id],1.3))
                 painter.drawPolyline(QPolygonF(label.leader))
         for label in labels:
-            painter.setPen(QPen(pen_colors[label.exit_id],1))
-            painter.setBrush(QColor(255,255,255,235))
+            border=pen_colors[label.exit_id]
+            painter.setPen(QPen(border,1.2))
+            painter.setBrush(QColor(255,255,255,240))
             painter.drawRoundedRect(label.rect,4,4)
+            painter.setPen(readable_label_color(border.name()))
             painter.drawText(label.rect,Qt.AlignmentFlag.AlignCenter,label.text)
         painter.restore()
 
@@ -341,71 +463,50 @@ class MapRuler(QWidget):
         decade=10**math.floor(math.log10(target))
         metres=max(step*decade for step in (1,2,5) if step*decade<=target)
         length=round(metres*pixels_per_metre)
-        x,y=10,self.height()-7
+        x,y=10,self.height()-5
         font=painter.font()
-        font.setPixelSize(12)
+        font.setPixelSize(11)
         painter.setFont(font)
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(255,255,255,240))
-        painter.drawRoundedRect(QRectF(x-6,y-19,length+42,25),4,4)
+        painter.setBrush(QColor(255,255,255,235))
+        painter.drawRoundedRect(QRectF(x-6,y-15,length+44,19),4,4)
         painter.setPen(QPen(QColor('#334155'),1))
         painter.drawLine(x,y,x+length,y)
         for offset,label in ((0,'0'),(length//2,f'{metres/2:g}'),(length,f'{metres:g} 米')):
-            painter.drawLine(x+offset,y-4,x+offset,y+3)
-            painter.drawText(x+offset,y-8,label)
-
-
-class ReplayTools(QWidget):
-    """Use the space next to the map legend when both controls fit."""
-
-    def __init__(self,legend,controls):
-        super().__init__()
-        self.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
-        layout=QBoxLayout(QBoxLayout.Direction.TopToBottom,self)
-        layout.setContentsMargins(0,0,0,0)
-        layout.setSpacing(6)
-        layout.addWidget(legend,alignment=Qt.AlignmentFlag.AlignTop|Qt.AlignmentFlag.AlignLeft)
-        layout.addWidget(controls,1,Qt.AlignmentFlag.AlignTop)
-
-    def resizeEvent(self,event):
-        direction=QBoxLayout.Direction.LeftToRight if event.size().width()>=405 else QBoxLayout.Direction.TopToBottom
-        if self.layout().direction()!=direction:
-            self.layout().setDirection(direction)
-        super().resizeEvent(event)
+            painter.drawLine(x+offset,y-3,x+offset,y+2)
+            painter.drawText(x+offset,y-5,label)
 
 
 class MapArea(QWidget):
-    """Recompute the drawing width after the view receives its actual height."""
-
-    TOOLS_WIDTH=232
+    """Give the map canvas the full card width and stack optional event details below."""
 
     def __init__(self,view,details):
         super().__init__()
         self.view=view
+        self.details=details
+        self.columns_mode=False
         self.scene_aspect=1.
         self.fit_timer=QTimer(self)
         self.fit_timer.setSingleShot(True)
         self.fit_timer.timeout.connect(self.fit_scene)
         self.view.installEventFilter(self)
-        details.setMinimumWidth(self.TOOLS_WIDTH)
-        layout=QHBoxLayout(self)
+        layout=QVBoxLayout(self)
         layout.setContentsMargins(0,0,0,0)
-        layout.setSpacing(12)
-        layout.addWidget(view)
-        layout.addWidget(details,1)
+        layout.setSpacing(6)
+        layout.addWidget(view,1)
+        layout.addWidget(details,0)
+
+    def set_columns_mode(self,columns):
+        if self.columns_mode==columns:
+            return
+        self.columns_mode=columns
+        self.fit_timer.start(0)
 
     def available_view_width(self):
-        return max(1,self.width()-self.TOOLS_WIDTH-self.layout().spacing())
+        return max(1,self.width())
 
     def fit_scene(self):
-        bounds=self.view.sceneRect()
-        if bounds.isEmpty():
-            return
-        frame=2*self.view.frameWidth()
-        fitted=round(max(1,self.view.height()-frame)*self.scene_aspect)+frame
-        target=min(self.available_view_width(),fitted)
-        if target!=self.view.width() or self.view.minimumWidth()!=target:
-            self.view.setFixedWidth(target)
+        self.view.fit_scene()
 
     def eventFilter(self,watched,event):
         if event.type()==QEvent.Type.Resize and event.size().height()!=event.oldSize().height():
@@ -432,7 +533,12 @@ class ChartAxis(pg.AxisItem):
 class PeopleAxis(ChartAxis):
     def tickValues(self,minimum,maximum,size):
         levels=super().tickValues(minimum,maximum,size)
-        return [(spacing,values) for spacing,values in levels if spacing>=1]
+        integer_levels=[(spacing,values) for spacing,values in levels if spacing>=1]
+        if integer_levels:
+            return integer_levels
+        lo=max(0,math.floor(minimum))
+        hi=max(lo+1,math.ceil(maximum))
+        return [(1,[float(v) for v in range(lo,hi+1)])]
 
     def tickStrings(self,values,scale,spacing):
         return [str(round(value)) if abs(value-round(value))<1e-8 else '' for value in values]
@@ -441,12 +547,23 @@ class PeopleAxis(ChartAxis):
 class ResultsTable(QTableWidget):
     def fit_columns(self):
         header=self.horizontalHeader()
-        widths=[max(header.minimumSectionSize(),header.sectionSizeHint(i),self.sizeHintForColumn(i))
+        vw=self.viewport().width()
+        min_w=header.minimumSectionSize()
+        widths=[max(min_w,header.sectionSizeHint(i),self.sizeHintForColumn(i))
                 for i in range(self.columnCount())]
-        if widths:
-            extra,remainder=divmod(max(0,self.viewport().width()-sum(widths)),len(widths))
-            for i,width in enumerate(widths):
-                self.setColumnWidth(i,width+extra+(i<remainder))
+        if not widths:
+            return
+        total=sum(widths)
+        if vw>0 and total>vw:
+            shrinkable=[max(0,w-min_w) for w in widths]
+            cap=sum(shrinkable)
+            if cap>0:
+                need=min(cap,total-vw)
+                for i in range(len(widths)):
+                    widths[i]-=round(need*shrinkable[i]/cap)
+        extra,remainder=divmod(max(0,vw-sum(widths)),len(widths))
+        for i,width in enumerate(widths):
+            self.setColumnWidth(i,width+extra+(i<remainder))
 
     def resizeEvent(self,event):
         super().resizeEvent(event)
@@ -457,7 +574,11 @@ class ContinuousWindow(QMainWindow):
     def __init__(self,output_root=None):
         super().__init__();ensure_font(QApplication.instance())
         self.setWindowTitle('SafeFlow · 全景疏散工作台 R6.2')
-        self.resize(1440,900)
+        screen=QApplication.primaryScreen()
+        avail=screen.availableGeometry() if screen is not None else None
+        init_w=min(1440,max(960,avail.width()-24)) if avail else 1440
+        init_h=min(860,max(660,avail.height()-42)) if avail else 900
+        self.resize(init_w,init_h)
         self.setMinimumSize(780,460)
         from PySide6.QtCore import QStandardPaths
         self.output=Path(output_root) if output_root else Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))/'continuous'
@@ -483,8 +604,8 @@ class ContinuousWindow(QMainWindow):
         central=QWidget()
         self.setCentralWidget(central)
         layout=QVBoxLayout(central)
-        layout.setContentsMargins(12,8,12,8)
-        layout.setSpacing(8)
+        layout.setContentsMargins(10,8,10,8)
+        layout.setSpacing(6)
         layout.addWidget(self.build_toolbar())
 
         overview=QWidget()
@@ -508,6 +629,7 @@ class ContinuousWindow(QMainWindow):
         self.compact_navigation_layout.addWidget(self.demo_launch)
         export_launch=QToolButton()
         export_launch.setText('导出')
+        export_launch.setIcon(vector_icon('export'))
         export_launch.setMenu(self.export_menu)
         export_launch.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.compact_navigation_layout.addWidget(export_launch)
@@ -545,6 +667,9 @@ class ContinuousWindow(QMainWindow):
         self.content_views=WorkbenchViews(self,overview,self.tabs,self.workspace,self.details,self.section_select,
                                           curve_tab=CURVE_TAB,diagnostic_tab=DIAGNOSTICS_TAB)
         self.content_views.compact_changed.connect(self.set_compact_controls)
+        self.content_views.columns_changed.connect(self.map_area.set_columns_mode)
+        self.map_area.fit_timer.timeout.connect(self.sync_density_legend)
+        self.map_area.set_columns_mode(bool(self.content_views.columns))
         self.set_compact_controls(self.content_views.compact)
         self.scenes.currentIndexChanged.connect(self.select_scene)
         self.policy.currentIndexChanged.connect(self.settings_changed)
@@ -577,20 +702,22 @@ class ContinuousWindow(QMainWindow):
         toolbar=QWidget()
         toolbar.setFixedHeight(44)
         toolbar_layout=QHBoxLayout(toolbar)
+        self.toolbar_layout=toolbar_layout
         toolbar_layout.setContentsMargins(0,0,0,0)
-        toolbar_layout.setSpacing(8)
+        toolbar_layout.setSpacing(6)
         title=SingleLineLabel('SafeFlow 全景疏散工作台')
         title.setObjectName('workbenchTitle')
         title.setSizePolicy(QSizePolicy.Policy.Preferred,QSizePolicy.Policy.Preferred)
-        title.setMinimumWidth(70)
+        title.setMinimumWidth(68)
         toolbar_layout.addWidget(title)
-        toolbar_layout.addSpacing(8)
+        toolbar_layout.addSpacing(4)
 
         self.settings_bar=QWidget()
         self.settings_bar.setObjectName('runSettings')
         line=QHBoxLayout(self.settings_bar)
+        self.settings_line=line
         line.setContentsMargins(0,0,0,0)
-        line.setSpacing(8)
+        line.setSpacing(6)
         self.scenes=QComboBox()
         self.scenes.addItems(['教室 · 200 人','报告厅 · 300 人','窄通道 · 100 人','联调 · 6 人','单人验证'])
         self.scene_files=['classroom-200.json','auditorium-300.json','bottleneck-100.json','interface-check/scenario.json','single-person.json']
@@ -610,7 +737,10 @@ class ContinuousWindow(QMainWindow):
             self.scene_files.append(name)
         self.scenes.setPlaceholderText('自定义场景')
         self.policy=QComboBox()
-        self.policy.addItems([policy_name(policy) for policy in POLICIES])
+        for idx,policy in enumerate(POLICIES):
+            self.policy.addItem(policy_name(policy))
+            if policy in POLICY_TOOLTIPS:
+                self.policy.setItemData(idx,POLICY_TOOLTIPS[policy],Qt.ItemDataRole.ToolTipRole)
         self.policy.setCurrentIndex(1)
         self.mode=QComboBox()
         self.mode.addItems(MODES)
@@ -637,13 +767,12 @@ class ContinuousWindow(QMainWindow):
             field.addWidget(control)
             line.addLayout(field)
         self.scenes.setMinimumWidth(133)
+        self.policy.setMinimumWidth(128)
         line.addStretch()
-        line.addSpacing(8)
-        self.primary=self.make_button(line,'开始仿真',lambda:self.command('play'),'开始或继续仿真（Ctrl+空格）')
-        self.primary.setObjectName('primaryButton')
-        self.primary.setFixedHeight(36)
-        self.pause_button=self.make_button(line,'暂停',lambda:self.command('pause'),'暂停仿真（Ctrl+空格）')
-        self.step_button=self.make_button(line,'单步',lambda:self.command('step'),'向前推进一步（Ctrl+→）')
+        line.addSpacing(4)
+        self.compare_button=self.make_button(line,'A / B-v2 对照',self.start_comparison,'按同一输入依次运行 A（最近出口）与 B-v2（动态拥堵）并对比结果')
+        self.demo_panel_button=self.make_button(line,'关门 A / B-v2 演示',self.start_closure_demo,'自动加载三出口关闭场景并运行 A 与 B-v2 对照演示')
+        self.editor_button=self.make_button(line,'格网编辑器',self.open_editor,'打开离散格网编辑器，自定义墙体、出口与人员分布')
         toolbar_layout.addWidget(self.settings_bar,1)
 
         self.history_bar=QWidget()
@@ -651,22 +780,34 @@ class ContinuousWindow(QMainWindow):
         history.setContentsMargins(0,0,0,0)
         self.history_label=SingleLineLabel()
         history.addWidget(self.history_label,1)
-        self.make_button(history,'返回当前运行',self.return_to_run,'退出历史回看，返回当前运行')
-        self.history_new=self.make_button(history,'用此场景新建仿真',self.new_from_history,'将历史场景和配置应用到新的仿真')
+        self.make_button(history,'返回当前运行',self.return_to_run,'退出历史回看，返回当前运行',icon='return')
+        self.history_new=self.make_button(history,'用此场景新建仿真',self.new_from_history,'将历史场景和配置应用到新的仿真',icon='new_run')
         toolbar_layout.addWidget(self.history_bar,1)
-        toolbar_layout.addSpacing(8)
-        menu=self.make_menu(toolbar_layout,'更多','运行选项、文件与工具')
+        toolbar_layout.addSpacing(4)
+        menu=self.make_menu(toolbar_layout,'更多','文件、导出、配置与诊断选项',icon='more')
         self.new_button=menu.addAction('按新设置运行',self.start_new)
         self.pair_button=menu.addAction('运行 A / B-v2 对照',self.start_comparison)
-        self.demo_button=menu.addAction('关门 A / B 演示',self.start_closure_demo)
-        self.reset_action=menu.addAction('重置为待运行',self.reset_current)
-        self.cancel_button=menu.addAction('取消本次运行',self.cancel)
+        self.demo_button=QAction('关门 A / B-v2 演示',self)
+        self.demo_button.setToolTip('自动加载三出口关闭场景并运行 A 与 B-v2 对照演示')
+        self.demo_button.triggered.connect(self.start_closure_demo)
+        self.demo_menu_action=menu.addAction('关门 A / B-v2 演示',self.start_closure_demo)
+        self.demo_menu_action.setToolTip('自动加载三出口关闭场景并运行 A 与 B-v2 对照演示')
+        self.editor_action=menu.addAction('打开格网编辑器',self.open_editor)
+        self.export_menu=menu.addMenu('导出')
+        self.export_menu.setIcon(vector_icon('export'))
+        self.export_menu.addAction('保存场景',self.save_scene)
+        self.export_button=self.export_menu.addAction('导出结果包',self.export)
+        self.export_replay_action=self.export_menu.addAction('导出结果包（带回放轨迹）',self.export_replay)
+        self.export_comparison_action=self.export_menu.addAction('导出对照回放包',self.export_pair_replay)
+        self.result_only_action=self.export_menu.addAction('导出结果包（仅结果）',self.export_result_only)
+        self.report_action=self.export_menu.addAction('导出对照报告',self.export_report)
+        self.save_as_button=self.export_menu.addAction('另存结果到其他目录',self.export)
+        self.retry_button=self.export_menu.addAction('重试保存',self.retry_save)
         menu.addSeparator()
         for label,callback in [
             ('打开连续场景',self.open_scene),('导入格网场景',self.import_grid),
-            ('打开策略配置',self.open_config),('打开格网编辑器',self.open_editor),
+            ('打开策略配置',self.open_config),
             ('打开诊断 CSV',self.open_diagnostics),
-            ('查看全部出口事件',self.open_event_details),
         ]:
             menu.addAction(label,callback)
         self.open_result_action=menu.addAction('打开历史结果或对照回放包',self.open_result)
@@ -678,11 +819,11 @@ class ContinuousWindow(QMainWindow):
         card.setObjectName('surface')
         card.setMinimumWidth(380)
         layout=QVBoxLayout(card)
-        layout.setContentsMargins(12,12,12,12)
-        layout.setSpacing(8)
+        layout.setContentsMargins(10,8,10,8)
+        layout.setSpacing(6)
         heading=QHBoxLayout()
         self.map_heading=heading
-        heading.setSpacing(8)
+        heading.setSpacing(6)
         self.map_caption=SingleLineLabel('场景动画')
         self.map_caption.setObjectName('sectionTitle')
         heading.addWidget(self.map_caption,1)
@@ -696,113 +837,99 @@ class ContinuousWindow(QMainWindow):
         heading.addWidget(self.bookmark_button)
         self.map=PhysicalMap()
         self.view=PhysicalView(self.map)
+        self.view.setObjectName('mapCanvas')
         self.view.setScene(QGraphicsScene(self))
         self.view.scene().addItem(self.map)
         self.view.setRenderHint(QPainter.RenderHint.Antialiasing)
         self.view.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
         self.view.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
-        self.view.setToolTip('滚动鼠标滚轮缩放，拖动地图平移')
+        self.view.setToolTip('滚动鼠标滚轮缩放，点击「适应窗口」复位视角')
         self.view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.view.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.view.setBackgroundBrush(QColor('#e7eef7'))
-        self.make_button(heading,'适应窗口',self.view.fit_scene,'让完整场景适应绘图区域（Ctrl+0）')
-        self.heat=WorkbenchCheckBox('密度')
-        self.heat.setToolTip('显示或隐藏人员密度色标（Ctrl+D）')
-        heading.addWidget(self.heat)
-        layout.addLayout(heading)
-
-        details=QWidget()
-        detail_layout=QVBoxLayout(details)
-        detail_layout.setContentsMargins(0,0,0,0)
-        detail_layout.setSpacing(6)
-        tools=QWidget()
-        self.legend_tools=tools
-        tools.setFixedWidth(MapArea.TOOLS_WIDTH)
-        tools_layout=QVBoxLayout(tools)
-        tools_layout.setContentsMargins(0,0,0,0)
-        tools_layout.setSpacing(6)
-        legend_title=QLabel('地图图例')
-        legend_title.setObjectName('sectionTitle')
-        self.legend_title=legend_title
-        tools_layout.addWidget(legend_title)
-        self.map_legend=QLabel()
-        self.map_legend.setObjectName('secondary')
-        self.map_legend.setTextFormat(Qt.TextFormat.RichText)
-        self.map_legend.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
-        tools_layout.addWidget(self.map_legend)
-        self.density_legend=QLabel('0  —  4+ 人/米²')
+        self.view.setBackgroundBrush(QColor('#e3ebf5'))
+        self.density_legend=QLabel('0–4+ 人/m²（低→高）')
         self.density_legend.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.density_legend.setObjectName('densityLegend')
-        self.density_legend.setFixedWidth(176)
+        self.density_legend.setFixedHeight(24)
+        self.density_legend.setMinimumWidth(148)
+        self.density_legend.setSizePolicy(QSizePolicy.Policy.Fixed,QSizePolicy.Policy.Fixed)
+        self.density_legend.setToolTip('人员密度热力图色阶：0 至 4+ 人/米²（浅黄低 → 赤红高）')
         self.density_legend.hide()
-        tools_layout.addWidget(self.density_legend)
-        controls=QWidget()
-        controls_layout=QVBoxLayout(controls)
-        controls_layout.setContentsMargins(0,0,0,0)
-        controls_layout.setSpacing(6)
-        time_row=QHBoxLayout()
-        self.time_label=SingleLineLabel('0.00 秒')
-        self.time_label.setObjectName('secondary')
-        time_row.addWidget(self.time_label,1)
-        self.end_button=self.make_button(time_row,'终态',self.jump_to_end,'跳到回放的最后一帧')
-        controls_layout.addLayout(time_row)
+        heading.addWidget(self.density_legend)
+        self.heat=WorkbenchCheckBox('密度')
+        self.heat.setToolTip('显示或隐藏人员密度色标：0 — 4+ 人/米²（Ctrl+D）')
+        heading.addWidget(self.heat)
+        self.zoom_out_button=self.make_icon_button(heading,'zoom_out','缩小地图',lambda:self.view.zoom_by(1/1.25))
+        self.zoom_in_button=self.make_icon_button(heading,'zoom_in','放大地图',lambda:self.view.zoom_by(1.25))
+        self.make_button(heading,'适应窗口',self.view.fit_scene,'让完整场景适应绘图区域（Ctrl+0）',icon='fit')
+        self.end_button=self.make_button(heading,'终态',self.jump_to_end,'跳到回放的最后一帧',icon='end')
+        layout.addLayout(heading)
+
+        self.map_legend=QLabel(card)
+        self.map_legend.hide()
+        self._show_compact_summary=False
+        details=QWidget()
+        self.map_details=details
+        details.hide()
+        detail_layout=QVBoxLayout(details)
+        detail_layout.setContentsMargins(0,0,0,0)
+        detail_layout.setSpacing(4)
         self.compact_summary=QLabel()
         self.compact_summary.setTextFormat(Qt.TextFormat.PlainText)
         self.compact_summary.setWordWrap(True)
         self.compact_summary.setObjectName('secondary')
         self.compact_summary.hide()
-        controls_layout.addWidget(self.compact_summary)
-        detail_layout.addWidget(ReplayTools(tools,controls))
-        self.replay_divider=QFrame()
-        self.replay_divider.setFixedHeight(1)
-        self.replay_divider.setStyleSheet('background:#d8e3f0;')
-        detail_layout.addWidget(self.replay_divider)
-        self.exit_overview=ExitEventOverview()
-        detail_layout.addWidget(self.exit_overview,1)
+        detail_layout.addWidget(self.compact_summary)
         self.map_area=MapArea(self.view,details)
         layout.addWidget(self.map_area,1)
         self.timeline=ReplayTimeline()
-        self.exit_overview.event_requested.connect(self.timeline.request_event)
         layout.addWidget(self.timeline)
         return card
 
     def build_monitor(self):
         monitor=QFrame()
         monitor.setObjectName('surface')
-        monitor.setFixedWidth(300)
+        monitor.setFixedWidth(316)
         layout=QVBoxLayout(monitor)
-        layout.setContentsMargins(12,10,12,10)
-        layout.setSpacing(3)
+        layout.setContentsMargins(10,4,10,4)
+        layout.setSpacing(1)
         heading=QHBoxLayout()
+        heading.setSpacing(4)
         title=QLabel('当前帧人数')
         title.setObjectName('sectionTitle')
         heading.addWidget(title,1)
         self.stage=QLabel('就绪')
         self.stage.setObjectName('stageBadge')
+        self.stage.setProperty('stageKind','ready')
         self.stage.setSizePolicy(QSizePolicy.Policy.Minimum,QSizePolicy.Policy.Preferred)
         heading.addWidget(self.stage)
         layout.addLayout(heading)
 
         self.progress=QProgressBar()
         self.progress.setRange(0,1000)
-        self.progress.setFixedHeight(20)
+        self.progress.setFixedHeight(14)
         layout.addWidget(self.progress)
         numbers=QGridLayout()
-        numbers.setSpacing(4)
-        numbers.setColumnStretch(0,1)
-        numbers.setColumnStretch(1,1)
+        numbers.setSpacing(2)
+        numbers.setColumnStretch(0,14)
+        numbers.setColumnStretch(1,9)
         final_heading=QLabel('本次运行终态')
         final_heading.setObjectName('sectionTitle')
         numbers.addWidget(final_heading,1,0,1,2)
         self.kpis={'time':QLabel(self)}
         self.kpis['time'].hide()
-        for index,(key,caption) in enumerate([
-            ('out','已离场'),('remaining','场内'),('t95','T95（秒）'),('t100','T100（秒）'),
-        ]):
+        kpis_meta=[
+            ('out','已离场','当前仿真时刻已经撤离出建筑的人数'),
+            ('remaining','场内','当前仿真时刻仍在建筑内尚未离场的人数'),
+            ('t95','T95（秒）','达到 95% 疏散率的最早时刻：累计离场人数满足 ceil(0.95 × 初始总人数)；未达 95% 时显示「未达到」'),
+            ('t100','T100（秒）','全部（100%）人员离场的时刻；若仍有滞留或超时则显示「未达到」'),
+        ]
+        for index,(key,caption,tip) in enumerate(kpis_meta):
             card=QFrame()
-            card.setObjectName('metricCard')
+            card.setObjectName('metricCardPrimary' if key in ('out','t100') else 'metricCard')
+            card.setToolTip(tip)
             cell=QHBoxLayout(card)
-            cell.setContentsMargins(6,4,6,4)
+            cell.setContentsMargins(7,1,7,1)
             cell.setSpacing(4)
             label=QLabel(caption)
             label.setObjectName('secondary')
@@ -823,35 +950,59 @@ class ContinuousWindow(QMainWindow):
         self.configure_table(self.exit_table)
         self.exit_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.exit_table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        layout.addWidget(self.exit_table,1)
+        layout.addWidget(self.exit_table,60)
         self.event_label=SingleLineLabel('出口事件：—')
         self.event_label.setObjectName('secondary')
         self.event_label.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
         layout.addWidget(self.event_label)
-        layout.addStretch()
+        layout.addStretch(1)
+
+        clock_card=QFrame()
+        clock_card.setObjectName('clockCard')
+        clock_card.setToolTip('当前仿真或回放已推进的时间（秒）')
+        clock_box=QHBoxLayout(clock_card)
+        clock_box.setContentsMargins(12,4,12,4)
+        clock_box.setSpacing(8)
+        clock_caption=QLabel('当前仿真时间')
+        clock_caption.setObjectName('clockCaption')
+        clock_box.addWidget(clock_caption)
+        clock_box.addStretch(1)
+        self.live_clock=QLabel('0.00 秒')
+        self.live_clock.setObjectName('clockValue')
+        clock_box.addWidget(self.live_clock)
+        layout.addWidget(clock_card)
+        layout.addStretch(5)
 
         self.diagnose=WorkbenchCheckBox('现场重算保存完整诊断')
-        self.diagnose.setToolTip('现场重算时保存逐步分配、改道及出口记录')
+        self.diagnose.setChecked(True)
+        self.diagnose.setToolTip('现场重算时保存逐步分配、改道及出口记录（默认开启）')
         layout.addWidget(self.diagnose)
-        self.monitor_footer=QWidget()
-        footer=QHBoxLayout(self.monitor_footer)
-        footer.setContentsMargins(0,0,0,0)
         self.config_label=SingleLineLabel()
         self.config_label.setObjectName('secondary')
-        footer.addWidget(self.config_label,1)
-        footer.addStretch(1)
-        self.make_button(footer,'事件与诊断',self.open_event_details,'查看出口事件、人员状态和诊断记录')
-        menu=self.make_menu(footer,'导出','保存场景、结果包或对照报告')
-        self.export_menu=menu
-        menu.addAction('保存场景',self.save_scene)
-        self.export_button=menu.addAction('导出结果包',self.export)
-        self.export_replay_action=menu.addAction('导出结果包（带回放轨迹）',self.export_replay)
-        self.export_comparison_action=menu.addAction('导出对照回放包',self.export_pair_replay)
-        self.result_only_action=menu.addAction('导出结果包（仅结果）',self.export_result_only)
-        self.report_action=menu.addAction('导出对照报告',self.export_report)
-        self.save_as_button=menu.addAction('另存结果到其他目录',self.export)
-        self.retry_button=menu.addAction('重试保存',self.retry_save)
-        layout.addWidget(self.monitor_footer)
+        self.config_label.hide()
+        layout.addWidget(self.config_label)
+
+        self.monitor_controls=QWidget()
+        self.monitor_controls.setObjectName('monitorControls')
+        run_row=QHBoxLayout(self.monitor_controls)
+        run_row.setContentsMargins(0,0,0,0)
+        run_row.setSpacing(5)
+        self.primary=self.make_button(run_row,'开始仿真',self.primary_action,'开始、暂停或继续仿真（Ctrl+空格）',icon='play',icon_color='#ffffff')
+        self.primary.setObjectName('primaryButton')
+        self.reset_action=self.make_button(run_row,'重置',self.reset_current,'中止当前运行并重置为待运行状态（现场重算会保留部分结果）')
+        self.step_button=self.make_button(run_row,'单步',lambda:self.command('step'),'向前推进一步（Ctrl+→）',icon='step')
+        self.pause_button=QPushButton(self)
+        self.pause_button.hide()
+        self.pause_button.clicked.connect(lambda:self.command('pause'))
+        self.cancel_button=QPushButton(self)
+        self.cancel_button.hide()
+        self.cancel_button.clicked.connect(self.cancel)
+        for button,stretch in ((self.primary,2),(self.reset_action,1),(self.step_button,1)):
+            button.setFixedHeight(30)
+            button.setMaximumWidth(16777215)
+            button.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed)
+            run_row.setStretchFactor(button,stretch)
+        layout.addWidget(self.monitor_controls)
         self.event_details=()
         return monitor
 
@@ -893,17 +1044,17 @@ class ContinuousWindow(QMainWindow):
 
         results=QWidget()
         result_layout=QVBoxLayout(results)
-        result_layout.setContentsMargins(12,8,12,8)
+        result_layout.setContentsMargins(10,6,10,6)
+        result_layout.setSpacing(4)
+        self.recent=QComboBox(self)
+        self.recent.setAccessibleName('最近运行')
+        self.recent.addItem('当前运行',None)
+        self.recent.hide()
         self.result_controls=QWidget()
         controls=QHBoxLayout(self.result_controls)
+        controls.setContentsMargins(0,0,0,0)
+        controls.setSpacing(8)
         self.result_control_layout=controls
-        self.recent=QComboBox()
-        self.recent.setAccessibleName('最近运行')
-        self.recent.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        self.recent.setMinimumContentsLength(12)
-        self.recent.addItem('当前运行',None)
-        controls.addWidget(QLabel('最近运行'))
-        controls.addWidget(self.recent)
         self.group_select=QComboBox()
         self.group_select.setAccessibleName('对照组')
         self.group_select.addItem('选择对照组',None)
@@ -917,48 +1068,95 @@ class ContinuousWindow(QMainWindow):
         self.pair_select.setToolTip('在同一回看时刻切换对照策略')
         controls.addWidget(self.pair_select)
         controls.addStretch(1)
+        self.result_controls.hide()
         result_layout.addWidget(self.result_controls)
         self.result_layout=result_layout
         self.pair_info=SingleLineLabel()
         self.pair_info.setObjectName('secondary')
+        self.pair_info.hide()
         result_layout.addWidget(self.pair_info)
-        self.stats=ResultsTable(0,7)
-        self.stats.setHorizontalHeaderLabels(['策略','终态','完成率','剩余（人）','T95（秒）','T100（秒）','主动改道均值（次）'])
+        self.stats=ResultsTable(0,8)
+        self.stats.setHorizontalHeaderLabels(['策略','场景','来源','终态','完成率','剩余（人）','T95（秒）','T100（秒）'])
+        self.stats.horizontalHeaderItem(6).setToolTip('达到 95% 疏散率的最早时刻：ceil(0.95 × 初始总人数)')
+        self.stats.horizontalHeaderItem(7).setToolTip('全部（100%）人员离场的时刻')
         self.configure_table(self.stats)
         header=self.stats.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
-        header.setMinimumSectionSize(88)
+        header.setMinimumSectionSize(56)
+        self.stats.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.stats.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.stats.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self.stats.cellClicked.connect(self.review_result_row)
         result_layout.addWidget(self.stats,1)
         self.tabs.addTab(results,'结果表')
 
         diagnostics=QWidget()
         pane=QVBoxLayout(diagnostics)
-        pane.setContentsMargins(12,8,12,8)
+        pane.setContentsMargins(8,4,8,6)
+        pane.setSpacing(4)
+        self.diag_pane_layout=pane
+        self.diag_header=QWidget()
+        diag_head=QHBoxLayout(self.diag_header)
+        diag_head.setContentsMargins(0,0,0,0)
+        diag_head.setSpacing(8)
         self.diag_type=QComboBox()
         self.diag_type.setAccessibleName('诊断表')
         for key,label in DIAGNOSTIC_TABLES.items():
             self.diag_type.addItem(label,key)
         self.diag_type.addItem('运行事件与人员','run_events')
-        pane.addWidget(self.diag_type,alignment=Qt.AlignmentFlag.AlignLeft)
+        diag_head.addWidget(self.diag_type)
         self.diag_info=SingleLineLabel()
         self.diag_info.setObjectName('secondary')
-        pane.addWidget(self.diag_info)
+        self.diag_info.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
+        diag_head.addWidget(self.diag_info,1)
+        pane.addWidget(self.diag_header)
         diag_split=QSplitter(Qt.Orientation.Horizontal)
         self.diag_split=diag_split
         pane.addWidget(diag_split,1)
-        self.diag_plot=pg.PlotWidget(background='w',axisItems={'left':PeopleAxis(orientation='left')})
-        self.diag_plot.addLegend()
-        diag_split.addWidget(self.diag_plot)
+        self.diag_left=QWidget()
+        self.diag_left_layout=QVBoxLayout(self.diag_left)
+        self.diag_left_layout.setContentsMargins(0,0,0,0)
+        self.diag_left_layout.setSpacing(4)
+        self.diag_plot=pg.PlotWidget(background='w',axisItems={'left':PeopleAxis(orientation='left'),
+                                                              'bottom':ChartAxis(orientation='bottom')})
+        self.diag_plot.setLimits(xMin=0,yMin=0,minXRange=.5,minYRange=1)
+        self.diag_plot.setMouseEnabled(x=False,y=False)
+        self.diag_plot.setMenuEnabled(False)
+        self.diag_plot.hideButtons()
+        self.diag_plot.getPlotItem().layout.setContentsMargins(2,4,12,6)
+        self.diag_plot.showGrid(x=True,y=True,alpha=.15)
+        for axis in ('left','bottom'):
+            ax=self.diag_plot.getAxis(axis)
+            ax.setStyle(tickFont=tick_font,hideOverlappingLabels=False,maxTickLevel=1,
+                        **({'tickTextOffset':2,'tickTextHeight':15} if axis=='bottom' else {}))
+            ax.enableAutoSIPrefix(False)
+        self.diag_plot.getAxis('left').setWidth(46)
+        self.diag_plot.addLegend(offset=(8,3),verSpacing=0,labelTextSize='12px')
+        self.diag_left_layout.addWidget(self.diag_plot,1)
+        diag_split.addWidget(self.diag_left)
         self.diag_empty=QLabel()
         self.diag_empty.setObjectName('secondary')
         self.diag_empty.setWordWrap(True)
         self.diag_empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         pane.addWidget(self.diag_empty,1)
+        self.diag_actions=QWidget()
+        diag_btns=QHBoxLayout(self.diag_actions)
+        diag_btns.setContentsMargins(0,0,0,10)
+        diag_btns.setSpacing(8)
+        diag_btns.addStretch()
+        self.diag_recompute_btn=self.make_button(diag_btns,'改用现场重算并生成诊断',self.run_live_with_diagnostics,'自动切换到「现场重算」并保存 5 张完整诊断表')
+        self.diag_recompute_btn.setMaximumWidth(230)
+        self.diag_events_btn=self.make_button(diag_btns,'查看运行事件与人员',self.open_event_details,'切换到当前运行的出口事件与人员状态表')
+        self.diag_events_btn.setMaximumWidth(190)
+        diag_btns.addStretch()
+        self.diag_actions.hide()
+        pane.addWidget(self.diag_actions)
         self.diag_table=QTableWidget()
         self.configure_table(self.diag_table)
         diag_split.addWidget(self.diag_table)
-        diag_split.setSizes([500,850])
+        diag_split.setSizes([580,820])
+        diag_split.setStretchFactor(0,2)
+        diag_split.setStretchFactor(1,3)
         self.tabs.addTab(diagnostics,'诊断')
         self.diag_dir=None
         self.diag_type.currentIndexChanged.connect(self.show_diagnostics)
@@ -967,60 +1165,112 @@ class ContinuousWindow(QMainWindow):
     def set_compact_controls(self,compact):
         for label in self.parameter_labels:
             label.setVisible(not compact)
-        self.workbench_title.setText('SafeFlow' if compact else 'SafeFlow 全景疏散工作台')
-        self.legend_title.setVisible(not compact)
-        self.exit_overview.setVisible(not compact or bool(self.exit_overview.events))
-        self.replay_divider.setVisible(not compact)
+        self.toolbar_layout.setSpacing(4 if compact else 8)
+        self.settings_line.setSpacing(4 if compact else 8)
+        self.scenes.setMinimumWidth(116 if compact else 133)
+        self._update_toolbar_density()
         target=self.compact_navigation_layout if compact else self.result_layout
         target.insertWidget(0,self.result_controls,1 if compact else 0)
-        self.result_controls.show()
         selectors=self.result_control_layout if compact else self.map_heading
-        selectors.insertWidget(3 if compact else 1,self.pair_select)
-        self.pair_select.setVisible(len(self.cohort())==2)
+        selectors.insertWidget(2 if compact else 1,self.pair_select)
+        show_group=bool(self.pairs)
+        show_pair=len(self.cohort())==2
+        self.group_select.setVisible(show_group)
+        self.pair_select.setVisible(show_pair)
+        self.result_controls.setVisible(show_group or (compact and show_pair))
         self.compact_navigation.setVisible(compact)
-        self.monitor_footer.setVisible(not compact)
         self.event_label.setVisible(not compact)
         self.result_position.setVisible(compact)
         self.update_summary_visibility()
 
+    def _update_toolbar_density(self):
+        compact=bool(self.content_views.compact)
+        w=self.width()
+        show_peers=not compact and w>=1120
+        self.workbench_title.setText('SafeFlow' if (compact or w<1340) else 'SafeFlow 全景疏散工作台')
+        self.compare_button.setVisible(show_peers)
+        self.demo_panel_button.setVisible(show_peers)
+        self.editor_button.setVisible(show_peers)
+        if hasattr(self,'pair_button'):
+            self.pair_button.setVisible(not self.history_id and not show_peers)
+        if hasattr(self,'demo_menu_action'):
+            self.demo_menu_action.setVisible(not self.history_id and not compact and not show_peers)
+        if hasattr(self,'editor_action'):
+            self.editor_action.setVisible(not show_peers)
+        self.sync_density_legend()
+
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        if hasattr(self,'content_views'):
+            self._update_toolbar_density()
+
+    def set_stage(self,text,kind=None):
+        if kind is None:
+            if text in ('全部离场',):
+                kind='completed'
+            elif text in ('回放中','计算中'):
+                kind='running'
+            elif text in ('停滞','超时','已取消','取消中'):
+                kind='warning'
+            elif text in ('运行错误','仿真异常','无法到达出口'):
+                kind='error'
+            elif text=='已暂停' or text.startswith('回看'):
+                kind='paused'
+            else:
+                kind='ready'
+        self.stage.setText(text)
+        if self.stage.property('stageKind')!=kind:
+            self.stage.setProperty('stageKind',kind)
+            self.stage.style().unpolish(self.stage)
+            self.stage.style().polish(self.stage)
+
     def style_workbench(self):
         apply_light_theme(self)
-        self.setStyleSheet(self.styleSheet()+'''
-            QLabel#workbenchTitle,QLabel#sectionTitle{font-size:15px;font-weight:700;}
-            QLabel#curveSummary{background:#e9f0fa;color:#173c72;border-radius:4px;padding:4px 8px;font-weight:600;}
-            QLabel#secondary,QFrame#statusStrip QLabel{font-size:12px;color:#475569;}
-            QFrame#surface{background:#fff;border:1px solid #d8e3f0;border-radius:8px;}
-            QFrame#metricCard{background:#edf4ff;border:1px solid #d6e5fb;border-radius:6px;}
-            QLabel#metricValue{font-size:20px;font-weight:700;color:#17458c;}
-            QLabel#metricTime{font-size:15px;font-weight:700;color:#17458c;}
-            QLabel#stageBadge{background:#dbeafe;color:#173c72;border-radius:5px;padding:2px 6px;font-weight:600;}
-            QFrame#statusStrip{background:#e9f0fa;border-radius:5px;}
-            QLabel#densityLegend{color:#17243b;font-size:12px;padding:2px 6px;
-                background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #999dff,stop:.34 #99ffed,
-                                           stop:.67 #ceff99,stop:1 #ff9999);}
-            QPushButton,QToolButton{padding:0 14px;}
-            QToolButton{background:white;border:1px solid #bac7d8;border-radius:5px;padding:0 10px 0 8px;}
-            QToolButton::menu-indicator{subcontrol-origin:padding;subcontrol-position:right center;right:5px;}
-            QComboBox{padding:0 24px 0 8px;min-height:28px;}
-            QWidget#runSettings QComboBox{padding-right:8px;}
-            QCheckBox{spacing:6px;padding:2px;}
-            QCheckBox::indicator{width:13px;height:13px;background:#fff;border:1px solid #64748b;border-radius:3px;}
-            QCheckBox::indicator:checked{background:#2459b6;border-color:#2459b6;}
-            QCheckBox::indicator:disabled{background:#e9eef5;border-color:#94a3b8;}
-            QCheckBox::indicator:checked:disabled{background:#64748b;border-color:#64748b;}
-            QTabBar::tab{min-height:28px;padding:0 16px;}
-            QHeaderView::section{padding:0 5px;}
-            QPushButton#primaryButton:enabled{background:#2459b6;color:#fff;border:2px solid #2459b6;font-weight:600;}
-            QPushButton#primaryButton:hover{background:#1e4c9c;}
-            QPushButton#primaryButton:focus{border-color:#102d61;}
-            QPushButton:focus,QToolButton:focus,QComboBox:focus{border:1px solid #2459b6;}
-            QProgressBar{background:#e8eef7;border:0;border-radius:4px;text-align:center;color:#16345d;}
-            QProgressBar::chunk{background:#9bc5fd;border-radius:4px;}
+        self.setStyleSheet(self.styleSheet()+f'''
+            QMainWindow{{background:#eef2f7;}}
+            QLabel#workbenchTitle,QLabel#sectionTitle{{font-size:15px;font-weight:700;}}
+            QLabel#curveSummary{{background:#e9f0fa;color:#173c72;border-radius:4px;padding:4px 8px;font-weight:600;}}
+            QLabel#secondary,QFrame#statusStrip QLabel{{font-size:12px;color:#475569;}}
+            QLabel#mutedHint{{font-size:11px;color:#64748b;}}
+            QFrame#surface{{background:#fff;border:1px solid #d5dfec;border-radius:8px;}}
+            QGraphicsView#mapCanvas{{border:1px solid #cbd5e1;border-radius:6px;background:#e3ebf5;}}
+            QFrame#metricCard{{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;}}
+            QFrame#metricCardPrimary{{background:#edf4ff;border:1px solid #bfdbfe;border-radius:6px;}}
+            QLabel#metricValue{{font-size:18px;font-weight:700;color:#17458c;}}
+            QLabel#metricTime{{font-size:15px;font-weight:700;color:#17458c;}}
+            QFrame#clockCard{{background:#edf4ff;border:1px solid #bfdbfe;border-radius:8px;}}
+            QLabel#clockCaption{{font-size:13px;font-weight:700;color:#334155;}}
+            QLabel#clockValue{{font-family:Consolas,monospace;font-size:19px;font-weight:700;color:#17458c;}}
+            QLabel#stageBadge{{background:#e8eef6;color:#334155;border-radius:5px;padding:2px 7px;font-weight:600;}}
+            QLabel#stageBadge[stageKind="running"]{{background:#dbeafe;color:#1d4ed8;}}
+            QLabel#stageBadge[stageKind="paused"]{{background:#e0e7ff;color:#3730a3;}}
+            QLabel#stageBadge[stageKind="completed"]{{background:#dcfce7;color:#15803d;}}
+            QLabel#stageBadge[stageKind="warning"]{{background:#fef3c7;color:#b45309;}}
+            QLabel#stageBadge[stageKind="error"]{{background:#fee2e2;color:#b91c1c;}}
+            QFrame#statusStrip{{background:#e9f0fa;border-radius:5px;}}
+            QLabel#densityLegend{{color:#17243b;font-size:11px;font-weight:600;padding:2px 6px;border-radius:4px;
+                border:1px solid #d5dfec;background:{DENSITY_GRADIENT_CSS};}}
+            QPushButton,QToolButton{{padding:0 11px;}}
+            QWidget#monitorControls QPushButton{{padding:0 6px;}}
+            QToolButton{{background:white;border:1px solid #bac7d8;border-radius:5px;padding:0 18px 0 9px;}}
+            QToolButton::menu-indicator{{subcontrol-origin:padding;subcontrol-position:right center;right:5px;}}
+            QComboBox{{padding:0 24px 0 8px;min-height:28px;}}
+            QWidget#runSettings QComboBox{{padding-right:8px;}}
+            QHeaderView::section{{padding:0 5px;}}
+            QPushButton#primaryButton:enabled{{background:#2459b6;color:#fff;border:2px solid #2459b6;font-weight:600;}}
+            QPushButton#primaryButton:hover{{background:#1e4c9c;}}
+            QPushButton#primaryButton:focus{{border-color:#102d61;}}
+            QPushButton:focus,QToolButton:focus,QComboBox:focus{{border:1px solid #2459b6;}}
+            QProgressBar{{background:#e8eef7;border:0;border-radius:4px;text-align:center;color:#16345d;font-weight:600;}}
+            QProgressBar::chunk{{background:#9bc5fd;border-radius:4px;}}
         ''')
 
-    def make_button(self,line,text,callback,tooltip):
+    def make_button(self,line,text,callback,tooltip,*,icon=None,icon_color='#17243b'):
         button=QPushButton(text)
-        button.setFixedHeight(32)
+        if icon:
+            button.setIcon(vector_icon(icon,icon_color,13))
+            button.setIconSize(QSize(13,13))
+        button.setFixedHeight(30)
         button.setMaximumWidth(160)
         button.setSizePolicy(QSizePolicy.Policy.Fixed,QSizePolicy.Policy.Fixed)
         button.clicked.connect(callback)
@@ -1028,10 +1278,26 @@ class ContinuousWindow(QMainWindow):
         line.addWidget(button)
         return button
 
-    def make_menu(self,line,text,tooltip):
+    def make_icon_button(self,line,icon,tooltip,callback):
+        button=QPushButton()
+        button.setIcon(vector_icon(icon,'#17243b',15))
+        button.setIconSize(QSize(15,15))
+        button.setFixedSize(30,30)
+        button.setStyleSheet('padding:0px;')
+        button.setAccessibleName(tooltip)
+        button.setToolTip(tooltip)
+        button.clicked.connect(callback)
+        line.addWidget(button)
+        return button
+
+    def make_menu(self,line,text,tooltip,*,icon=None):
         button=QToolButton()
         button.setText(text)
-        button.setFixedHeight(32)
+        if icon:
+            button.setIcon(vector_icon(icon,'#17243b',13))
+            button.setIconSize(QSize(13,13))
+            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        button.setFixedHeight(30)
         button.setToolTip(tooltip)
         button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         menu=QMenu(button)
@@ -1044,7 +1310,7 @@ class ContinuousWindow(QMainWindow):
     def configure_table(table):
         table.verticalHeader().hide()
         table.verticalHeader().setDefaultSectionSize(28)
-        table.horizontalHeader().setFixedHeight(32)
+        table.horizontalHeader().setFixedHeight(27)
         table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         table.setVerticalScrollMode(QTableWidget.ScrollMode.ScrollPerPixel)
 
@@ -1088,13 +1354,16 @@ class ContinuousWindow(QMainWindow):
         validate(scene,config)
         return scene,config
 
-    def reset(self):
+    def reset(self,*,alert=False):
         try:
             inputs=self.inputs(self.scene_path(),self.config_path,POLICIES[self.policy.currentIndex()])
         except (ValueError, OSError, TypeError, KeyError) as exc:
             self.settings_pending=True
+            self.set_stage('待调整','warning')
             self.status.setText(f'场景或配置无法使用 · {exc}')
             self.update_controls()
+            if alert:
+                QMessageBox.warning(self,'无法按新设置运行',str(exc))
             return False
         self.end_comparison()
         self._launch(inputs,self.mode.currentIndex(),self.diagnose.isChecked())
@@ -1115,9 +1384,12 @@ class ContinuousWindow(QMainWindow):
         self.play_requested=False
         self.engaged=False
         self.settings_pending=False
+        self.failed_save=None
         self.setup_note=''
+        self.failed_save=None
         self.comparison_note=''
         self.times=[];self.counts=[]
+        self._live_t95_s=None;self._live_t100_s=None
         self.last_monitor_time=-1.;self.monitor_open_exits=None
         output=self.output/f'session-{uuid.uuid4().hex}'/'result.json'
         self.worker=PlaybackWorker(output,self.output/'cache') if mode==0 else LiveWorker(output,diagnose)
@@ -1128,26 +1400,21 @@ class ContinuousWindow(QMainWindow):
             self.render_view()
 
     def start_new(self):
-        if self.reset():
+        if self.reset(alert=True):
             self.command('play')
 
     def reset_current(self):
-        if self.history_id or self.pair_input:
+        if self.history_id:
             return
-        if self.engaged and not self.active_record:
-            description=('停止现场重算，保存当前的部分结果，然后返回待运行状态。'
-                         if isinstance(self.worker,LiveWorker) else '停止本次回放并返回待运行状态。')
-            if QMessageBox.question(self,'重置本次运行',description,
-                                    QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,
-                                    QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:
-                return
         self.reset()
 
     def primary_action(self):
-        if self.pause_button.isEnabled():
-            self.pause_button.click()
+        if self.history_id:
+            return
+        if self.play_requested:
+            self.command('pause')
         elif self.primary.isEnabled():
-            self.primary.click()
+            self.command('play')
 
     def start_closure_demo(self):
         if self.history_id or self.pair_input or CLOSURE_SCENE not in self.scene_files:
@@ -1172,6 +1439,7 @@ class ContinuousWindow(QMainWindow):
             diagnose=self.diagnose.isChecked()
         except (ValueError,OSError,TypeError,KeyError) as exc:
             self.status.setText(f'无法开始 A / B-v2 对照 · {exc}')
+            QMessageBox.warning(self,'无法开始 A / B-v2 对照',str(exc))
             return
         self.pair_input=((scene,config),mode,diagnose)
         self.pair_first=None
@@ -1198,11 +1466,11 @@ class ContinuousWindow(QMainWindow):
             return
         if action=='play' and (self.worker is None or self.active_record or
                                self.last_frame and self.last_frame.error or self.settings_pending and not self.engaged):
-            if not self.reset():
+            if not self.reset(alert=True):
                 return
         if not self.worker:
             return
-        if action in ('play','step'):
+        if action in ('play','step','seek'):
             self.engaged=True
             self.setup_note=''
         if action in ('play','pause','step','seek'):
@@ -1216,7 +1484,7 @@ class ContinuousWindow(QMainWindow):
         self.retire(recover=True)
         self.end_comparison()
         self.play_requested=False
-        self.stage.setText('取消中' if self.cancel_wait else '已取消')
+        self.set_stage('取消中' if self.cancel_wait else '已取消')
         self.status.setText('正在保存部分结果…' if self.cancel_wait else '已取消回放')
         self.disable_replay_controls()
         self.update_controls()
@@ -1241,29 +1509,33 @@ class ContinuousWindow(QMainWindow):
             ended=not worker.is_alive()
             frame=self.latest_frame(worker)
             if frame and frame.result:
+                was_new=frame.result.run_id not in self.records
                 record=self.capture_run(frame,worker,mode)
                 if waiting and not self.worker and not self.history_id:
                     self.active_record=record
                     self.last_frame=frame
                     self.render_view()
-                elif self.visible_record() is record:
-                    self.use_diagnostics(record.diagnostics)
-                    self.render_status()
-                elif frame.save_error or frame.diagnostics_error:
-                    self.status.setText(f'{record.result.scenario.name} · 部分结果保存失败，可在最近运行中另存')
+                else:
+                    if was_new or (self.visible_record() is None and not frame.saving):
+                        self.show_results()
+                    if self.visible_record() is record:
+                        self.use_diagnostics(record.diagnostics)
+                        self.render_status()
+                    elif frame.save_error or frame.diagnostics_error:
+                        self.status.setText(f'{record.result.scenario.name} · 部分结果保存失败，可在结果表中选择后导出或重试')
             if ended:
                 self.finish_retired_save(worker.output)
                 del self.retiring[worker]
                 self.cancel_wait-=int(waiting)
                 if waiting and not self.history_id:
                     if not self.worker and not self.active_record:
-                        self.stage.setText('已取消')
+                        self.set_stage('已取消')
                         self.status.setText('计算已停止，部分结果未能回收')
                     elif not self.last_frame or not self.last_frame.error:
                         self.render_status()
                 self.update_controls()
         if self.closing:
-            if not self.retiring and not self.close_prompt_open:
+            if not self.retiring and not self.close_prompt_open and not self.editors:
                 self.poller.stop()
                 if self.confirm_unsaved():
                     self.close_approved=True
@@ -1329,6 +1601,8 @@ class ContinuousWindow(QMainWindow):
                 self.keep_trace(record,worker.trace)
         record.saving=frame.saving
         record.save_error=frame.save_error
+        if frame.save_error:
+            self.failed_save=None
         if record.save_error and record.saved_copy:
             record.path=record.saved_copy
             record.save_error=''
@@ -1433,7 +1707,7 @@ class ContinuousWindow(QMainWindow):
             action.triggered.connect(lambda checked=False,time_s=value:self.seek(time_s))
 
     def update_group_labels(self):
-        names={key:pair[0].result.scenario.name for key,pair in self.pairs.items()}
+        names={key:scene_display_name(pair[0].result.scenario) for key,pair in self.pairs.items()}
         scene_counts=Counter(names.values())
         labels={}
         for key,pair in self.pairs.items():
@@ -1455,7 +1729,7 @@ class ContinuousWindow(QMainWindow):
 
     def add_recent(self,record):
         r=record.result
-        self.recent.insertItem(1,f'{r.scenario.name} · {policy_name(r.config.exit_policy)} · {record.source} · {r.run_id[:6]}',r.run_id)
+        self.recent.insertItem(1,f'{scene_display_name(r.scenario)} · {policy_name(r.config.exit_policy)} · {record.source} · {r.run_id[:6]}',r.run_id)
 
     def select_recent(self,index):
         self.select_result(self.recent.itemData(index))
@@ -1473,6 +1747,7 @@ class ContinuousWindow(QMainWindow):
             pair_key=matches[0] if len(matches)==1 else None
         self.history_id=run_id
         self.history_pair=pair_key
+        self.failed_save=None
         self.comparison_note=''
         self.render_view()
 
@@ -1487,12 +1762,14 @@ class ContinuousWindow(QMainWindow):
         else:
             self.history_id=current.result.run_id
         self.history_pair=key
+        self.failed_save=None
         self.comparison_note=''
         self.render_view()
 
     def return_to_run(self):
         self.history_id=None
         self.history_pair=None
+        self.failed_save=None
         self.comparison_note=''
         self.render_view()
 
@@ -1503,33 +1780,50 @@ class ContinuousWindow(QMainWindow):
         record=self.visible_record()
         frame=self.last_frame
         can_resume=self.engaged and self.worker is not None and not self.active_record and not (frame and frame.error)
-        if self.play_requested:
-            primary='继续'
-        elif self.settings_pending and not can_resume:
-            primary='按新设置运行'
-        elif self.active_record or frame and frame.error or self.engaged and not self.worker:
-            primary='重新运行'
+        if not history and self.play_requested:
+            self.primary.setText('暂停')
+            self.primary.setEnabled(True)
+            self.primary.setIcon(vector_icon('pause','#ffffff',13))
+            self.primary.setToolTip('暂停当前仿真（Ctrl+空格）')
         else:
-            primary='继续' if self.engaged else '开始仿真'
-        self.primary.setText(primary)
-        self.primary.setEnabled(not history and not self.play_requested and bool(self.worker or self.active_record or self.engaged)
-                                and not (self.pair_input and self.active_record and self.active_record.saving))
+            if self.settings_pending and not can_resume:
+                primary='按新设置运行'
+            elif self.active_record or frame and frame.error or self.engaged and not self.worker:
+                primary='重新运行'
+            else:
+                primary='继续' if self.engaged else '开始仿真'
+            self.primary.setText(primary)
+            primary_enabled=(not history and bool(self.worker or self.active_record or self.engaged)
+                             and not (self.pair_input and self.active_record and self.active_record.saving))
+            self.primary.setEnabled(primary_enabled)
+            self.primary.setIcon(vector_icon('play','#ffffff' if primary_enabled else '#334155',13))
+            self.primary.setToolTip('开始或继续仿真（Ctrl+空格）')
         self.pause_button.setEnabled(not history and self.play_requested)
         self.step_button.setEnabled(not history and self.engaged and bool(self.worker and frame and frame.snapshot and not self.play_requested
                                                          and not self.active_record and not frame.preparing and not frame.error))
-        self.cancel_button.setEnabled(not history and bool(self.worker and self.engaged and not self.active_record))
+        can_cancel=not history and bool(self.worker and self.engaged and not self.active_record)
+        self.cancel_button.setEnabled(can_cancel)
         self.new_button.setVisible(not history and self.settings_pending and can_resume and not self.pair_input)
         self.new_button.setToolTip('应用上方设置。正在进行的现场重算会回收部分结果。')
         unlocked=not self.pair_input
         for control in (self.scenes,self.policy,self.mode):
             control.setEnabled(unlocked)
-        self.pair_button.setVisible(not history)
+        self.compare_button.setEnabled(unlocked and not history)
+        self._update_toolbar_density()
+        self.pair_button.setVisible(not history and not self.compare_button.isVisible())
         self.pair_button.setEnabled(unlocked and not history)
-        self.demo_button.setEnabled(unlocked and not history and CLOSURE_SCENE in self.scene_files)
-        self.reset_action.setEnabled(unlocked and not history and self.engaged)
+        demo_enabled=unlocked and not history and CLOSURE_SCENE in self.scene_files
+        self.demo_button.setEnabled(demo_enabled)
+        if hasattr(self,'demo_menu_action'):
+            self.demo_menu_action.setEnabled(demo_enabled)
+        self.demo_panel_button.setEnabled(demo_enabled)
+        self.editor_button.setEnabled(unlocked)
+        self.reset_action.setEnabled(not history and (self.engaged or bool(self.pair_input)))
         configure_diagnostics=not history and self.mode.currentIndex()==1
         self.diagnose.setVisible(configure_diagnostics)
         self.diagnose.setEnabled(unlocked and configure_diagnostics)
+        if hasattr(self,'diag_recompute_btn'):
+            self.diag_recompute_btn.setEnabled(unlocked and not history)
         self.history_new.setEnabled(unlocked)
         self.config_label.setText(self.config_source)
         self.config_label.setVisible(self.config_source!='预设配置' and not history)
@@ -1561,14 +1855,17 @@ class ContinuousWindow(QMainWindow):
             index=next((i for i in range(1,self.group_select.count()) if self.group_select.itemData(i)==key),0)
             self.group_select.setCurrentIndex(index)
             self.group_select.setToolTip(self.group_select.itemData(index,Qt.ItemDataRole.ToolTipRole) or '选择要查看的对照组')
-        self.group_select.setVisible(bool(self.pairs))
-        self.report_action.setEnabled(len(cohort)==2)
+        show_group=bool(self.pairs)
+        show_pair=len(cohort)==2
+        self.group_select.setVisible(show_group)
+        self.report_action.setEnabled(show_pair)
         self.save_as_button.setVisible(save_failed)
         self.save_as_button.setEnabled(files_idle and not export_blocker)
         self.save_as_button.setToolTip(export_blocker)
         self.retry_button.setVisible(save_failed or self.failed_save is not None)
         self.retry_button.setEnabled(files_idle)
-        self.pair_select.setVisible(len(cohort)==2)
+        self.pair_select.setVisible(show_pair)
+        self.result_controls.setVisible(show_group or (bool(self.content_views.compact) and show_pair))
         if len(cohort)==2:
             with QSignalBlocker(self.pair_select):
                 ids=[entry.result.run_id for entry in cohort]
@@ -1579,7 +1876,7 @@ class ContinuousWindow(QMainWindow):
                 self.pair_select.setCurrentIndex(self.pair_select.findData(record.result.run_id))
         if history:
             policy=record.result.config.exit_policy
-            caption=f'{record.result.scenario.name} · {policy_name(policy)} · {record.source}'
+            caption=f'{scene_display_name(record.result.scenario)} · {policy_name(policy)} · {record.source}'
             if policy not in POLICIES:
                 caption+=' · 历史策略仅供查看，新建使用 A'
             path=record.opened_path or record.path
@@ -1591,58 +1888,68 @@ class ContinuousWindow(QMainWindow):
 
     @staticmethod
     def fill_row(table,row,values,*,numbers_from=None):
+        mono=QFont('Consolas')
+        mono.setStyleHint(QFont.StyleHint.Monospace)
+        mono.setPixelSize(13)
+        base_font=table.font()
         for col,value in enumerate(values):
             text='未达到' if value is None else str(value)
+            is_num=numbers_from is not None and col>=numbers_from
             item=table.item(row,col)
             if item is None:
                 item=QTableWidgetItem(text)
-                if numbers_from is not None and col>=numbers_from:
-                    font=QFont('Consolas')
-                    font.setStyleHint(QFont.StyleHint.Monospace)
-                    font.setPixelSize(13)
-                    item.setFont(font)
-                    item.setTextAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignVCenter)
                 table.setItem(row,col,item)
             elif item.text()!=text:
                 item.setText(text)
+            item.setFont(mono if is_num else base_font)
+            item.setTextAlignment((Qt.AlignmentFlag.AlignRight if is_num else Qt.AlignmentFlag.AlignLeft)|Qt.AlignmentFlag.AlignVCenter)
+
+    def sync_density_legend(self):
+        self.density_legend.setVisible(self.heat.isChecked() and self.map_area.width()>=660)
+
+    def sync_map_details(self):
+        self.map_details.setVisible(self._show_compact_summary)
+        self.sync_density_legend()
 
     def toggle_heat(self,enabled):
         self.map.heat=enabled
-        self.density_legend.setVisible(enabled)
+        self.sync_density_legend()
         self.map.update()
 
     def set_map(self,scene,snapshot,opened):
-        if self.map.data!=scene:
-            self.map.prepareGeometryChange()
-            self.map.data=scene
+        scene_changed=self.map.data!=scene
+        previous_opened=self.map.opened
+        people=snapshot.active_positions if snapshot else scene.agents
+        has_unassigned=not scene.exits or any(getattr(a,'target_exit_id',None) is None for a in people)
+        legend_key=(scene.scenario_id,len(opened),has_unassigned)
+        if scene_changed:
+            self.map.set_scene_data(scene)
             self.map_area.scene_aspect=scene.width_m/scene.height_m
             self.view.fit_scene()
             self.map_area.fit_timer.start(0)
-            self.map_caption.setText(f'{scene.name} · {scene.width_m:g} × {scene.height_m:g} 米 · {len(scene.agents)} 人')
-            self.update_map_legend(scene)
+            self.map_caption.setText(f'{scene_display_name(scene)} · {scene.width_m:g} × {scene.height_m:g} 米 · {len(scene.agents)} 人')
+            self.update_map_legend(scene,snapshot,opened)
+            self._legend_key=legend_key
+        else:
+            self.map.note_exit_changes(previous_opened,opened)
+            if legend_key!=getattr(self,'_legend_key',None):
+                self.update_map_legend(scene,snapshot,opened)
+                self._legend_key=legend_key
         self.map.snapshot,self.map.opened=snapshot,opened
         self.map.update()
 
-    def update_map_legend(self,scene):
-        colors=exit_colors(scene)
+    def update_map_legend(self,scene,snapshot=None,opened=None):
         names=exit_display_names(scene)
-        entries=[('●',f'前往 {names[exit_id]}',color) for exit_id,color in colors.items()]
-        visible=[
-            (symbol,self.map_legend.fontMetrics().elidedText(label,Qt.TextElideMode.ElideRight,86),color)
-            for symbol,label,color in entries[:6]
-        ]
-        if len(entries)>6:
-            visible.append(('','其余见出口表','#475569'))
-        visible.extend([
-            ('◇','反应等待','#7d5212'),('■','静止','#475569'),('○','未分配','#475569'),
-            ('━','开放出口','#475569'),('┄','关闭出口','#ae3038'),
-        ])
-        def cell(entry):
-            symbol,label,color=entry
-            return f'<td width="110" height="20"><span style="color:{color}">{symbol}</span> {escape(label)}</td>'
-        rows=['<tr>'+''.join(cell(entry) for entry in visible[i:i+2])+'</tr>' for i in range(0,len(visible),2)]
-        self.map_legend.setText('<table cellspacing="1">'+''.join(rows)+'</table>')
-        self.map_legend.setToolTip(' · '.join(label for _,label,_ in entries))
+        labels=[f'前往 {names[exit_id]}' for exit_id in exit_colors(scene)]
+        if any(a.reaction_time_s>0 for a in scene.agents):
+            labels.append('◆ 反应等待')
+        if any(a.desired_speed_m_s==0 for a in scene.agents):
+            labels.append('■ 静止障碍')
+        people=snapshot.active_positions if snapshot else scene.agents
+        if not scene.exits or any(getattr(a,'target_exit_id',None) is None for a in people):
+            labels.append('○ 未分配')
+        tip=' · '.join(labels)
+        self.map_legend.setToolTip(tip)
 
     def render_view(self):
         self.show_results()
@@ -1656,19 +1963,19 @@ class ContinuousWindow(QMainWindow):
         elif self.active_settings:
             scene,config,_=self.active_settings
             self.set_map(scene,None,tuple(e.exit_id for e in scene.exits))
-            self.stage.setText('待运行')
+            self.set_stage('待运行','ready')
             self.update_monitor(scene,None,self.map.opened)
             self.update_timeline(0,None,scene,())
             self.render_status()
         if not self.history_id and self.engaged and self.worker is None and not self.active_record:
-            self.stage.setText('取消中' if self.cancel_wait else '已取消')
+            self.set_stage('取消中' if self.cancel_wait else '已取消','warning')
             self.status.setText('正在保存部分结果…' if self.cancel_wait else '已取消本次运行')
             self.disable_replay_controls()
         self.update_controls()
 
     def render_frame(self,frame,*,force=False):
         if frame.error:
-            self.stage.setText('运行错误')
+            self.set_stage('运行错误','error')
             self.status.setText('无法运行 · '+frame.error)
             return
         if frame.scenario and frame.snapshot:
@@ -1680,7 +1987,7 @@ class ContinuousWindow(QMainWindow):
                 stage='回放中' if frame.duration_s is not None else '计算中'
             else:
                 stage=(f'回看第 {snap.time_s:.2f} 秒' if frame.duration_s is not None else '已暂停') if snap.step_index else '待运行'
-            self.stage.setText(stage)
+            self.set_stage(stage)
             changed=(force or not frame.playing or frame.result or self.monitor_open_exits!=frame.open_exits
                      or time.monotonic()-self.last_monitor_time>=.1)
             if changed:
@@ -1690,17 +1997,45 @@ class ContinuousWindow(QMainWindow):
                                     preview=bool(record and not frame.result))
                 self.last_monitor_time=time.monotonic()
                 self.monitor_open_exits=frame.open_exits
-                if self.curve is not None and self.engaged and snap.step_index>0 and (not self.times or snap.time_s>self.times[-1]):
-                    first=not self.times
-                    if first:
-                        self.times.append(0.)
-                        self.counts.append(0)
-                    self.times.append(snap.time_s)
-                    self.counts.append(snap.evacuated_count)
-                    self.curve.setData(self.times,self.counts)
-                    if first:
+                if self.curve is not None and self.engaged:
+                    if frame.series and snap.step_index==0 and self.times:
+                        self.times=[];self.counts=[]
+                        self.curve.setData([],[])
+                        self.curve_message.show()
+                        self.curve_legend.hide()
+                        self.cursor.hide()
+                        self.plot.setXRange(0,60,padding=0)
+                        self.plot.setYRange(0,max(1,len(scene.agents)),padding=0)
+                    elif frame.series and snap.step_index>0 and (
+                        not self.times or snap.time_s<self.times[-1]-1e-9
+                        or snap.time_s-self.times[-1]>max(.5,4*max(frame.dt_s,.02))
+                    ):
+                        series_times=[p.time_s for p in frame.series]
+                        idx=bisect.bisect_right(series_times,snap.time_s+1e-9)
+                        self.times=[p.time_s for p in frame.series[:idx]]
+                        self.counts=[p.evacuated_count for p in frame.series[:idx]]
+                        if not self.times or self.times[-1]<snap.time_s-1e-9:
+                            if not self.times:
+                                self.times.append(0.)
+                                self.counts.append(0)
+                            self.times.append(snap.time_s)
+                            self.counts.append(snap.evacuated_count)
+                        self.curve.setData(self.times,self.counts)
                         self.show_curve_data()
                         self.pair_info.setText('运行结束后生成结果')
+                    elif snap.step_index>0 and (not self.times or snap.time_s>self.times[-1]):
+                        first=not self.times
+                        if first:
+                            self.times.append(0.)
+                            self.counts.append(0)
+                        self.times.append(snap.time_s)
+                        self.counts.append(snap.evacuated_count)
+                        self.curve.setData(self.times,self.counts)
+                        if first:
+                            self.show_curve_data()
+                            self.pair_info.setText('运行结束后生成结果')
+                        elif snap.evacuated_count>0 and not self.plot.getViewBox().autoRangeEnabled()[1]:
+                            self.plot.enableAutoRange()
             self.update_timeline(snap.time_s,frame.duration_s,scene,frame.event_log,frame.dt_s,snap.step_index)
         self.render_status()
 
@@ -1760,7 +2095,7 @@ class ContinuousWindow(QMainWindow):
                     if not self.engaged:
                         text+=' · 轨迹已就绪'
                 elif frame and frame.calculated_time_s:
-                    text+=f' · 正在生成轨迹 {frame.calculated_time_s:.2f} 仿真秒'
+                    text+=f' · 正在生成轨迹 {frame.calculated_time_s:.2f} 秒（首次现算全力推进，完成后可 {self.speed.currentText()} 回放）'
                 else:
                     text+=' · 正在检查轨迹，开始后可生成缺失轨迹'
             if self.pair_input:
@@ -1775,7 +2110,7 @@ class ContinuousWindow(QMainWindow):
         if self.setup_note and not self.history_id:
             text+=' · '+self.setup_note
         if scene:
-            text+=f' · {scene.name} · {len(scene.agents)} 人 · {scene.width_m:g}×{scene.height_m:g} 米 · 策略 {policy_name(policy)}'
+            text+=f' · {scene_display_name(scene)} · {len(scene.agents)} 人 · {scene.width_m:g}×{scene.height_m:g} 米 · 策略 {policy_name(policy)}'
         cohort=self.cohort()
         pair_ready=len(cohort)==2 and all(entry.has_trajectory for entry in cohort)
         action_label='导出对照回放包'
@@ -1795,8 +2130,7 @@ class ContinuousWindow(QMainWindow):
         self.export_comparison_action.setText(action_label)
         self.export_comparison_action.setToolTip(action_hint)
         self.status.setText(text)
-        if detail:
-            self.status.setToolTip('\n'.join([text,*detail]))
+        self.status.setToolTip('\n'.join([text,*detail]) if detail else text)
 
     def read_record_trace(self,result,path):
         if path is not None:
@@ -1834,7 +2168,7 @@ class ContinuousWindow(QMainWindow):
         else:
             snap,opened=final,record.final_opened
         self.set_map(result.scenario,snap,opened)
-        self.stage.setText(TERMINAL_NAMES[result.status] if snap is final else f'回看第 {snap.time_s:.2f} 秒')
+        self.set_stage(TERMINAL_NAMES[result.status] if snap is final else f'回看第 {snap.time_s:.2f} 秒')
         self.update_monitor(result.scenario,snap,opened,result,result.event_log,
                             dt=result.config.dt_s,duration=final.time_s,preview=snap is not final)
         self.update_timeline(snap.time_s,final.time_s if record.trajectory else None,
@@ -1842,8 +2176,8 @@ class ContinuousWindow(QMainWindow):
         self.render_status()
 
     def update_timeline(self,time_s,duration,scene,records,dt=0.,step=0):
-        self.time_label.setText(f'{time_s:.2f} / {duration:.2f} 秒' if duration is not None else f'{time_s:.2f} 秒')
         self.kpis['time'].setText(f'{time_s:.2f}')
+        self.live_clock.setText(f'{time_s:.2f} 秒')
         total_steps=round(duration/dt) if duration is not None and dt else '—'
         self.status_progress.setText(f'帧 {step} / {total_steps} · 仿真 {time_s:.2f} 秒')
         if not self.timeline.isSliderDown():
@@ -1877,10 +2211,7 @@ class ContinuousWindow(QMainWindow):
                                           actual,after,reopens,before,after,event.status=='applied'))
         points=tuple(sorted(points,key=lambda point:point.time_s))
         self.timeline.set_events(points if duration else ())
-        exits=tuple(names.items())
-        horizon=max((point.time_s for point in points),default=0.) if duration is None else duration
-        self.exit_overview.set_frame(exits,points,time_s,horizon,interactive=bool(duration))
-        self.exit_overview.setVisible(not self.content_views.compact or bool(points))
+        self.sync_map_details()
 
     def jump_to_end(self):
         record=self.visible_record()
@@ -1915,10 +2246,23 @@ class ContinuousWindow(QMainWindow):
         time_s=snapshot.time_s if snapshot else 0.
         self.kpis['out'].setText(f'{evacuated} / {total}')
         self.kpis['remaining'].setText(str(remaining))
-        for key in ('t95','t100'):
-            label=number(getattr(result.metrics,key+'_s')) if result else (
-                '待统计' if snapshot and snapshot.step_index else '待运行')
-            self.kpis[key].setText(label)
+        target95=math.ceil(0.95*total) if total else 0
+        if result is None:
+            if self._live_t95_s is not None and time_s+1e-8<self._live_t95_s:
+                self._live_t95_s=None
+            if self._live_t100_s is not None and time_s+1e-8<self._live_t100_s:
+                self._live_t100_s=None
+            if snapshot and total:
+                if self._live_t95_s is None and evacuated>=target95:
+                    self._live_t95_s=time_s
+                if self._live_t100_s is None and evacuated>=total:
+                    self._live_t100_s=time_s
+            self.kpis['t95'].setText(number(self._live_t95_s) if self._live_t95_s is not None else '—')
+            self.kpis['t100'].setText(number(self._live_t100_s) if self._live_t100_s is not None else '—')
+        else:
+            for key in ('t95','t100'):
+                label=number(getattr(result.metrics,key+'_s'))
+                self.kpis[key].setText(label)
         progress=round(1000*evacuated/max(1,total))
         self.progress.setValue(min(999,progress) if evacuated<total else progress)
         self.progress.setFormat(f'离场进度  {completion_text(evacuated,total)}')
@@ -1975,7 +2319,16 @@ class ContinuousWindow(QMainWindow):
         stationary=sum(a.agent_id in active and a.desired_speed_m_s==0 for a in scene.agents)
         lines.append(f'反应等待 {waiting} 人 · 静止 {stationary} 人')
         nearest=min(event_summaries,key=lambda entry:(entry[0]>time_s+1e-8,abs(entry[0]-time_s)),default=None)
-        self.event_label.setText(nearest[1] if nearest else lines[-1])
+        if nearest:
+            extras=[]
+            if waiting:
+                extras.append(f'等待 {waiting}')
+            if stationary:
+                extras.append(f'静止 {stationary}')
+            suffix=' · '+' · '.join(extras) if extras else ''
+            self.event_label.setText(nearest[1]+suffix)
+        else:
+            self.event_label.setText(lines[-1])
         self.event_label.setToolTip('\n'.join(lines))
         notes=[]
         if result and result.agent_summaries:
@@ -1998,28 +2351,51 @@ class ContinuousWindow(QMainWindow):
         return math.ceil(time_s/dt-1e-8)*dt if dt else time_s
 
     def show_results(self):
-        self.results=[record.result for record in self.cohort()]
+        cohort=list(self.cohort())
+        self.results=[record.result for record in cohort]
         self.plot.clear()
         self.curve_legend.clear()
         self.cursor=pg.InfiniteLine(angle=90,movable=False,pen=pg.mkPen('#6885a8',width=1))
         self.plot.addItem(self.cursor,ignoreBounds=True)
-        self.stats.setRowCount(max(1,len(self.results)))
-        for row,result in enumerate(self.results):
-            m,policy=result.metrics,result.config.exit_policy
-            self.fill_row(self.stats,row,(policy_name(policy),TERMINAL_NAMES[result.status],
-                                          completion_text(m.evacuated_count,m.initial_count),m.remaining_count,
-                                          number(m.t95_s),number(m.t100_s),number(m.mean_congestion_switches)),numbers_from=2)
-            item=self.stats.item(row,0)
-            item.setForeground(QColor(policy_color(policy)))
-            item.setToolTip(f'{result.scenario.name}\n运行 {result.run_id}')
+        for result in self.results:
+            policy=result.config.exit_policy
             self.plot.plot([p.time_s for p in result.series],[p.evacuated_count for p in result.series],
                            pen=pg.mkPen(policy_color(policy),width=2),name=self.curve_name(policy))
-        if not self.results:
-            self.fill_row(self.stats,0,(policy_name(self.active_policy),*('—',)*6),numbers_from=2)
+        cohort_ids={rec.result.run_id for rec in cohort}
+        rest=[rec for rec in reversed(list(self.records.values())) if rec.result.run_id not in cohort_ids]
+        table_records=cohort+rest if len(cohort)==2 else list(reversed(list(self.records.values())))
+        self.stats.setRowCount(max(1,len(table_records)))
+        if table_records:
+            visible_rec=self.visible_record()
+            selected_row=-1
+            for row,rec in enumerate(table_records):
+                r=rec.result;m=r.metrics;policy=r.config.exit_policy
+                self.fill_row(self.stats,row,(
+                    policy_name(policy),scene_display_name(r.scenario),rec.source,TERMINAL_NAMES[r.status],
+                    completion_text(m.evacuated_count,m.initial_count),m.remaining_count,
+                    number(m.t95_s),number(m.t100_s),
+                ),numbers_from=4)
+                item=self.stats.item(row,0)
+                item.setData(Qt.ItemDataRole.UserRole,r.run_id)
+                item.setForeground(QColor(policy_color(policy)))
+                tip=f'{scene_display_name(r.scenario)} · 运行 {r.run_id}\n主动改道均值 {number(m.mean_congestion_switches)} 次\n点击立即切换回看'
+                for col in range(self.stats.columnCount()):
+                    self.stats.item(row,col).setToolTip(tip)
+                if visible_rec is not None and r.run_id==visible_rec.result.run_id:
+                    selected_row=row
+            self.stats.fit_columns()
+            if selected_row>=0:
+                self.stats.selectRow(selected_row)
+            else:
+                self.stats.clearSelection()
+        else:
+            self.fill_row(self.stats,0,(policy_name(self.active_policy),*('—',)*7),numbers_from=2)
             item=self.stats.item(0,0)
+            item.setData(Qt.ItemDataRole.UserRole,None)
             item.setForeground(QColor(policy_color(self.active_policy)))
             item.setToolTip('')
-        self.stats.fit_columns()
+            self.stats.fit_columns()
+            self.stats.clearSelection()
         note=self.comparison_note
         if len(self.results)==2:
             note='同输入，可比较 · 点击表格切换策略回看'
@@ -2032,12 +2408,14 @@ class ContinuousWindow(QMainWindow):
         self.curve_summary.setText(summary)
         self.curve_summary.setVisible(bool(summary))
         self.update_summary_visibility()
+        has_note=bool(note)
         if not note:
             if self.results:
                 note='点击表格中的结果回看'
             else:
                 note='运行结束后生成结果' if self.engaged else '开始仿真后生成结果'
         self.pair_info.setText(note)
+        self.pair_info.setVisible(has_note)
         self.curve=None
         if not self.history_id and self.active_settings and not self.active_record:
             policy=self.active_policy
@@ -2060,7 +2438,9 @@ class ContinuousWindow(QMainWindow):
     def update_summary_visibility(self,*_):
         curve_alongside=(not self.content_views.compact and self.details.isChecked()
                          and self.tabs.currentIndex()==CURVE_TAB)
-        self.compact_summary.setVisible(bool(self.curve_summary.text()) and not curve_alongside)
+        self._show_compact_summary=bool(self.curve_summary.text()) and not curve_alongside
+        self.compact_summary.setVisible(self._show_compact_summary)
+        self.sync_map_details()
 
     @staticmethod
     def curve_name(policy):
@@ -2070,14 +2450,20 @@ class ContinuousWindow(QMainWindow):
         self.curve_message.hide()
         self.curve_legend.show()
         self.cursor.show()
-        self.plot.enableAutoRange()
+        if not self.results and not any(self.counts):
+            total=max(1,len(self.active_settings[0].agents)) if self.active_settings else 1
+            self.plot.enableAutoRange(x=True,y=False)
+            self.plot.setYRange(0,total,padding=0.04)
+        else:
+            self.plot.enableAutoRange()
 
     def review_result_row(self,row,_column):
-        if row>=len(self.results):
-            return
-        self.select_result(self.results[row].run_id)
+        item=self.stats.item(row,0)
+        run_id=item.data(Qt.ItemDataRole.UserRole) if item else None
+        if run_id:
+            self.select_result(run_id)
 
-    def apply_scene(self,scene,*,policy=None,config=None):
+    def apply_scene(self,scene,*,policy=None,config=None,immediate=False):
         if self.pair_input:
             raise ValueError('请等待当前 A / B-v2 对照结束')
         if self.closing:
@@ -2091,15 +2477,18 @@ class ContinuousWindow(QMainWindow):
         with QSignalBlocker(self.scenes), QSignalBlocker(self.policy):
             self.scenes.setCurrentIndex(-1)
             self.policy.setCurrentIndex(POLICIES.index(selected))
-        self.settings_changed()
-        if self.history_id:
-            self.return_to_run()
+        if immediate:
+            self.reset()
+        else:
+            self.settings_changed()
+            if self.history_id:
+                self.return_to_run()
 
     def open_scene(self):
         path,_=QFileDialog.getOpenFileName(self,'连续场景 JSON','','JSON (*.json)')
         if path:
             try:
-                self.apply_scene(Path(path))
+                self.apply_scene(Path(path),immediate=True)
             except (OSError,ValueError,TypeError,KeyError) as exc:
                 QMessageBox.warning(self,'场景未替换',str(exc))
 
@@ -2113,7 +2502,7 @@ class ContinuousWindow(QMainWindow):
 
     def open_grid_scene(self,grid):
         scene=from_grid_scenario(grid)
-        self.apply_scene(scene,policy='nearest',config=DEFAULT_CONFIG)
+        self.apply_scene(scene,policy='nearest',config=DEFAULT_CONFIG,immediate=True)
         summary=(f'{scene.name} · {scene.width_m:g} × {scene.height_m:g} 米 · '
                  f'{len(scene.agents)} 人 · {len(scene.exits)} 个出口 · {len(scene.events)} 个事件')
         self.status.setText(('下一次运行 · ' if self.settings_pending else '场景预览 · ')+summary)
@@ -2125,7 +2514,7 @@ class ContinuousWindow(QMainWindow):
         editor=MainWindow(open_continuous=self.open_grid_scene)
         editor.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.editors.append(editor)
-        editor.destroyed.connect(lambda:self.editors.remove(editor))
+        editor.destroyed.connect(lambda _=None,ed=editor:self.editors.remove(ed) if ed in self.editors else None)
         editor.show()
 
     def open_config(self):
@@ -2229,6 +2618,7 @@ class ContinuousWindow(QMainWindow):
                 self.keep_trace(record,entry.trajectory)
             imported.append(record)
 
+        self.failed_save=None
         self.comparison_note=''
         if shared_time is not None:
             self.history_pair,_=self.register_pair(*imported)
@@ -2310,9 +2700,6 @@ class ContinuousWindow(QMainWindow):
     def retry_save(self):
         if self.file_job is not None:
             return
-        if self.failed_save:
-            self.failed_save()
-            return
         record=self.visible_record()
         if record and record.save_error:
             try:
@@ -2323,6 +2710,9 @@ class ContinuousWindow(QMainWindow):
                 record.save_error=''
             self.render_status()
             self.update_controls()
+            return
+        if self.failed_save:
+            self.failed_save()
 
     def export(self):
         self.export_selected()
@@ -2340,10 +2730,10 @@ class ContinuousWindow(QMainWindow):
             record.path=record.saved_copy
             record.save_error=''
 
-    def save_bundle(self,label,writer,commit):
+    def save_bundle(self,label,writer,commit,*,retry=None):
         def completed(path,error):
             if error:
-                self.failed_save=lambda:self.save_bundle(label,writer,commit)
+                self.failed_save=retry if isinstance(error,FileExistsError) and retry is not None else lambda:self.save_bundle(label,writer,commit,retry=retry)
                 self.status.setText(f'{label}保存失败 · {error}')
             else:
                 commit(path)
@@ -2402,7 +2792,8 @@ class ContinuousWindow(QMainWindow):
             result,options=prepare(progress)
             return export_result(parent,result,**options,start_time_s=start_time_s,progress=progress)
 
-        self.save_bundle('结果包',writer,lambda folder:self.mark_exported(record,folder))
+        self.save_bundle('结果包',writer,lambda folder:self.mark_exported(record,folder),
+                         retry=lambda:self.export_selected(include_diagnostics=include_diagnostics,include_replay=include_replay))
 
     def pair_replay_times(self,cohort):
         snapshot=self.map.snapshot
@@ -2435,7 +2826,7 @@ class ContinuousWindow(QMainWindow):
             for record in cohort:
                 self.mark_exported(record,folder/f'continuous_{record.result.run_id}_replay')
 
-        self.save_bundle('对照回放包',writer,commit)
+        self.save_bundle('对照回放包',writer,commit,retry=self.export_pair_replay)
 
     def export_report(self):
         cohort=self.cohort()
@@ -2487,8 +2878,8 @@ class ContinuousWindow(QMainWindow):
         name=self.diag_type.currentData()
         self.diag_plot.setVisible(name!='run_events')
         self.set_diagnostic_empty('')
-        header=self.diag_table.horizontalHeader()
-        header.setStretchLastSection(name=='run_events')
+        header_view=self.diag_table.horizontalHeader()
+        header_view.setStretchLastSection(True)
         if name=='run_events':
             self.diag_table.setColumnCount(1)
             self.diag_table.setHorizontalHeaderLabels(['事件与人数统计'])
@@ -2502,30 +2893,73 @@ class ContinuousWindow(QMainWindow):
             return
         if not self.diag_dir:
             self.diag_info.clear()
-            self.set_diagnostic_empty('这次运行没有已关联的诊断记录。\n可以查看「运行事件与人员」，或现场重算并保存完整诊断。')
+            if self.mode.currentIndex()==0:
+                self.set_diagnostic_empty('这次运行使用的是「预计算回放」（仅含轨迹坐标，没有已关联的 CSV 诊断记录）。\n点击下方按钮可改用「现场重算」保存并查看 5 张诊断表，或先查看「运行事件与人员」。')
+            else:
+                self.set_diagnostic_empty('这次运行没有已关联的诊断记录（尚未运行完成或未保存诊断）。\n点击下方按钮立即运行并生成完整诊断，或先查看「运行事件与人员」。')
             return
         p=self.diag_dir/(name+'.csv')
         note=getattr(self,'diagnostic_note','')
         record=self.visible_record()
         scope=f'外部预览 · {note}' if note else (
             f'关联运行 {record.result.run_id[:8]}' if record and record.diagnostics==self.diag_dir else '外部预览')
+        exit_names=exit_display_names(record.result.scenario) if record and not note and record.diagnostics==self.diag_dir else {}
+        exit_cols={'exit_id','old_target','candidate','initial_exit_id','departed_exit_id'}
         try:
             with p.open(encoding='utf-8-sig',newline='') as f:rows=list(csv.reader(f))
-            header=rows[0] if rows else [];body=rows[1:];self.diag_table.clear();self.diag_table.setColumnCount(len(header));self.diag_table.setHorizontalHeaderLabels(header);self.diag_table.setRowCount(min(1000,len(body)))
+            csv_header=rows[0] if rows else [];body=rows[1:]
+            self.diag_table.clear()
+            self.diag_table.setColumnCount(len(csv_header))
+            self.diag_table.setHorizontalHeaderLabels([diagnostic_column_label(col) for col in csv_header])
+            for j,col in enumerate(csv_header):
+                item=self.diag_table.horizontalHeaderItem(j)
+                if item is not None:
+                    item.setToolTip(col)
+            self.diag_table.setRowCount(min(1000,len(body)))
+            mono=QFont('Consolas');mono.setStyleHint(QFont.StyleHint.Monospace);mono.setPixelSize(12)
             for i,row in enumerate(body[:1000]):
-                for j,value in enumerate(row):self.diag_table.setItem(i,j,QTableWidgetItem(value))
-            self.diag_info.setText(f'{scope} · {p.name} · 共 {len(body)} 行，最多预览 1000 行')
+                for j,value in enumerate(row):
+                    col=csv_header[j] if j<len(csv_header) else ''
+                    if col in exit_cols and value in exit_names:
+                        display=exit_names[value]
+                    else:
+                        display=diagnostic_cell_text(col,value)
+                    cell=QTableWidgetItem(display)
+                    if value and col not in exit_cols and col not in ('agent_id','region','phase','accepted','reason','open'):
+                        try:
+                            float(value)
+                        except ValueError:
+                            pass
+                        else:
+                            cell.setFont(mono)
+                            cell.setTextAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignVCenter)
+                    self.diag_table.setItem(i,j,cell)
+            self.diag_table.resizeColumnsToContents()
+            full_info=f'{scope} · {DIAGNOSTIC_TABLES.get(name,name)} ({p.name}) · 共 {len(body)} 行，最多预览 1000 行'
+            short_info=f'{scope} · {p.name} · 共 {len(body)} 行'+('（预览前 1000 行）' if len(body)>1000 else '')
+            self.diag_info.setText(short_info)
+            self.diag_info.setToolTip(full_info)
             if not body:
                 self.set_diagnostic_empty('这张诊断表没有记录。')
                 return
-            records=[dict(zip(header,row)) for row in body]
+            records=[dict(zip(csv_header,row)) for row in body]
+            label_css={'font-size':'9pt'}
+            self.diag_plot.getAxis('bottom').setTicks(None)
+            self.diag_plot.setLimits(xMin=-0.6 if name=='agent_summary' else 0,yMin=0,minXRange=.5,minYRange=1)
             if name=='agent_summary':
                 import numpy as np
                 counts=[int(r.get('congestion_switches',0)) for r in records]
+                max_c=max(counts,default=0)
+                upper=max(1,max_c)
                 if counts:
-                    values,edges=np.histogram(counts,bins=np.arange(max(counts)+2)-.5)
-                    self.diag_plot.addItem(pg.BarGraphItem(x=(edges[:-1]+edges[1:])/2,height=values,width=.8,brush='#2463eb'))
-                self.diag_plot.setLabel('bottom','主动改道次数');self.diag_plot.setLabel('left','人数')
+                    values,edges=np.histogram(counts,bins=np.arange(max_c+2)-.5)
+                    self.diag_plot.addItem(pg.BarGraphItem(x=(edges[:-1]+edges[1:])/2,height=values,width=.65,brush='#2463eb'))
+                step=max(1,(upper+5)//6)
+                ticks=[(i,f'{i} 次') for i in range(0,upper+1,step)]
+                self.diag_plot.getAxis('bottom').setTicks([ticks])
+                self.diag_plot.setLabel('bottom','主动改道次数（人数分布）',**label_css);self.diag_plot.setLabel('left','人数',**label_css)
+                self.diag_plot.enableAutoRange(x=False,y=True)
+                self.diag_plot.setXRange(-0.55,upper+0.55,padding=0)
             elif name=='switch_events':
                 accepted=[];rejected=[];times=[];a=b=0
                 for r in records:
@@ -2534,28 +2968,51 @@ class ContinuousWindow(QMainWindow):
                     times.append(float(r.get('time_s') or 0));accepted.append(a);rejected.append(b)
                 for label,values,color in [('累计接受',accepted,'#2463eb'),('累计拒绝',rejected,'#da6a17')]:
                     self.diag_plot.plot(times,values,pen=pg.mkPen(color,width=2),name=label)
-                self.diag_plot.setLabel('bottom','仿真时间',units='s');self.diag_plot.setLabel('left','决策请求次数')
+                self.diag_plot.setLabel('bottom','仿真时间（秒）',**label_css);self.diag_plot.setLabel('left','决策请求次数',**label_css)
+                self.diag_plot.enableAutoRange(x=True,y=True)
             else:
                 field={'assignment_series':'assigned','exit_diagnostics':'departures_last_second','region_diagnostics':'population'}[name]
                 group='region' if name=='region_diagnostics' else 'exit_id'
                 groups=sorted({r.get(group,'') for r in records})
-                names=exit_display_names(record.result.scenario) if group=='exit_id' and record and not note and record.diagnostics==self.diag_dir else {}
+                names=exit_names if group=='exit_id' else {}
                 for i,key in enumerate(groups):
                     points=[r for r in records if r.get(group,'')==key and r.get(field) not in ('',None) and r.get('phase','step_end')=='step_end']
-                    name=names.get(key,key)
-                    self.diag_plot.plot([float(r.get('time_s') or 0) for r in points],[float(r[field]) for r in points],pen=pg.mkPen(pg.intColor(i),width=2),name=name)
-                self.diag_plot.setLabel('bottom','仿真时间',units='s');self.diag_plot.setLabel('left',{'assigned':'分配人数','departures_last_second':'近 1 秒离场人数','population':'区域人数'}[field])
+                    display_group=diagnostic_cell_text('region',key) if group=='region' else names.get(key,key)
+                    self.diag_plot.plot([float(r.get('time_s') or 0) for r in points],[float(r[field]) for r in points],pen=pg.mkPen(pg.intColor(i),width=2),name=display_group)
+                self.diag_plot.setLabel('bottom','仿真时间（秒）',**label_css);self.diag_plot.setLabel('left',{'assigned':'分配人数','departures_last_second':'近 1 秒离场人数','population':'区域人数'}[field],**label_css)
+                self.diag_plot.enableAutoRange(x=True,y=True)
         except (OSError, ValueError, IndexError, TypeError) as exc:
             self.diag_info.setText(scope)
+            self.diag_info.setToolTip(scope)
             self.set_diagnostic_empty(f'无法读取 {p.name} · {exc}')
 
     def set_diagnostic_empty(self,text):
+        show_chart=not text and self.diag_type.currentData()!='run_events'
+        if show_chart:
+            self.diag_left_layout.insertWidget(0,self.diag_header)
+        else:
+            self.diag_pane_layout.insertWidget(0,self.diag_header)
+        self.diag_left.setVisible(show_chart)
+        self.diag_plot.setVisible(show_chart)
         self.diag_split.setVisible(not text)
         self.diag_empty.setText(text)
         self.diag_empty.setVisible(bool(text))
+        if hasattr(self,'diag_actions'):
+            self.diag_actions.setVisible(bool(text) and not self.diag_dir and self.diag_type.currentData()!='run_events')
+
+    def run_live_with_diagnostics(self):
+        if self.pair_input or self.history_id:
+            return
+        with QSignalBlocker(self.mode), QSignalBlocker(self.diagnose):
+            self.mode.setCurrentIndex(1)
+            self.diagnose.setChecked(True)
+        self.start_new()
 
     def closeEvent(self,event):
         if self.close_approved:
+            self.poller.stop()
+            self.map_area.fit_timer.stop()
+            self.map.stop_pulse()
             self.file_executor.shutdown(wait=False)
             event.accept()
             return
@@ -2568,7 +3025,16 @@ class ContinuousWindow(QMainWindow):
         self.discard_on_close.clear()
         if not self.confirm_unsaved():
             return
+        for editor in list(self.editors):
+            if not editor.confirm_discard():
+                return
         self.closing=True
+        for editor in list(self.editors):
+            editor.dirty=False
+            if hasattr(editor,'open_continuous_button'):
+                editor.open_continuous_button.setEnabled(False)
+            editor.close()
+        self.map.stop_pulse()
         self.end_comparison()
         self.play_requested=False
         self.centralWidget().setEnabled(False)

@@ -284,6 +284,39 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(result.status, "completed")
         self.assertEqual(len({e.agent_id for e in result.exit_events}), 100)
 
+    def test_multicell_exit_queue_spreads_across_exit_cells(self):
+        scene = room(8, 14, exit_count=1, exit_width=2)
+        scene = replace(scene, agents=tuple(AgentInit(f"p{i:02d}", 4, i, 2.0) for i in range(1, 13)))
+        engine = initialize(scene, SimulationConfig(dt_s=0.25, max_steps=100))
+        used_cells = {}
+        while not engine.finished:
+            positions = {p.agent_id: (p.x, p.y) for p in engine.snapshot().active_positions}
+            step = engine.step()
+            for agent_id in step.evacuated_agent_ids:
+                cell = positions[agent_id]
+                used_cells[cell] = used_cells.get(cell, 0) + 1
+        result = engine.result()
+        self.assertEqual(result.status, "completed")
+        self.assertGreaterEqual(used_cells.get((3, 0), 0), 4)
+        self.assertGreaterEqual(used_cells.get((4, 0), 0), 4)
+        self.assertLessEqual(result.metrics.t100_s, 4.0)
+
+    def test_sidestep_does_not_oscillate_forever_in_two_wide_opposed_corridor(self):
+        grid = ((1, 1, 1, 1, 1), (2, 0, 0, 0, 2), (1, 0, 0, 0, 1), (1, 1, 1, 1, 1))
+        scene = Scenario(
+            "opposed-2wide", "2-wide opposing corridor", 5, 4, grid,
+            (Exit("left", ((0, 1),)), Exit("right", ((4, 1),))),
+            (AgentInit("a", 1, 1, 2.0), AgentInit("b", 2, 1, 2.0)),
+        )
+        engine = initialize(scene, SimulationConfig(stall_config=StallConfig(0.5, 0.25)))
+        engine._agents["a"].target = "right"
+        engine._agents["b"].target = "left"
+        while not engine.finished:
+            engine.step()
+        result = engine.result()
+        self.assertEqual(result.status, "stalled")
+        self.assertEqual(result.metrics.remaining_count, 2)
+
     def test_calibration_and_congestion_repeat(self):
         calibration = calibrate_service_rate(2)
         self.assertGreater(calibration.rate.rate_per_s, 0)
@@ -392,6 +425,61 @@ class CoreTests(unittest.TestCase):
         a = run_headless(scene, SimulationConfig(motion_seed=5))
         b = run_headless(scene, config)
         self.assertEqual(a.logical_digest, b.logical_digest)
+
+    def test_failed_multi_event_step_leaves_exits_and_metrics_unmutated(self):
+        from safeflow.storage.files import export_bundle, save_result, load_result
+        grid = tuple(
+            (1, 2, 1, 2, 1) if y == 0 else ((1, 1, 1, 1, 1) if y == 4 else (1, 0, 0, 0, 1))
+            for y in range(5)
+        )
+        scene = Scenario(
+            "multi-ev", "multi-ev", 5, 5, grid,
+            (Exit("e1", ((1, 0),)), Exit("e2", ((3, 0),))),
+            (AgentInit("a1", 1, 1, 1.0), AgentInit("a2", 3, 1, 1.0)),
+            events=(ExitCloseEvent("ev1", "e1", 0), ExitCloseEvent("ev2", "e2", 0)),
+        )
+        engine = initialize(scene)
+        engine._agents["a2"].x, engine._agents["a2"].y = 3, 0
+        engine.step_index = 20
+        step_result = engine.step()
+        self.assertEqual(step_result.status, "error")
+        self.assertEqual(step_result.termination_reason, "invalid_event")
+        self.assertEqual(engine._open, {"e1", "e2"})
+        result = engine.result()
+        statuses = {record.event_id: record.status for record in result.event_log}
+        self.assertEqual(statuses, {"ev1": "pending", "ev2": "failed"})
+
+    def test_export_bundle_and_codec_reject_unsafe_run_id(self):
+        import tempfile
+        from safeflow.storage.codec import result_from_dict
+        from safeflow.storage.files import export_bundle
+        result = run_headless(verification_scene())
+        bad = replace(result, run_id="/../../../outside",
+                      final_snapshot=replace(result.final_snapshot, run_id="/../../../outside"))
+        with self.assertRaises(ValidationError):
+            result_from_dict(to_dict(bad))
+        with tempfile.TemporaryDirectory() as td, self.assertRaises(ValueError):
+            export_bundle(td, bad)
+
+    def test_generate_population_skips_unreachable_pockets(self):
+        base = room(12, 10, exit_count=1)
+        grid = [list(row) for row in base.grid]
+        for x in range(5, 10):
+            grid[4][x] = 1
+            grid[8][x] = 1
+        for y in range(4, 9):
+            grid[y][5] = 1
+            grid[y][9] = 1
+        scene = replace(base, grid=tuple(map(tuple, grid)))
+        populated = generate_population(scene, 5, 0)
+        self.assertEqual(len(populated.agents), 5)
+
+    def test_room_validates_small_and_tight_dimensions(self):
+        for args in ((3, 5, 1, 1), (4, 4, 1, 1), (10, 10, 3, 2)):
+            scene = room(args[0], args[1], exit_count=args[2], exit_width=args[3])
+            self.assertTrue(validate_scenario(scene).valid)
+        with self.assertRaises(ValueError):
+            room(5, 5, exit_count=2, exit_width=2)
 
 
 if __name__ == "__main__":

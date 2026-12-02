@@ -46,13 +46,13 @@ git push -u origin delivery/r6.2-desktop
 
 ## Windows 运行包放在哪里
 
-已交付的 `SafeFlow-R6.2-Windows-x64.zip` 应作为 GitHub Release 附件单独上传，不要放入源码仓库根目录。可使用标签 `desktop-r6.2`，发布标题 `SafeFlow Desktop R6.2`。发布说明可采用 [release-notes-r62.md](release-notes-r62.md)。它与内核版本 0.7.0 是两个不同的版本号。[GitHub 大文件与 Release 说明](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)
+已交付的 `SafeFlow-R6.2-Windows-x64.zip` 应作为 GitHub Release 附件单独上传，不要放入源码仓库根目录。当前基础修复版使用标签 `desktop-r6.2-basic-fix`，发布标题 `基础修复版`。发布说明可采用 [release-notes-r62.md](release-notes-r62.md)。它与内核版本 0.7.0 是两个不同的版本号。[GitHub 大文件与 Release 说明](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)
 
 ## 上传后核对
 
-- 根目录 README 正常显示，界面截图可以加载。
-- src/safeflow/continuous/native/ 同时包含 DLL 和 library.json。
-- scenarios/continuous/playback/ 中保留清单列出的 30 组回放目录。
-- 不要改写 .gitattributes 的换行规则：核心源文件和库清单的字节变化会使缓存失效。
-- 在仓库根目录运行 `python packaging/verify_github_upload.py` 核对文件清单；运行前无需安装第三方依赖。任何内容修改后应重新生成上传包及清单。
-- 安装、启动和测试命令见根目录 README；独立电脑验收仍待执行。
+- 根目录 `README.md` 正常显示，界面截图可以加载。
+- `src/safeflow/continuous/native/` 同时包含 DLL 和 `library.json`。
+- `scenarios/continuous/playback/` 中保留清单列出的当前活跃 30 组回放目录（切勿混入或修改换行格式；`.gitattributes` 确保核心源码与清单字节哈希稳定）。
+- `dist/` 与 `build/` 已在 `.gitignore` 中忽略，`SafeFlow-R6.2-Windows-x64.zip`（及 `.sha256`）请作为 GitHub Release 附件上传，不要直接提交到源码分支。
+- 若使用上传打包脚本，需保证 `docs/desktop-r62-verification.json` 中的 `engine_hash`、`source_hash` 与 `trajectory_inventory`（30 组键）已同步至当前源码，并在仓库根目录运行 `python packaging/build_github_upload.py` 与 `python packaging/verify_github_upload.py` 核对文件清单（脚本只依赖标准库）。
+- 若需上传或忽略本地评审截图与草稿目录（如 `docs/ui-review-r*/`），请在提交前按需整理。安装、启动和测试命令见根目录 `README.md`。

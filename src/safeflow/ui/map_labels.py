@@ -35,7 +35,10 @@ def layout_wall_labels(side, labels, viewport, label_height, wall_gap):
     packed = []
     for exit_id, text, anchor, width in sorted(labels, key=lambda label: tangent(label[2])):
         span, thickness = (width, label_height) if horizontal else (label_height, width)
-        start = max(lo, min(tangent(anchor) - span / 2, hi - span))
+        if hi - lo < span:
+            start = lo
+        else:
+            start = max(lo, min(tangent(anchor) - span / 2, hi - span))
         end = start + span
         depth = wall_gap
         overlaps = [slot for _, _, _, slot in packed
@@ -59,9 +62,11 @@ def layout_wall_labels(side, labels, viewport, label_height, wall_gap):
             obstacles = blocks + channels
             candidates = [centre, *(edge for bounds in obstacles for edge in bounds)]
             clear = [x for x in candidates if lo <= x <= hi and not any(a < x < b for a, b in obstacles)]
-            channel = min(clear, key=lambda x: abs(x - centre), default=centre)
+            fallback_channel = max(lo, min(centre, hi)) if hi >= lo else lo
+            channel = min(clear, key=lambda x: abs(x - centre), default=fallback_channel)
             channels.append((channel - 3, channel + 3))
-            tip = max(slot.left() + 3, min(channel, slot.right() - 3))
+            tip_inset = min(3.0, slot.width() / 2)
+            tip = max(slot.left() + tip_inset, min(channel, slot.right() - tip_inset))
             if centre == channel == tip:
                 leader = (anchor, screen_point(anchor, tip, slot.top()))
             else:

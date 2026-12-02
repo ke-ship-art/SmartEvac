@@ -113,8 +113,8 @@ def main(folder):
                 overlap=max(0,table.geometry().bottom()+1-receiver.event_label.geometry().top())
                 assert overlap==0 and table.viewport().rect().contains(table.visualItemRect(table.item(2,3)))
                 assert table.parentWidget().height()>=table.parentWidget().minimumSizeHint().height()
-                displayed_exits=[name for _,name in receiver.exit_overview.visible_exits()]
-                assert set(displayed_exits)=={'左门','上门','右门'}
+                assert receiver.timeline.isEnabled() and len(receiver.timeline.events)==1
+                assert not receiver.map_details.isVisible()
                 assert receiver.curve_summary.isVisible() and not receiver.compact_summary.isVisible()
                 assert 'B-v2 快 2.10 秒' in receiver.curve_summary.text()
                 view=receiver.view
@@ -125,8 +125,7 @@ def main(folder):
                 assert not view.ruler.geometry().intersects(view.viewport().geometry())
                 evidence['handoff']['layout']={'logical_size':[receiver.width(),receiver.height()],
                     'dpr':receiver.devicePixelRatioF(),'number_heights':numbers,'table_event_overlap_px':overlap,
-                    'exit_rows':[[table.item(row,col).text() for col in range(3)] for row in range(table.rowCount())],
-                    'timing_rows':displayed_exits,'timing_heading':receiver.exit_overview.heading()}
+                    'exit_rows':[[table.item(row,col).text() for col in range(3)] for row in range(table.rowCount())]}
                 screenshot='05-交接回放.png'
                 assert receiver.grab().save(str(out/screenshot))
                 images.append(screenshot)

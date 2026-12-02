@@ -46,6 +46,7 @@ class _Agent:
     target: str | None = None
     last_switch_step: int = 0
     last_action_step: int = -1
+    can_sidestep: bool = True
 
 
 class Engine:
@@ -97,22 +98,29 @@ class Engine:
     def _process_events(self):
         occupied = {(agent.x, agent.y) for agent in self._agents.values()}
         pending = []
-        changed = False
+        to_apply = []
+        failed = False
         for event in sorted(self._pending, key=lambda item: item.event_id):
             if event.requested_step > self.step_index:
                 pending.append(event)
                 continue
             cells = next(exit_.cells for exit_ in self.scenario.exits if exit_.exit_id == event.exit_id)
             if not occupied.intersection(cells):
-                self._open.discard(event.exit_id)
-                self._event_records[event.event_id] = EventRecord(event.event_id, event.exit_id, event.requested_step, self.step_index, "applied")
-                changed = True
+                to_apply.append(event)
             elif (self.step_index - event.requested_step) * self.config.dt_s >= 5.0:
                 self._event_records[event.event_id] = EventRecord(event.event_id, event.exit_id, event.requested_step, None, "failed")
-                self._finish("error", "invalid_event")
+                failed = True
             else:
                 pending.append(event)
+        if failed:
+            self._pending = sorted([*pending, *to_apply], key=lambda item: item.event_id)
+            self._finish("error", "invalid_event")
+            return
         self._pending = pending
+        changed = bool(to_apply)
+        for event in to_apply:
+            self._open.discard(event.exit_id)
+            self._event_records[event.event_id] = EventRecord(event.event_id, event.exit_id, event.requested_step, self.step_index, "applied")
         if changed:
             self._fields = build_distance_fields(self.scenario, self._open)
             self._metrics.set_topology(self._open)
@@ -177,6 +185,7 @@ class Engine:
             if agent.target is None:
                 continue
             field = self._fields[agent.target]
+            current_distance = int(field[agent.y, agent.x])
             candidates = []
             for dx, dy in DIRECTIONS:
                 x, y = agent.x + dx, agent.y + dy
@@ -184,29 +193,56 @@ class Engine:
                     0 <= x < self.scenario.width
                     and 0 <= y < self.scenario.height
                     and (x, y) not in occupied
-                    and 0 <= field[y, x] < field[agent.y, agent.x]
+                    and 0 <= field[y, x] < current_distance
                 ):
                     candidates.append((x, y))
-            if not candidates:
-                self._metrics.blocked[agent.agent_id] += 1
-                continue
-            minimum = min(int(field[y, x]) for x, y in candidates)
-            candidates = [(x, y) for x, y in candidates if field[y, x] == minimum]
+            if candidates:
+                minimum = min(int(field[y, x]) for x, y in candidates)
+                candidates = [(x, y) for x, y in candidates if field[y, x] == minimum]
+                sidestep = False
+            else:
+                # Only sidestep laterally on alternating blocked/distance turns when an equal-distance lane has an open forward cell.
+                if (
+                    current_distance > 0
+                    and agent.can_sidestep
+                    and (current_distance + self._metrics.blocked[agent.agent_id]) % 2 == 1
+                ):
+                    candidates = [
+                        (x, y)
+                        for dx, dy in DIRECTIONS
+                        for x, y in ((agent.x + dx, agent.y + dy),)
+                        if 0 <= x < self.scenario.width
+                        and 0 <= y < self.scenario.height
+                        and (x, y) not in occupied
+                        and field[y, x] == current_distance
+                        and any(
+                            0 <= x + ndx < self.scenario.width
+                            and 0 <= y + ndy < self.scenario.height
+                            and (x + ndx, y + ndy) not in occupied
+                            and 0 <= field[y + ndy, x + ndx] < current_distance
+                            for ndx, ndy in DIRECTIONS
+                        )
+                    ]
+                if not candidates:
+                    self._metrics.blocked[agent.agent_id] += 1
+                    continue
+                sidestep = True
             priority = event_priority(
                 self.config.motion_seed, self.step_index, "direction",
                 agent.agent_id, agent.y * self.scenario.width + agent.x,
             )
             index = priority % len(candidates)
-            proposals[candidates[index]].append(agent)
+            proposals[candidates[index]].append((agent, sidestep))
         moved = []
         for (x, y), contenders in sorted(proposals.items()):
             cell_index = y * self.scenario.width + x
-            winner = min(contenders, key=lambda agent: (
-                event_priority(self.config.motion_seed, self.step_index, "conflict", agent.agent_id, cell_index), agent.agent_id,
+            winner, sidestep = min(contenders, key=lambda item: (
+                event_priority(self.config.motion_seed, self.step_index, "conflict", item[0].agent_id, cell_index), item[0].agent_id,
             ))
             winner.x, winner.y = x, y
+            winner.can_sidestep = not sidestep
             moved.append(winner.agent_id)
-            for agent in contenders:
+            for agent, _ in contenders:
                 if agent is not winner:
                     self._metrics.blocked[agent.agent_id] += 1
         for agent_id in departures:

@@ -65,6 +65,7 @@ class Frame:
     save_error: str = ""
     diagnostic_path: Path | None = None
     diagnostics_error: str = ""
+    series: tuple = ()
 
 
 class DemoWorker(threading.Thread):

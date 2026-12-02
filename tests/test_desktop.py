@@ -162,10 +162,10 @@ def test_visible_person_position_and_pixels_change_on_step(window):
     initial = window.snapshot.active_positions[0]
     window.step()
     until(lambda:window.snapshot.step_index == 1)
-    QTest.qWait(160)
     current = window.snapshot.active_positions[0]
+    until(lambda: not window.view.animation.isActive())
     assert (initial.x,initial.y) != (current.x,current.y)
-    assert window.view.map_item.render_positions[current.agent_id] == (current.x,current.y)
+    assert window.view.map_item.render_positions[current.agent_id] == pytest.approx((current.x,current.y))
     assert before != window.view.grab().toImage()
 
 
@@ -257,3 +257,27 @@ def test_presets_available_after_completed_run(window):
     window.presets.setCurrentIndex(2)
     assert window.scene_data.scenario_id == 'bottleneck-1'
     assert not window.results and window.app_state == 'READY'
+
+
+def test_direct_tool_buttons_switch_and_lock_cleanly(window):
+    assert [b.text() for b in window.tool_buttons] == ['画墙', '擦除', '出口']
+    assert window.tool_buttons[0].isChecked() and window.tool.currentIndex() == 0
+    window.tool_buttons[2].click()
+    assert window.tool.currentIndex() == 2 and window.tool_buttons[2].isChecked()
+    window.tool.setCurrentIndex(1)
+    assert window.tool_buttons[1].isChecked()
+    window.begin(False)
+    until(lambda: window.app_state == 'PAUSED')
+    assert all(not b.isEnabled() for b in window.tool_buttons)
+
+
+def test_compare_cancel_during_calibration_clears_running_stage(window):
+    window.app_state = 'COMPARING'
+    window._set_stage('对比运行', 'running')
+    window.busy = True
+    window.live = True
+    window.on_comparison(())
+    assert window.app_state == 'RESULT'
+    assert window.status_label.text() == '已取消'
+    assert window.status_label.property('stageKind') == 'warning'
+    assert window.run_button.isEnabled() and window.compare_button.isEnabled()

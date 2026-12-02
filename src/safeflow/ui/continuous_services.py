@@ -18,7 +18,12 @@ from ..core.simulation import canonical_hash
 from ..storage.codec import dumps, loads
 from ..storage.files import atomic_text
 
-POLICY_NAMES = {'nearest': 'A · 最近出口', 'B-v1': 'B-v1 · 拥堵感知', 'B-v2': 'B-v2 · 拥堵感知'}
+POLICY_NAMES = {'nearest': 'A · 最近出口', 'B-v1': 'B-v1 · 均衡分配', 'B-v2': 'B-v2 · 动态拥堵'}
+POLICY_TOOLTIPS = {
+    'nearest': '始终前往路径最短的开放出口，仅在目标出口关闭或不可达时被动重选。',
+    'B-v1': '初始按最短路分配，仿真中按各出口分配人数与通行率估算排队等待并周期均衡改道。',
+    'B-v2': '初始按通行能力均衡分配，并分批结合排队预计完成时间、冷却期与窄道约束动态改道。',
+}
 POLICY_COLORS = {'nearest': '#245dc1', 'B-v1': '#784bb1', 'B-v2': '#b85413'}
 RESEARCH_COLORS = {'capacity': '#126e67', 'capacity-safe': '#985025', 'C1': '#315491',
                    'C1-natural': '#854582', 'C2': '#176b42', 'C3': '#6a581c'}
@@ -27,6 +32,81 @@ TERMINAL_NAMES = {'completed': '全部离场', 'trapped': '无法到达出口', 
 DIAGNOSTIC_TABLES = {
     'assignment_series': '出口分配', 'switch_events': '改道决策', 'agent_summary': '人员汇总',
     'exit_diagnostics': '出口记录', 'region_diagnostics': '区域记录',
+}
+DIAGNOSTIC_COLUMN_LABELS = {
+    'step': '仿真步',
+    'time_s': '时间（秒）',
+    'phase': '采样阶段',
+    'exit_id': '出口',
+    'assigned': '分配人数',
+    'unassigned': '未分配人数',
+    'remaining': '场内剩余人数',
+    'agent_id': '人员编号',
+    'old_target': '原目标出口',
+    'candidate': '候选出口',
+    'current_cost_s': '原总代价（秒）',
+    'candidate_cost_s': '候选总代价（秒）',
+    'current_walk_s': '原步行用时（秒）',
+    'candidate_walk_s': '候选步行用时（秒）',
+    'current_weighted_wait_s': '原加权等待（秒）',
+    'candidate_weighted_wait_s': '候选加权等待（秒）',
+    'absolute_threshold_s': '绝对改善阈值（秒）',
+    'relative_threshold_s': '相对改善阈值（秒）',
+    'accepted': '是否改道',
+    'reason': '判定依据',
+    'initial_exit_id': '初始出口',
+    'departed_exit_id': '离场出口',
+    'distance_lower_bound_m': '最短理论距离（米）',
+    'walked_distance_m': '实际步行距离（米）',
+    'congestion_switches': '主动改道次数',
+    'forced_reselections': '强制换路次数',
+    'blocked_wait_s': '受阻等待（秒）',
+    'near_count': '近门人数',
+    'recently_blocked_count': '近期受阻人数',
+    'departures_last_second': '近 1 秒离场人数',
+    'open': '出口状态',
+    'region': '统计区域',
+    'population': '区域人数',
+    'opposing_direction_pairs_within_2m': '2 米内对向冲突对',
+    'area_m2': '可通行面积（m²）',
+    'density_per_m2': '区域密度（人/m²）',
+    'entries_since_sample': '周期内进入人数',
+    'departures_since_sample': '周期内离开人数',
+}
+DIAGNOSTIC_VALUE_LABELS = {
+    'phase': {
+        'step_end': '步末采样',
+        'terminal': '终态采样',
+    },
+    'accepted': {
+        'True': '接受',
+        'true': '接受',
+        '1': '接受',
+        'False': '拒绝',
+        'false': '拒绝',
+        '0': '拒绝',
+    },
+    'reason': {
+        'threshold': '未达改善阈值',
+        'cooldown': '处于冷却期',
+        'switch_budget': '达到改道上限',
+        'passage_commitment': '窄道锁定禁折返',
+        'congestion': '拥堵改道',
+        'closure': '出口关闭换路',
+        'unreachable': '路径不可达',
+        'initial': '初始分配',
+    },
+    'open': {
+        'True': '开放',
+        'true': '开放',
+        '1': '开放',
+        'False': '已关闭',
+        'false': '已关闭',
+        '0': '已关闭',
+    },
+    'region': {
+        'whole_domain': '全场区域',
+    },
 }
 
 
@@ -159,6 +239,20 @@ def policy_name(policy):
 
 def policy_color(policy):
     return POLICY_COLORS.get(policy, RESEARCH_COLORS.get(policy, '#475569'))
+
+
+def diagnostic_column_label(col):
+    return DIAGNOSTIC_COLUMN_LABELS.get(col, col)
+
+
+def diagnostic_cell_text(col, value):
+    if value is None or value == '':
+        return '—'
+    text = str(value)
+    mapping = DIAGNOSTIC_VALUE_LABELS.get(col)
+    if mapping is None:
+        return text
+    return mapping.get(text, mapping.get(text.lower(), text))
 
 
 def comparison_summary(results):
